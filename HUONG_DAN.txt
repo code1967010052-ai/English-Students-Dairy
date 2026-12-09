@@ -1,0 +1,17 @@
+GÓI NÂNG CẤP HÌNH TRỨNG VÀ QUÁI VẬT - IPRO
+
+1. Sao lưu bản đang chạy và dữ liệu Firestore trước khi cập nhật.
+2. Giải nén file này trong thư mục website Firebase Hosting của bạn (thư mục public nếu firebase.json có "public": "public").
+   - index.html đặt ngay trong thư mục public.
+   - thư mục assets phải nằm cạnh index.html.
+3. Mở thử index.html qua local web server (không mở bằng file:// nếu Firebase SDK cần HTTPS).
+4. Ở thư mục dự án có firebase.json, chạy: firebase deploy --only hosting
+5. Mở web và thử các tình huống dưới và trên mốc nở. Kiểm tra Console nếu hình không hiện (lỗi đường dẫn /assets/...).
+
+CHỈ THAY GIAO DIỆN:
+- Các trạng thái điểm dưới ngưỡng: assets/trung.png
+- Đạt ngưỡng: 12 ảnh quái vật theo chỉ số creatureIdx
+- Không thay đổi code ghi Firestore, điểm số, lớp học, tài khoản và chế độ điểm danh.
+- Nếu website của bạn hiện có thư mục assets khác, hãy hợp nhất nội dung, không xóa thư mục assets cũ.
+
+Lưu ý: nếu hosting không ở đường dẫn gốc mà ở thư mục con, đảm bảo assets được tải đúng theo đường dẫn tương đối.
