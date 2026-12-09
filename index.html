@@ -77,48 +77,6 @@
         </div>
     </div>
 
-
-    <!-- ========================================================================= -->
-    <!-- MODAL QUYỂN SÁCH LẬT TRANG HƯỚNG DẪN GIÁO VIÊN (FLIPBOOK CÓ HÌNH ẢNH)    -->
-    <!-- ========================================================================= -->
-    <div id="teacherFlipbookModal" class="fixed inset-0 z-[70] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
-        <div class="bg-slate-900 text-white rounded-3xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl border border-slate-700 my-auto space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-700/80">
-                <div>
-                    <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">📖 Sổ Tay Tương Tác • Lật Trang Có Hình Minh Họa</span>
-                    <h3 class="text-lg sm:text-2xl font-black text-white">Hướng Dẫn Giáo Viên Sử Dụng Hệ Thống</h3>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span id="flipbookPageIndicator" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-black text-sky-300">Trang 1 / 6</span>
-                    <button type="button" onclick="closeTeacherFlipbookModal()" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-rose-600 text-white font-bold transition-colors">✕</button>
-                </div>
-            </div>
-
-            <!-- Khung sách lật 3D -->
-            <div class="relative py-2 sm:py-4 flex items-center justify-center">
-                <div id="flipbookStage" onclick="flipbookNextPage()" title="Bấm vào sách để lật trang tiếp theo"
-                    class="w-full max-w-4xl bg-gradient-to-br from-amber-50 via-white to-sky-50 text-slate-900 rounded-3xl shadow-2xl border-4 border-amber-200/90 overflow-hidden cursor-pointer select-none transition-all duration-300">
-                    <div id="flipbookPageContent" class="p-5 sm:p-8 min-h-[420px] sm:min-h-[460px] flex flex-col justify-between gap-5"></div>
-                </div>
-            </div>
-
-            <!-- Thanh điều khiển lật qua / lật lại & chọn nhanh trang -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-                <button type="button" id="btnFlipbookPrev" onclick="flipbookPrevPage()"
-                    class="min-h-[44px] px-4 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-white font-extrabold text-xs sm:text-sm transition-all">
-                    ← Lật trang trước
-                </button>
-
-                <div id="flipbookDotsContainer" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
-
-                <button type="button" id="btnFlipbookNext" onclick="flipbookNextPage()"
-                    class="min-h-[44px] px-5 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-md transition-all">
-                    Lật trang sau →
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- Modal xác nhận hành động (luôn nổi trên tất cả các modal khác z-[9999]) -->
     <div id="confirmModal" class="fixed inset-0 z-[9999] hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-200 text-center">
@@ -1006,9 +964,6 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openTeacherFlipbookModal()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-sm">
-                    📖 Sổ tay hướng dẫn
-                </button>
                 <button type="button" id="btnModeChoiceOwnPass" onclick="openChangeOwnPassModal()" class="hidden min-h-[42px] px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-xs">
                     🔑 Đổi mật khẩu cá nhân
                 </button>
@@ -1094,9 +1049,6 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openTeacherFlipbookModal()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-black text-xs">
-                    📖 Sổ tay hướng dẫn
-                </button>
                 <button type="button" onclick="openFinalGradingDashboard()" class="min-h-[42px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs shadow-sm">
                     📊 Chuyển sang Nhập điểm cuối khóa →
                 </button>
@@ -5342,15 +5294,20 @@
         let dojoDirtyClassIds = new Set();
         let dojoUnsubscribeActiveClass = null;
 
+        // 12 ảnh quái vật trưởng thành: trứng nở khi đủ điểm, không thay đổi dữ liệu Firebase.
         const DOJO_MONSTER_CREATURES = [
-            { emoji: "🦖", label: "Khủng long xanh" },
-            { emoji: "🦄", label: "Kỳ lân cầu vồng" },
-            { emoji: "🐉", label: "Rồng lửa nhí" },
-            { emoji: "🦊", label: "Cáo thông minh" },
-            { emoji: "🐼", label: "Gấu trúc vui vẻ" },
-            { emoji: "🦁", label: "Sư tử dũng cảm" },
-            { emoji: "🐙", label: "Bạch tuộc siêu sao" },
-            { emoji: "🦉", label: "Cú mèo thông thái" }
+            { image: "assets/khung-long-xanh.png", label: "Khủng long xanh" },
+            { image: "assets/rong-vang.png", label: "Rồng vàng" },
+            { image: "assets/tho-hong.png", label: "Thỏ hồng" },
+            { image: "assets/ky-lan.png", label: "Kỳ lân" },
+            { image: "assets/meo-tim.png", label: "Mèo tím" },
+            { image: "assets/ca-map.png", label: "Cá mập xanh" },
+            { image: "assets/su-tu.png", label: "Sư tử" },
+            { image: "assets/huou-xanh.png", label: "Hươu xanh" },
+            { image: "assets/gau-truc.png", label: "Gấu trúc" },
+            { image: "assets/rong-tim.png", label: "Rồng tím" },
+            { image: "assets/chim-canh-cut.png", label: "Chim cánh cụt" },
+            { image: "assets/dau-tay.png", label: "Quái vật dâu tây" }
         ];
 
         function getTodayIsoKey() {
@@ -5748,13 +5705,11 @@
                                 <!-- Hình quả trứng hoặc nhân vật đã nở -->
                                 <div class="my-2 flex flex-col items-center justify-center">
                                     ${isHatched ? `
-                                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-amber-100 via-yellow-50 to-emerald-100 border-2 border-amber-300 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
-                                            ${creature.emoji}
-                                        </div>
+                                        <img src="${creature.image}" alt="${creature.label}" loading="lazy"
+                                             draggable="false" class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-md select-none" />
                                     ` : `
-                                        <div class="w-14 h-16 sm:w-16 sm:h-20 rounded-[50%_50%_50%_50%/60%_60%_40%_40%] bg-gradient-to-b from-slate-50 via-sky-50 to-indigo-100 border-2 border-indigo-200 flex items-center justify-center text-3xl sm:text-4xl shadow-inner relative">
-                                            🥚
-                                        </div>
+                                        <img src="assets/trung.png" alt="Trứng quái vật chưa nở" loading="lazy"
+                                             draggable="false" class="w-20 h-24 sm:w-24 sm:h-28 object-contain drop-shadow-sm select-none" />
                                     `}
                                 </div>
 
@@ -6034,269 +5989,6 @@
             scheduleDojoClassSave(activeDojoClassId);
             renderDojoHorizontalClasses();
             renderDojoWorkspace();
-        };
-
-
-        // =========================================================================
-        // QUYỂN SÁCH LẬT TRANG HƯỚNG DẪN GIÁO VIÊN (CÓ HÌNH ẢNH MINH HỌA)
-        // =========================================================================
-        const TEACHER_FLIPBOOK_PAGES = [
-            {
-                badge: "BÌA SÁCH • 01",
-                title: "Sổ Tay Giáo Viên: Nhật Ký Hành Trình Chinh Phục Tiếng Anh",
-                subtitle: "Hướng dẫn thao tác nhanh trên lớp & nhập điểm cuối khóa (https://congtracuu.netlify.app • Zalo: 0941079458)",
-                visualHtml: `
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-gradient-to-r from-sky-600 to-indigo-700 text-white rounded-2xl p-5 shadow-md">
-                        <div class="space-y-2">
-                            <div class="text-xs font-black uppercase tracking-wider text-amber-200">🏫 Dành cho Thầy/Cô trên PC & Tablet</div>
-                            <div class="text-xl sm:text-2xl font-black leading-snug">Đứng lớp tích điểm nhanh • Nhập điểm cuối khóa chuẩn</div>
-                            <p class="text-xs text-sky-100 font-semibold">Bấm vào sách hoặc nút <strong>Lật trang sau →</strong> để xem từng bước có hình minh họa.</p>
-                        </div>
-                        <div class="flex items-center justify-center gap-3 bg-white/15 rounded-2xl p-4">
-                            <div class="w-16 h-16 rounded-2xl bg-emerald-400 text-slate-950 flex items-center justify-center text-3xl shadow">🥚</div>
-                            <span class="text-2xl font-black">+</span>
-                            <div class="w-16 h-16 rounded-2xl bg-amber-300 text-slate-950 flex items-center justify-center text-3xl shadow">📊</div>
-                        </div>
-                    </div>
-                `,
-                points: [
-                    "Đăng nhập bằng tài khoản giáo viên (mật khẩu mặc định là ngày sinh, có thể tự đổi mật khẩu cá nhân).",
-                    "Tách biệt 2 không gian làm việc rõ ràng ngay sau đăng nhập để thao tác gọn gàng, không rối mắt."
-                ]
-            },
-            {
-                badge: "BƯỚC 1 • 02",
-                title: "Chọn 1 Trong 2 Chức Năng Lớn Sau Khi Đăng Nhập",
-                subtitle: "Giao diện chia 2 thẻ lớn rõ ràng, tối ưu thao tác nhanh trên máy tính và máy tính bảng",
-                visualHtml: `
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="rounded-2xl border-2 border-emerald-400 bg-emerald-50/80 p-4 space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-2xl">🥚</span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">BÊN TRÁI</span>
-                            </div>
-                            <div class="text-base font-black text-emerald-950">Điểm Tích Lũy Giờ Học</div>
-                            <div class="text-xs font-semibold text-slate-700">Điểm danh buổi học, cộng/trừ điểm trên quả trứng, nở nhân vật khi đạt mốc.</div>
-                        </div>
-                        <div class="rounded-2xl border-2 border-sky-400 bg-sky-50/80 p-4 space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-2xl">📊</span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-black">BÊN PHẢI</span>
-                            </div>
-                            <div class="text-base font-black text-sky-950">Nhập Điểm Cuối Khóa</div>
-                            <div class="text-xs font-semibold text-slate-700">Nhập điểm kỹ năng, tự viết nhận xét, dịch 0,5s và xuất ảnh phiếu gửi phụ huynh.</div>
-                        </div>
-                    </div>
-                `,
-                points: [
-                    "Cần tương tác điểm thưởng/sao trong giờ học: chọn ô bên trái (Điểm Tích Lũy Giờ Học).",
-                    "Cần tổng kết điểm, nhận xét và gửi phiếu ảnh cho phụ huynh: chọn ô bên phải (Nhập Điểm Cuối Khóa)."
-                ]
-            },
-            {
-                badge: "TÍCH ĐIỂM • 03",
-                title: "Chọn Lớp Hàng Ngang & Cộng / Trừ Điểm Trên Quả Trứng",
-                subtitle: "Click chuột trái để cộng +1 điểm, click chuột phải để trừ -1 điểm trực tiếp trên từng bạn",
-                visualHtml: `
-                    <div class="space-y-3 bg-slate-100/90 rounded-2xl p-4 border border-slate-200">
-                        <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-600 text-white px-3.5 py-2 rounded-xl text-xs font-black">
-                            <span>🏫 TRUNG TÂM ANH NGỮ IPRO</span>
-                            <span>Lớp 5A1 • 15 HS • Academy Stars</span>
-                        </div>
-                        <div class="grid grid-cols-3 gap-3 text-center">
-                            <div class="bg-white rounded-2xl p-3 border-2 border-amber-300">
-                                <div class="text-xs font-black text-emerald-700">+1 (Chuột trái)</div>
-                                <div class="text-3xl my-1">🥚</div>
-                                <div class="text-xs font-black">Đăng Anh • 4đ</div>
-                            </div>
-                            <div class="bg-white rounded-2xl p-3 border-2 border-rose-300">
-                                <div class="text-xs font-black text-rose-600">-1 (Chuột phải)</div>
-                                <div class="text-3xl my-1">🥚</div>
-                                <div class="text-xs font-black">Khánh Linh • 2đ</div>
-                            </div>
-                            <div class="bg-amber-50 rounded-2xl p-3 border-2 border-emerald-400">
-                                <div class="text-xs font-black text-amber-800">Đạt mốc → Nở!</div>
-                                <div class="text-3xl my-1">🦖</div>
-                                <div class="text-xs font-black">Minh Kiệt • 10đ</div>
-                            </div>
-                        </div>
-                    </div>
-                `,
-                points: [
-                    "Khung trên cùng hiển thị tên trung tâm đang dạy; hàng thẻ lớp xếp ngang giúp đổi lớp chỉ với 1 cú bấm.",
-                    "Khi điểm chạm mốc trứng nở (mặc định 10 điểm), trứng tự nở thành nhân vật ngộ nghĩnh."
-                ]
-            },
-            {
-                badge: "ĐIỂM DANH • 04",
-                title: "Thanh 4 Công Cụ: Chọn, Điểm Danh, Sắp Xếp & Đặt Lại Điểm",
-                subtitle: "Học sinh vắng hôm nay tự làm mờ quả trứng và khóa cộng/trừ điểm để tránh bấm nhầm",
-                visualHtml: `
-                    <div class="space-y-3 bg-white rounded-2xl p-4 border border-slate-200">
-                        <div class="flex flex-wrap gap-2 text-xs font-black">
-                            <span class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">☑️ Chọn nhóm</span>
-                            <span class="px-3 py-1.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300">🕒 Điểm danh</span>
-                            <span class="px-3 py-1.5 rounded-full bg-sky-50 text-sky-900 border border-sky-200">⇅ Cao→Thấp / Thấp→Cao / A-Z</span>
-                            <span class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">↺ Đặt lại (Có xác nhận)</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-3 pt-1">
-                            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-300 flex items-center gap-3">
-                                <span class="text-2xl">🥚</span>
-                                <div>
-                                    <div class="text-xs font-black text-emerald-950">Có mặt hôm nay</div>
-                                    <div class="text-[11px] font-semibold text-emerald-800">Cộng/trừ điểm bình thường</div>
-                                </div>
-                            </div>
-                            <div class="p-3 rounded-2xl bg-slate-100 border border-slate-300 opacity-55 grayscale flex items-center gap-3">
-                                <span class="text-2xl">🥚</span>
-                                <div>
-                                    <div class="text-xs font-black text-rose-700">VẮNG • Đã khóa điểm</div>
-                                    <div class="text-[11px] font-semibold text-slate-600">Mờ đi, không thêm/bớt điểm</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `,
-                points: [
-                    "Bấm Điểm danh rồi chạm thẻ học sinh để đổi Có mặt ↔ Vắng; học sinh vắng sẽ mờ đi và khóa cộng/trừ điểm.",
-                    "Bấm Thiết lập lại điểm sẽ hiện bảng hỏi xác nhận trước khi đưa toàn bộ điểm lớp về 0."
-                ]
-            },
-            {
-                badge: "NHẬP & CÀI ĐẶT • 05",
-                title: "Nhập Danh Sách Siêu Tốc & Cài Đặt Trứng Nở / Sửa Tên / Sửa Điểm",
-                subtitle: "Tự lấy tên ngắn gọn khi dán họ tên, tự thêm (1), (2) nếu trùng tên và lưu độc lập từng lớp",
-                visualHtml: `
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50 rounded-2xl p-4 border border-slate-200">
-                        <div class="bg-white rounded-xl p-3 border border-sky-200 space-y-1.5">
-                            <div class="text-xs font-black text-sky-800">📋 Dán họ tên từng dòng:</div>
-                            <div class="text-[11px] font-mono bg-sky-50/70 p-2 rounded-lg text-slate-700 leading-relaxed">
-                                Nguyễn Đăng Anh → <strong>Anh (1)</strong><br>
-                                Trần Tuấn Anh → <strong>Anh (2)</strong><br>
-                                Lê Khánh Linh → <strong>Linh</strong>
-                            </div>
-                        </div>
-                        <div class="bg-white rounded-xl p-3 border border-amber-200 space-y-1.5">
-                            <div class="text-xs font-black text-amber-900">⚙️ Cài đặt nhanh:</div>
-                            <div class="text-xs font-semibold text-slate-700 space-y-1">
-                                <div>• Chỉnh <strong>Điểm trứng nở</strong> theo lớp</div>
-                                <div>• Sửa tên hiển thị & điểm số trực tiếp</div>
-                                <div>• Lưu độc lập, không ghi log nặng máy</div>
-                            </div>
-                        </div>
-                    </div>
-                `,
-                points: [
-                    "Dữ liệu tích điểm và điểm danh lưu độc lập theo từng lớp, không ghi lịch sử sửa để tránh phình dung lượng.",
-                    "Trùng tên gọi sẽ tự động đánh số (1), (2)... giúp giáo viên gọi tên chính xác trên lớp."
-                ]
-            },
-            {
-                badge: "CUỐI KHÓA • 06",
-                title: "Nhập Điểm Cuối Khóa, Tự Viết Nhận Xét & Xuất Ảnh Phiếu",
-                subtitle: "Ẩn kỹ năng không thi để chia đúng Điểm TB, dịch song song 0,5s và lưu ảnh PNG gửi phụ huynh",
-                visualHtml: `
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-sky-50/80 rounded-2xl p-4 border border-sky-200 text-center">
-                        <div class="bg-white rounded-2xl p-3 border border-sky-200 space-y-1">
-                            <div class="text-2xl">🙈</div>
-                            <div class="text-xs font-black text-sky-950">Ẩn môn & Chia ĐTB</div>
-                            <div class="text-[11px] font-semibold text-slate-600">Tích Ẩn môn không thi, Điểm TB tự chia đúng số môn mở</div>
-                        </div>
-                        <div class="bg-white rounded-2xl p-3 border border-amber-200 space-y-1">
-                            <div class="text-2xl">🌐</div>
-                            <div class="text-xs font-black text-amber-950">Tự viết & Dịch 0,5s</div>
-                            <div class="text-[11px] font-semibold text-slate-600">Tự sinh nhận xét theo điểm, dịch 2 chiều Anh ↔ Việt sau 0,5s</div>
-                        </div>
-                        <div class="bg-white rounded-2xl p-3 border border-emerald-200 space-y-1">
-                            <div class="text-2xl">📸</div>
-                            <div class="text-xs font-black text-emerald-950">Tự lưu 1,5s & Xuất ảnh</div>
-                            <div class="text-[11px] font-semibold text-slate-600">Tự lưu sau 1,5s, khóa 5 phút & tải ảnh PNG gửi Zalo</div>
-                        </div>
-                    </div>
-                `,
-                points: [
-                    "Mọi thay đổi tự động lưu sau 1,5s ngừng gõ; cơ chế khóa 5 phút giúp chống sửa đè khi làm việc nhóm.",
-                    "Bấm Lưu & Xuất Ảnh Phiếu để tải ảnh PNG Phiếu Điểm và Phiếu Speaking gửi cho phụ huynh."
-                ]
-            }
-        ];
-
-        let currentFlipbookPageIdx = 0;
-
-        function renderTeacherFlipbookPage() {
-            const page = TEACHER_FLIPBOOK_PAGES[currentFlipbookPageIdx] || TEACHER_FLIPBOOK_PAGES[0];
-            const total = TEACHER_FLIPBOOK_PAGES.length;
-            const contentEl = $id("flipbookPageContent");
-            const indEl = $id("flipbookPageIndicator");
-            const prevBtn = $id("btnFlipbookPrev");
-            const nextBtn = $id("btnFlipbookNext");
-            const dotsEl = $id("flipbookDotsContainer");
-
-            if (indEl) indEl.textContent = `Trang ${currentFlipbookPageIdx + 1} / ${total}`;
-            if (prevBtn) prevBtn.disabled = currentFlipbookPageIdx === 0;
-            if (nextBtn) {
-                nextBtn.textContent = currentFlipbookPageIdx === total - 1 ? "Hoàn tất (Quay lại trang 1) ↺" : "Lật trang sau →";
-            }
-
-            if (contentEl) {
-                contentEl.innerHTML = `
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black">${page.badge}</span>
-                            <span class="text-[11px] font-bold text-slate-400">Chạm sách để lật tiếp</span>
-                        </div>
-                        <h4 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">${page.title}</h4>
-                        <p class="text-xs sm:text-sm font-bold text-slate-600">${page.subtitle}</p>
-                        <div class="pt-1">${page.visualHtml}</div>
-                    </div>
-                    <ul class="space-y-2 pt-2 border-t border-dashed border-slate-200 text-xs sm:text-sm font-bold text-slate-800">
-                        ${page.points.map(pt => `<li class="flex items-start gap-2"><span class="text-emerald-600 font-black">✓</span><span>${pt}</span></li>`).join("")}
-                    </ul>
-                `;
-            }
-
-            if (dotsEl) {
-                dotsEl.innerHTML = TEACHER_FLIPBOOK_PAGES.map((_, idx) => {
-                    const active = idx === currentFlipbookPageIdx;
-                    return `<button type="button" onclick="event.stopPropagation(); goToFlipbookPage(${idx})"
-                        class="h-7 px-2.5 rounded-full text-xs font-black transition-all ${
-                            active ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-400 hover:text-white"
-                        }">${idx + 1}</button>`;
-                }).join("");
-            }
-        }
-
-        window.openTeacherFlipbookModal = function() {
-            currentFlipbookPageIdx = 0;
-            renderTeacherFlipbookPage();
-            $id("teacherFlipbookModal")?.classList.remove("hidden");
-        };
-
-        window.closeTeacherFlipbookModal = function() {
-            $id("teacherFlipbookModal")?.classList.add("hidden");
-        };
-
-        window.flipbookNextPage = function() {
-            if (currentFlipbookPageIdx < TEACHER_FLIPBOOK_PAGES.length - 1) {
-                currentFlipbookPageIdx += 1;
-            } else {
-                currentFlipbookPageIdx = 0;
-            }
-            renderTeacherFlipbookPage();
-        };
-
-        window.flipbookPrevPage = function() {
-            if (currentFlipbookPageIdx > 0) {
-                currentFlipbookPageIdx -= 1;
-                renderTeacherFlipbookPage();
-            }
-        };
-
-        window.goToFlipbookPage = function(idx) {
-            if (idx >= 0 && idx < TEACHER_FLIPBOOK_PAGES.length) {
-                currentFlipbookPageIdx = idx;
-                renderTeacherFlipbookPage();
-            }
         };
 
         // =========================================================================
