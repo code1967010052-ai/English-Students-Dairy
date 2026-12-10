@@ -5422,7 +5422,22 @@
         let dojoSaveTimersByClass = {};
         let dojoDirtyClassIds = new Set();
         let dojoUnsubscribeActiveClass = null;
+        // Bộ âm thanh tương tác lớp học (tải từ thư mục assets/)
+        const DOJO_SOUNDS = {
+            plus: new Audio("assets/sound-plus.mp3"),
+            minus: new Audio("assets/sound-minus.mp3"),
+            hatch: new Audio("assets/sound-hatch.mp3"),
+            adult: new Audio("assets/sound-adult.mp3")
+        };
 
+        function playDojoSound(type) {
+            const audio = DOJO_SOUNDS[type];
+            if (!audio) return;
+            try {
+                audio.currentTime = 0;
+                audio.play().catch(() => {});
+            } catch (e) {}
+        }
         // 12 loài quái vật: trứng nguyên -> trứng quái nhỏ (*-nho.png) -> quái trưởng thành (*.png)
         const DOJO_MONSTER_CREATURES = [
             { image: "assets/khung-long-xanh.png", smallImage: "assets/khung-long-xanh-nho.png", label: "Khủng long xanh", enLabel: "Green Dino" },
@@ -6086,10 +6101,38 @@
             const prevPts = parseInt(st.points, 10) || 0;
             st.points = prevPts + 1;
             if (prevPts < dojoData.adultThreshold && st.points >= dojoData.adultThreshold) {
+                playDojoSound("adult");
                 showToast(`🌟 Chúc mừng ${st.shortName}: quái vật đã trưởng thành!`, "🌟");
             } else if (prevPts < dojoData.hatchThreshold && st.points >= dojoData.hatchThreshold) {
+                playDojoSound("hatch");
                 showToast(`🎉 Chúc mừng ${st.shortName}: trứng đã nở thành quái vật nhỏ!`, "🐣");
+            } else {
+                playDojoSound("plus");
             }
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+        };
+
+        window.onDojoEggRightClick = function(event, studentId) {
+            event.preventDefault();
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+
+            if (dojoAttendanceMode) return;
+
+            if (isStudentAbsentToday(dojoData, studentId)) {
+                showToast("Học sinh này hôm nay VẮNG nên đã khóa cộng/trừ điểm!", "🔒");
+                return;
+            }
+
+            const st = dojoData.students.find(s => s.id === studentId);
+            if (!st) return;
+            const prevPts = parseInt(st.points, 10) || 0;
+            st.points = prevPts - 1;
+            playDojoSound("minus");
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+        };
             scheduleDojoClassSave(activeDojoClassId);
             renderDojoWorkspace();
         };
