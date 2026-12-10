@@ -2447,7 +2447,7 @@
                 // Đăng nhập ẩn danh Firebase Auth để bảo vệ kết nối trước các tool quét tự động
                 try {
                     const auth = getAuth(app);
-                    await signInAnonymously(auth);
+                    signInAnonymously(auth).catch(() => {});
                 } catch (authErr) {
                     console.warn("Anonymous Auth chưa bật trên Console (vẫn tiếp tục kết nối Firestore):", authErr?.code || authErr);
                 }
