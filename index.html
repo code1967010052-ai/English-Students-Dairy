@@ -94,6 +94,35 @@
         </div>
     </div>
 
+    <!-- Nút chuyển đổi ngôn ngữ cố định góc trên bên phải màn hình (Việt / Anh) -->
+    <div id="globalLangSwitcher" class="fixed top-3 right-3 sm:top-4 sm:right-4 z-[9980] inline-flex items-center bg-white/95 backdrop-blur-md p-1 rounded-full shadow-lg border-2 border-sky-200">
+        <button type="button" id="btnLangVi" onclick="setAppLanguage('vi')"
+            class="px-3 py-1.5 rounded-full text-xs font-black transition-all bg-sky-600 text-white shadow-sm">
+            🇻🇳 VI
+        </button>
+        <button type="button" id="btnLangEn" onclick="setAppLanguage('en')"
+            class="px-3 py-1.5 rounded-full text-xs font-black transition-all text-slate-600 hover:text-sky-700">
+            🇬🇧 EN
+        </button>
+    </div>
+
+    <!-- Modal Chọn Quái Vật Trưởng Thành cho Học Sinh -->
+    <div id="dojoSelectMonsterModal" class="fixed inset-0 z-[9950] hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border-2 border-teal-300 my-auto space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <span id="monsterModalSubtitle" class="text-xs font-black uppercase text-teal-600">Gán loài quái cố định cho quả trứng</span>
+                    <h3 id="monsterModalTitle" class="text-lg sm:text-2xl font-black text-slate-900">👾 Chọn Quái Vật Cho Học Sinh</h3>
+                </div>
+                <button type="button" onclick="closeDojoMonsterPickerModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-bold">✕</button>
+            </div>
+            <p id="monsterModalDesc" class="text-xs sm:text-sm font-semibold text-slate-600">
+                Chọn một quái vật trưởng thành bên dưới. Quả trứng của học sinh sẽ nở đúng thành trứng quái nhỏ và lớn lên thành quái vật này!
+            </p>
+            <div id="dojoMonsterPickerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+    </div>
+
     <!-- ========================================================================= -->
     <!-- MODAL XEM TRƯỚC & XUẤT ẢNH PHIẾU KẾT QUẢ DÀNH CHO GIÁO VIÊN / ADMIN       -->
     <!-- ========================================================================= -->
@@ -1096,26 +1125,33 @@
                     <button type="button" id="btnDojoSelectMode" onclick="toggleDojoMultiSelectMode()"
                         class="min-h-[42px] px-4 py-2 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
                         <span>☑️</span>
-                        <span>Chọn</span>
+                        <span id="lblDojoBtnSelect">Chọn</span>
                     </button>
 
                     <!-- 1b. Tạo nhóm / Groups -->
                     <button type="button" id="btnDojoGroupMode" onclick="toggleDojoGroupMode()"
                         class="min-h-[42px] px-4 py-2 rounded-full border-2 border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
                         <span>👥</span>
-                        <span>Tạo nhóm</span>
+                        <span id="lblDojoBtnGroup">Tạo nhóm</span>
+                    </button>
+
+                    <!-- 1c. Chọn quái cho từng học sinh -->
+                    <button type="button" id="btnDojoMonsterMode" onclick="toggleDojoMonsterMode()"
+                        class="min-h-[42px] px-4 py-2 rounded-full border-2 border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-teal-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
+                        <span>👾</span>
+                        <span id="lblDojoBtnMonster">Chọn quái</span>
                     </button>
 
                     <!-- 2. Điểm danh -->
                     <button type="button" id="btnDojoAttendanceMode" onclick="toggleDojoAttendanceMode()"
                         class="min-h-[42px] px-4 py-2 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
                         <span>🕒</span>
-                        <span>Điểm danh</span>
+                        <span id="lblDojoBtnAttendance">Điểm danh</span>
                     </button>
 
                     <!-- 3. Sắp xếp (Điểm thấp -> cao, cao -> thấp, A-Z) -->
                     <div class="relative inline-flex items-center bg-white rounded-full border-2 border-slate-200 px-3 min-h-[42px]">
-                        <span class="text-xs font-extrabold text-slate-600 mr-1.5">⇅ Sắp xếp:</span>
+                        <span id="lblDojoSortPrefix" class="text-xs font-extrabold text-slate-600 mr-1.5">⇅ Sắp xếp:</span>
                         <select id="dojoSortSelect" onchange="onDojoSortChange()" class="bg-transparent font-extrabold text-xs sm:text-sm text-slate-800 focus:outline-none cursor-pointer pr-1">
                             <option value="default">Mặc định</option>
                             <option value="az">Tên A → Z</option>
@@ -1128,7 +1164,7 @@
                     <button type="button" onclick="confirmResetDojoClassPoints()"
                         class="min-h-[42px] px-4 py-2 rounded-full border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
                         <span>↺</span>
-                        <span>Thiết lập lại điểm</span>
+                        <span id="lblDojoBtnReset">Thiết lập lại điểm</span>
                     </button>
                 </div>
 
@@ -1160,6 +1196,12 @@
             <div id="dojoAttendanceModeBanner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-amber-950 flex flex-wrap items-center justify-between gap-2">
                 <span>🕒 <strong>Đang ở chế độ Điểm danh:</strong> Chạm vào thẻ học sinh để chuyển đổi giữa <strong>Có mặt</strong> và <strong>Vắng hôm nay</strong> (Học sinh vắng sẽ mờ đi và khóa cộng/trừ điểm).</span>
                 <button type="button" onclick="toggleDojoAttendanceMode()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs">Xong điểm danh</button>
+            </div>
+
+            <!-- Banner hướng dẫn nhanh khi bật chế độ "Chọn quái" -->
+            <div id="dojoMonsterModeBanner" class="hidden bg-teal-50 border-2 border-teal-300 rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-teal-950 flex flex-wrap items-center justify-between gap-2">
+                <span id="dojoMonsterModeBannerText">👾 <strong>Đang ở chế độ Chọn quái:</strong> Chạm vào thẻ học sinh bất kỳ để mở bảng chọn quái vật trưởng thành mặc định cho quả trứng của bé.</span>
+                <button type="button" id="btnDoneMonsterMode" onclick="toggleDojoMonsterMode()" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs">Xong chọn quái</button>
             </div>
 
             <!-- KHUNG CẤU HÌNH TẠO NHÓM (SỐ NHÓM / GROUPS & THÀNH VIÊN + NÚT TẠO) -->
@@ -5363,6 +5405,8 @@
         let dojoMultiSelectMode = false;
         let dojoAttendanceMode = false;
         let dojoGroupMode = false;
+        let dojoMonsterMode = false;
+        let dojoPickingMonsterForStudentId = "";
         let dojoGroupsData = []; // [{ id, index, name, maxMembers, memberIds: [], plusVal: '', minusVal: '' }]
         let dojoSelectedStudentIds = new Set();
         let dojoSortMode = "default";
@@ -5370,20 +5414,20 @@
         let dojoDirtyClassIds = new Set();
         let dojoUnsubscribeActiveClass = null;
 
-        // 12 ảnh quái vật trưởng thành: trứng nở khi đủ điểm, không thay đổi dữ liệu Firebase.
+        // 12 loài quái vật: trứng nguyên -> trứng quái nhỏ (*-nho.png) -> quái trưởng thành (*.png)
         const DOJO_MONSTER_CREATURES = [
-            { image: "assets/khung-long-xanh.png", smallImage: "assets/khung-long-xanh.png", label: "Khủng long xanh" },
-            { image: "assets/rong-vang.png", smallImage: "assets/rong-vang.png", label: "Rồng vàng" },
-            { image: "assets/tho-hong.png", smallImage: "assets/tho-hong.png", label: "Thỏ hồng" },
-            { image: "assets/ky-lan.png", smallImage: "assets/ky-lan.png", label: "Kỳ lân" },
-            { image: "assets/meo-tim.png", smallImage: "assets/meo-tim.png", label: "Mèo tím" },
-            { image: "assets/ca-map.png", smallImage: "assets/ca-map.png", label: "Cá mập xanh" },
-            { image: "assets/su-tu.png", smallImage: "assets/su-tu.png", label: "Sư tử" },
-            { image: "assets/huou-xanh.png", smallImage: "assets/huou-xanh.png", label: "Hươu xanh" },
-            { image: "assets/gau-truc.png", smallImage: "assets/gau-truc.png", label: "Gấu trúc" },
-            { image: "assets/rong-tim.png", smallImage: "assets/rong-tim.png", label: "Rồng tím" },
-            { image: "assets/chim-canh-cut.png", smallImage: "assets/chim-canh-cut.png", label: "Chim cánh cụt" },
-            { image: "assets/dau-tay.png", smallImage: "assets/dau-tay.png", label: "Quái vật dâu tây" }
+            { image: "assets/khung-long-xanh.png", smallImage: "assets/khung-long-xanh-nho.png", label: "Khủng long xanh", enLabel: "Green Dino" },
+            { image: "assets/rong-vang.png", smallImage: "assets/rong-vang-nho.png", label: "Rồng vàng", enLabel: "Golden Dragon" },
+            { image: "assets/tho-hong.png", smallImage: "assets/tho-hong-nho.png", label: "Thỏ hồng", enLabel: "Pink Bunny" },
+            { image: "assets/ky-lan.png", smallImage: "assets/ky-lan-nho.png", label: "Kỳ lân", enLabel: "Unicorn" },
+            { image: "assets/meo-tim.png", smallImage: "assets/meo-tim-nho.png", label: "Mèo tím", enLabel: "Purple Cat" },
+            { image: "assets/ca-map.png", smallImage: "assets/ca-map-nho.png", label: "Cá mập xanh", enLabel: "Blue Shark" },
+            { image: "assets/su-tu.png", smallImage: "assets/su-tu-nho.png", label: "Sư tử", enLabel: "Lion" },
+            { image: "assets/huou-xanh.png", smallImage: "assets/huou-xanh-nho.png", label: "Hươu xanh", enLabel: "Blue Deer" },
+            { image: "assets/gau-truc.png", smallImage: "assets/gau-truc-nho.png", label: "Gấu trúc", enLabel: "Panda" },
+            { image: "assets/rong-tim.png", smallImage: "assets/rong-tim-nho.png", label: "Rồng tím", enLabel: "Purple Dragon" },
+            { image: "assets/chim-canh-cut.png", smallImage: "assets/chim-canh-cut-nho.png", label: "Chim cánh cụt", enLabel: "Penguin" },
+            { image: "assets/dau-tay.png", smallImage: "assets/dau-tay-nho.png", label: "Quái vật dâu tây", enLabel: "Strawberry Monster" }
         ];
 
         function getTodayIsoKey() {
@@ -5597,6 +5641,7 @@
             dojoMultiSelectMode = false;
             dojoAttendanceMode = false;
             dojoGroupMode = false;
+            dojoMonsterMode = false;
             dojoGroupsData = [];
             dojoSelectedStudentIds.clear();
             dojoSortMode = "default";
@@ -5625,6 +5670,7 @@
             dojoMultiSelectMode = false;
             dojoAttendanceMode = false;
             dojoGroupMode = false;
+            dojoMonsterMode = false;
             dojoGroupsData = [];
             dojoSelectedStudentIds.clear();
             renderDojoHorizontalClasses();
@@ -5722,8 +5768,16 @@
                     : "min-h-[42px] px-4 py-2 rounded-full border-2 border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all";
             }
 
+            const btnMon = $id("btnDojoMonsterMode");
+            if (btnMon) {
+                btnMon.className = dojoMonsterMode
+                    ? "min-h-[42px] px-4 py-2 rounded-full border-2 border-teal-600 bg-teal-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm"
+                    : "min-h-[42px] px-4 py-2 rounded-full border-2 border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-teal-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all";
+            }
+
             $id("dojoMultiSelectActionBar")?.classList.toggle("hidden", !dojoMultiSelectMode);
             $id("dojoAttendanceModeBanner")?.classList.toggle("hidden", !dojoAttendanceMode);
+            $id("dojoMonsterModeBanner")?.classList.toggle("hidden", !dojoMonsterMode);
             $id("dojoGroupSetupPanel")?.classList.toggle("hidden", !dojoGroupMode);
             $id("dojoActiveGroupsBoard")?.classList.toggle("hidden", !(dojoGroupMode && dojoGroupsData.length > 0));
 
@@ -5779,48 +5833,59 @@
                             ? "bg-emerald-500 text-white"
                             : (pts < 0 ? "bg-rose-500 text-white" : "bg-amber-500 text-white");
 
+                        const isEnLang = currentAppLang === "en";
+                        const statusText = isAdult
+                            ? (isEnLang ? "🌟 Adult" : "🌟 Trưởng thành")
+                            : (isHatched
+                                ? (isEnLang ? `🐣 Baby • ${progressPct}%` : `🐣 Con nhỏ • ${progressPct}%`)
+                                : `${progressPct}%`);
+                        const absentLabel = isEnLang ? "Absent" : "Vắng";
+                        const creatureDisplayName = isEnLang ? (creature.enLabel || creature.label) : creature.label;
+
                         return `
                             <div onclick="onDojoEggLeftClick(event, '${st.id}')"
                                  oncontextmenu="onDojoEggRightClick(event, '${st.id}')"
-                                 title="${isAbsent ? "Học sinh đang VẮNG hôm nay (khóa cộng/trừ điểm)" : "Chuột trái: +1 điểm | Chuột phải: -1 điểm"}"
-                                 class="relative select-none rounded-3xl p-4 border-2 transition-all flex flex-col items-center justify-between text-center min-h-[185px] ${
-                                    isAbsent
+                                 title="${dojoMonsterMode ? (isEnLang ? "Click to choose monster for this student" : "Bấm để chọn quái vật trưởng thành cho học sinh") : (isAbsent ? (isEnLang ? "Student is ABSENT today" : "Học sinh đang VẮNG hôm nay (khóa cộng/trừ điểm)") : (isEnLang ? "Left click: +1 pt | Right click: -1 pt" : "Chuột trái: +1 điểm | Chuột phải: -1 điểm"))}"
+                                 class="relative select-none rounded-3xl p-3.5 sm:p-4 border-2 transition-all flex flex-col items-center justify-between text-center min-h-[225px] sm:min-h-[245px] ${
+                                    isAbsent && !dojoMonsterMode
                                         ? "opacity-45 grayscale bg-slate-100 border-slate-300 cursor-not-allowed"
-                                        : (assignedGrp
-                                            ? "bg-purple-50 border-purple-500 shadow-md cursor-pointer scale-[1.02]"
-                                            : (isChecked
-                                                ? "bg-indigo-50 border-indigo-500 shadow-md cursor-pointer scale-[1.02]"
-                                                : "bg-white hover:bg-amber-50/40 border-slate-200 hover:border-amber-400 shadow-sm cursor-pointer active:scale-95"))
+                                        : (dojoMonsterMode
+                                            ? "bg-teal-50/70 hover:bg-teal-100/80 border-teal-400 shadow-sm cursor-pointer hover:scale-[1.02]"
+                                            : (assignedGrp
+                                                ? "bg-purple-50 border-purple-500 shadow-md cursor-pointer scale-[1.02]"
+                                                : (isChecked
+                                                    ? "bg-indigo-50 border-indigo-500 shadow-md cursor-pointer scale-[1.02]"
+                                                    : "bg-white hover:bg-amber-50/40 border-slate-200 hover:border-amber-400 shadow-sm cursor-pointer active:scale-95")))
                                  }">
 
                                 <!-- Góc trên: Huy hiệu điểm số & Checkbox chọn / Nhãn Vắng / Nhãn Group -->
                                 <div class="w-full flex items-center justify-between gap-1">
-                                    ${assignedGrp
-                                        ? `<span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-black">${assignedGrp.name}</span>`
-                                        : (dojoMultiSelectMode && !isAbsent
-                                            ? `<input type="checkbox" ${isChecked ? "checked" : ""} onclick="event.stopPropagation(); toggleDojoStudentSelection('${st.id}');" class="w-5 h-5 rounded text-indigo-600 cursor-pointer">`
-                                            : (isAbsent
-                                                ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black uppercase">Vắng</span>`
-                                                : `<span class="text-[10px] font-bold text-slate-400">${isAdult ? "🌟 Trưởng thành" : (isHatched ? `🐣 Con nhỏ • ${progressPct}%` : `${progressPct}%`)}</span>`))
+                                    ${dojoMonsterMode
+                                        ? `<span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-black truncate max-w-[115px]">👾 ${creatureDisplayName}</span>`
+                                        : (assignedGrp
+                                            ? `<span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-black">${assignedGrp.name}</span>`
+                                            : (dojoMultiSelectMode && !isAbsent
+                                                ? `<input type="checkbox" ${isChecked ? "checked" : ""} onclick="event.stopPropagation(); toggleDojoStudentSelection('${st.id}');" class="w-5 h-5 rounded text-indigo-600 cursor-pointer">`
+                                                : (isAbsent
+                                                    ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black uppercase">${absentLabel}</span>`
+                                                    : `<span class="text-[11px] font-bold text-slate-500">${statusText}</span>`)))
                                     }
-                                    <span class="min-w-[34px] h-8 px-2.5 rounded-full ${pointPillClass} font-black text-sm inline-flex items-center justify-center shadow-sm">
+                                    <span class="min-w-[36px] h-8 px-2.5 rounded-full ${pointPillClass} font-black text-sm inline-flex items-center justify-center shadow-sm flex-shrink-0">
                                         ${pts}
                                     </span>
                                 </div>
 
-                                <!-- Hình quả trứng hoặc nhân vật đã nở -->
-                                <div class="my-2 flex flex-col items-center justify-center h-28">
+                                <!-- Hình quả trứng, trứng quái nhỏ (*-nho.png) hoặc quái trưởng thành (không viền tròn, kích thước lớn) -->
+                                <div class="my-1.5 flex flex-col items-center justify-center h-36 sm:h-40 w-full">
                                     ${isAdult ? `
-                                        <div class="p-1.5 rounded-full bg-gradient-to-br from-amber-200 via-yellow-100 to-emerald-100 ring-2 ring-amber-400 shadow-md">
-                                            <img src="${creature.image}" alt="${creature.label} trưởng thành" loading="lazy"
-                                                 draggable="false" class="w-24 h-24 sm:w-26 sm:h-26 object-contain drop-shadow-md select-none" />
-                                        </div>
+                                        <img src="${creature.image}" alt="${creatureDisplayName}" loading="lazy"
+                                             draggable="false" class="w-32 h-32 sm:w-36 sm:h-36 object-contain drop-shadow-md select-none transition-transform duration-200" />
                                     ` : isHatched ? `
-                                        <img src="${creature.smallImage}" alt="${creature.label} nhỏ" loading="lazy"
-                                             draggable="false" class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-sm select-none" />
+                                        <img src="${creature.smallImage}" alt="${creatureDisplayName}" loading="lazy"
+                                             draggable="false" class="w-28 h-28 sm:w-32 sm:h-32 object-contain drop-shadow-sm select-none transition-transform duration-200" />
                                     ` : `
-                                        <img src="assets/trung.png" alt="Trứng chưa nở" loading="lazy"
-                                             draggable="false" class="w-20 h-24 sm:w-24 sm:h-26 object-contain drop-shadow-sm select-none" />
+                                        <img src="assets/trung.png" alt="Egg" loading="lazy"
+                                             draggable="false" class="w-28 h-32 sm:w-32 sm:h-36 object-contain drop-shadow-sm select-none transition-transform duration-200" />
                                     `}
                                 </div>
 
@@ -5965,6 +6030,12 @@
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
 
+            // Nếu đang ở chế độ Chọn quái -> mở bảng chọn quái trưởng thành cho học sinh này
+            if (dojoMonsterMode) {
+                openDojoMonsterPickerModal(studentId);
+                return;
+            }
+
             // Nếu đang ở chế độ Điểm danh -> bấm để đổi Có mặt <-> Vắng hôm nay
             if (dojoAttendanceMode) {
                 const todayKey = getTodayIsoKey();
@@ -6039,6 +6110,7 @@
             if (dojoMultiSelectMode) {
                 dojoAttendanceMode = false;
                 dojoGroupMode = false;
+                dojoMonsterMode = false;
                 dojoGroupsData = [];
             }
             dojoSelectedStudentIds.clear();
@@ -6050,6 +6122,7 @@
             if (dojoAttendanceMode) {
                 dojoMultiSelectMode = false;
                 dojoGroupMode = false;
+                dojoMonsterMode = false;
                 dojoGroupsData = [];
                 dojoSelectedStudentIds.clear();
             }
@@ -6061,11 +6134,92 @@
             if (dojoGroupMode) {
                 dojoMultiSelectMode = false;
                 dojoAttendanceMode = false;
+                dojoMonsterMode = false;
                 dojoSelectedStudentIds.clear();
             } else {
                 dojoGroupsData = [];
             }
             renderDojoWorkspace();
+        };
+
+        window.toggleDojoMonsterMode = function() {
+            dojoMonsterMode = !dojoMonsterMode;
+            if (dojoMonsterMode) {
+                dojoMultiSelectMode = false;
+                dojoAttendanceMode = false;
+                dojoGroupMode = false;
+                dojoGroupsData = [];
+                dojoSelectedStudentIds.clear();
+            }
+            renderDojoWorkspace();
+        };
+
+        window.openDojoMonsterPickerModal = function(studentId) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            const st = dojoData.students.find(s => s.id === studentId);
+            if (!st) return;
+
+            dojoPickingMonsterForStudentId = studentId;
+            const isEn = currentAppLang === "en";
+            if ($id("monsterModalTitle")) {
+                $id("monsterModalTitle").textContent = isEn
+                    ? `👾 Choose Monster for ${st.shortName}`
+                    : `👾 Chọn Quái Vật Cho ${st.shortName}`;
+            }
+
+            const currentIdx = (st.creatureIdx ?? 0) % DOJO_MONSTER_CREATURES.length;
+            const grid = $id("dojoMonsterPickerGrid");
+            if (grid) {
+                grid.innerHTML = DOJO_MONSTER_CREATURES.map((c, idx) => {
+                    const isPicked = idx === currentIdx;
+                    const label = isEn ? (c.enLabel || c.label) : c.label;
+                    return `
+                        <button type="button" onclick="confirmSelectMonsterForStudent(${idx})"
+                            class="p-3 rounded-2xl border-2 transition-all flex flex-col items-center justify-between gap-2 text-center ${
+                                isPicked
+                                    ? "bg-teal-50 border-teal-600 ring-2 ring-teal-300 shadow-md scale-[1.02]"
+                                    : "bg-slate-50 hover:bg-teal-50/60 border-slate-200 hover:border-teal-400"
+                            }">
+                            <div class="w-full flex items-center justify-between">
+                                <span class="text-[10px] font-black text-slate-400">#${idx + 1}</span>
+                                ${isPicked ? `<span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-black">${isEn ? "Selected" : "Đang chọn"}</span>` : ""}
+                            </div>
+                            <img src="${c.image}" alt="${label}" class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-sm" />
+                            <div class="text-xs sm:text-sm font-black text-slate-900">${label}</div>
+                        </button>
+                    `;
+                }).join("");
+            }
+
+            $id("dojoSelectMonsterModal")?.classList.remove("hidden");
+        };
+
+        window.closeDojoMonsterPickerModal = function() {
+            dojoPickingMonsterForStudentId = "";
+            $id("dojoSelectMonsterModal")?.classList.add("hidden");
+        };
+
+        window.confirmSelectMonsterForStudent = function(creatureIdx) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData || !dojoPickingMonsterForStudentId) return;
+            const st = dojoData.students.find(s => s.id === dojoPickingMonsterForStudentId);
+            if (!st) return;
+
+            st.creatureIdx = creatureIdx;
+            const chosen = DOJO_MONSTER_CREATURES[creatureIdx % DOJO_MONSTER_CREATURES.length];
+            const isEn = currentAppLang === "en";
+            const cLabel = isEn ? (chosen.enLabel || chosen.label) : chosen.label;
+
+            scheduleDojoClassSave(activeDojoClassId);
+            closeDojoMonsterPickerModal();
+            renderDojoWorkspace();
+            showToast(
+                isEn
+                    ? `Assigned ${cLabel} to ${st.shortName}!`
+                    : `Đã chọn "${cLabel}" làm quái mặc định cho ${st.shortName}!`,
+                "👾"
+            );
         };
 
         window.closeDojoGroupMode = function() {
@@ -6343,9 +6497,188 @@
         };
 
         // =========================================================================
+        // CHUYỂN ĐỔI NGÔN NGỮ TOÀN TRANG (TIẾNG VIỆT <-> TIẾNG ANH) CỐ ĐỊNH GÓC PHẢI
+        // =========================================================================
+        let currentAppLang = localStorage.getItem("ipro_app_lang_v1") || "vi";
+
+        const APP_I18N_TEXTS = {
+            vi: {
+                homeBadge: "✨ CỔNG THÔNG TIN & ĐÁNH GIÁ HỌC TẬP ✨",
+                homeSubtitle: "Đồng hành cùng sự tiến bộ mỗi ngày của con – Vui lòng chọn vai trò của bạn để tiếp tục",
+                parentCardTag: "Tra cứu nhanh",
+                parentCardTitle: "Bạn là Phụ huynh",
+                parentCardDesc: "Xem phiếu điểm chi tiết từng kỹ năng, nhận xét của thầy/cô và xem video bài thi nói của con.",
+                parentCardCta: "Tra cứu kết quả của con",
+                teacherCardTag: "Khu vực Nội bộ",
+                teacherCardTitle: "Bạn là Giáo viên",
+                teacherCardDesc: "Quản lý lớp học, tự động lưu điểm & nhận xét tức thì, gắn link video và quản lý nhân sự.",
+                teacherCardCta: "Đăng nhập chế độ Giáo viên",
+                modeBadge: "✨ Không gian làm việc của Thầy/Cô ✨",
+                modeTitle: "Chọn Chức Năng Quản Lý Lớp Học",
+                modeSubtitle: "Dữ liệu tích điểm giờ học được lưu độc lập theo từng lớp để thao tác siêu mượt trên lớp",
+                dojoCardTag: "Tương tác trên lớp",
+                dojoCardTitle: "Điểm Tích Lũy Giờ Học",
+                dojoCardDesc: "Điểm danh buổi học, chạm chuột trái cộng điểm / chuột phải trừ điểm trên từng quả trứng, nở nhân vật khi đạt mốc & xếp hạng lớp.",
+                dojoCardCta: "Mở bảng tích điểm lớp học",
+                gradeCardTag: "Phiếu kết quả",
+                gradeCardTitle: "Nhập Điểm Cuối Khóa",
+                gradeCardDesc: "Nhập điểm các kỹ năng, ẩn/hiện môn thi, tự động viết nhận xét, dịch song song Anh – Việt và xuất ảnh phiếu gửi phụ huynh.",
+                gradeCardCta: "Mở bảng nhập điểm cuối khóa",
+                btnSelect: "Chọn",
+                btnGroup: "Tạo nhóm",
+                btnMonster: "Chọn quái",
+                btnAttendance: "Điểm danh",
+                sortPrefix: "⇅ Sắp xếp:",
+                btnReset: "Thiết lập lại điểm",
+                monsterBanner: "👾 <strong>Đang ở chế độ Chọn quái:</strong> Chạm vào thẻ học sinh bất kỳ để mở bảng chọn quái vật trưởng thành mặc định cho quả trứng của bé.",
+                btnDoneMonster: "Xong chọn quái",
+                monsterModalSub: "Gán loài quái cố định cho quả trứng",
+                monsterModalDesc: "Chọn một quái vật trưởng thành bên dưới. Quả trứng của học sinh sẽ nở đúng thành trứng quái nhỏ và lớn lên thành quái vật này!"
+            },
+            en: {
+                homeBadge: "✨ STUDENT LEARNING PORTAL & PROGRESS TRACKER ✨",
+                homeSubtitle: "Supporting your child's daily progress – Please select your role to continue",
+                parentCardTag: "Quick Lookup",
+                parentCardTitle: "I am a Parent",
+                parentCardDesc: "View detailed skill scores, teacher feedback, and watch your child's speaking test videos.",
+                parentCardCta: "Check my child's results",
+                teacherCardTag: "Staff Portal",
+                teacherCardTitle: "I am a Teacher",
+                teacherCardDesc: "Manage classes, auto-save scores & feedback, attach video links, and manage staff.",
+                teacherCardCta: "Log in as Teacher",
+                modeBadge: "✨ Teacher Workspace ✨",
+                modeTitle: "Select Classroom Management Mode",
+                modeSubtitle: "Class points are saved independently per class for smooth live classroom interaction",
+                dojoCardTag: "Live Classroom",
+                dojoCardTitle: "Classroom Reward Points",
+                dojoCardDesc: "Take attendance, left-click (+1) / right-click (-1) on eggs, hatch monsters at milestones, and manage groups.",
+                dojoCardCta: "Open Classroom Points Board",
+                gradeCardTag: "Report Cards",
+                gradeCardTitle: "Final Term Grading",
+                gradeCardDesc: "Enter skill scores, toggle subjects, auto-generate bilingual feedback, and export report card images.",
+                gradeCardCta: "Open Final Grading Dashboard",
+                btnSelect: "Select",
+                btnGroup: "Groups",
+                btnMonster: "Choose Monster",
+                btnAttendance: "Attendance",
+                sortPrefix: "⇅ Sort:",
+                btnReset: "Reset points",
+                monsterBanner: "👾 <strong>Monster Selection Mode:</strong> Tap any student card to assign a default adult monster to their egg.",
+                btnDoneMonster: "Done",
+                monsterModalSub: "Assign default monster species to egg",
+                monsterModalDesc: "Pick an adult monster below. The student's egg will hatch into its baby monster egg and grow into this monster!"
+            }
+        };
+
+        window.setAppLanguage = function(lang) {
+            currentAppLang = (lang === "en") ? "en" : "vi";
+            localStorage.setItem("ipro_app_lang_v1", currentAppLang);
+            document.documentElement.lang = currentAppLang;
+
+            const btnVi = $id("btnLangVi");
+            const btnEn = $id("btnLangEn");
+            if (btnVi && btnEn) {
+                if (currentAppLang === "vi") {
+                    btnVi.className = "px-3 py-1.5 rounded-full text-xs font-black transition-all bg-sky-600 text-white shadow-sm";
+                    btnEn.className = "px-3 py-1.5 rounded-full text-xs font-black transition-all text-slate-600 hover:text-sky-700";
+                } else {
+                    btnEn.className = "px-3 py-1.5 rounded-full text-xs font-black transition-all bg-sky-600 text-white shadow-sm";
+                    btnVi.className = "px-3 py-1.5 rounded-full text-xs font-black transition-all text-slate-600 hover:text-sky-700";
+                }
+            }
+
+            const t = APP_I18N_TEXTS[currentAppLang];
+            if ($id("lblDojoBtnSelect")) $id("lblDojoBtnSelect").textContent = t.btnSelect;
+            if ($id("lblDojoBtnGroup")) $id("lblDojoBtnGroup").textContent = t.btnGroup;
+            if ($id("lblDojoBtnMonster")) $id("lblDojoBtnMonster").textContent = t.btnMonster;
+            if ($id("lblDojoBtnAttendance")) $id("lblDojoBtnAttendance").textContent = t.btnAttendance;
+            if ($id("lblDojoSortPrefix")) $id("lblDojoSortPrefix").textContent = t.sortPrefix;
+            if ($id("lblDojoBtnReset")) $id("lblDojoBtnReset").textContent = t.btnReset;
+            if ($id("dojoMonsterModeBannerText")) $id("dojoMonsterModeBannerText").innerHTML = t.monsterBanner;
+            if ($id("btnDoneMonsterMode")) $id("btnDoneMonsterMode").textContent = t.btnDoneMonster;
+            if ($id("monsterModalSubtitle")) $id("monsterModalSubtitle").textContent = t.monsterModalSub;
+            if ($id("monsterModalDesc")) $id("monsterModalDesc").textContent = t.monsterModalDesc;
+
+            // Update Home View & Mode Choice View texts cleanly
+            const homeMain = $id("homeView");
+            if (homeMain) {
+                const badge = homeMain.querySelector("span.inline-block");
+                const subP = homeMain.querySelector("p.text-sm");
+                const cards = homeMain.querySelectorAll("button.group");
+                if (badge) badge.textContent = t.homeBadge;
+                if (subP) subP.textContent = t.homeSubtitle;
+                if (cards[0]) {
+                    const tag = cards[0].querySelector("span.rounded-full");
+                    const h2 = cards[0].querySelector("h2");
+                    const p = cards[0].querySelector("p");
+                    const cta = cards[0].querySelector("div.inline-flex span:first-child");
+                    if (tag) tag.textContent = t.parentCardTag;
+                    if (h2) h2.textContent = t.parentCardTitle;
+                    if (p) p.textContent = t.parentCardDesc;
+                    if (cta) cta.textContent = t.parentCardCta;
+                }
+                if (cards[1]) {
+                    const tag = cards[1].querySelector("span.rounded-full");
+                    const h2 = cards[1].querySelector("h2");
+                    const p = cards[1].querySelector("p");
+                    const cta = cards[1].querySelector("div.inline-flex span:first-child");
+                    if (tag) tag.textContent = t.teacherCardTag;
+                    if (h2) h2.textContent = t.teacherCardTitle;
+                    if (p) p.textContent = t.teacherCardDesc;
+                    if (cta) cta.textContent = t.teacherCardCta;
+                }
+            }
+
+            const modeView = $id("staffModeChoiceView");
+            if (modeView) {
+                const badge = modeView.querySelector("span.inline-block");
+                const h1 = modeView.querySelector("h1");
+                const subP = modeView.querySelector(".text-center p");
+                const cards = modeView.querySelectorAll("button.group");
+                if (badge) badge.textContent = t.modeBadge;
+                if (h1) h1.textContent = t.modeTitle;
+                if (subP) subP.textContent = t.modeSubtitle;
+                if (cards[0]) {
+                    const tag = cards[0].querySelector("span.rounded-full");
+                    const h3 = cards[0].querySelector("h3");
+                    const p = cards[0].querySelector("p");
+                    const cta = cards[0].querySelector("div.inline-flex span:first-child");
+                    if (tag) tag.textContent = t.dojoCardTag;
+                    if (h3) h3.textContent = t.dojoCardTitle;
+                    if (p) p.textContent = t.dojoCardDesc;
+                    if (cta) cta.textContent = t.dojoCardCta;
+                }
+                if (cards[1]) {
+                    const tag = cards[1].querySelector("span.rounded-full");
+                    const h3 = cards[1].querySelector("h3");
+                    const p = cards[1].querySelector("p");
+                    const cta = cards[1].querySelector("div.inline-flex span:first-child");
+                    if (tag) tag.textContent = t.gradeCardTag;
+                    if (h3) h3.textContent = t.gradeCardTitle;
+                    if (p) p.textContent = t.gradeCardDesc;
+                    if (cta) cta.textContent = t.gradeCardCta;
+                }
+            }
+
+            // Update sort select options
+            const sortSel = $id("dojoSortSelect");
+            if (sortSel && sortSel.options.length >= 4) {
+                sortSel.options[0].text = currentAppLang === "en" ? "Default" : "Mặc định";
+                sortSel.options[1].text = currentAppLang === "en" ? "Name A → Z" : "Tên A → Z";
+                sortSel.options[2].text = currentAppLang === "en" ? "Points High → Low" : "Điểm cao → thấp";
+                sortSel.options[3].text = currentAppLang === "en" ? "Points Low → High" : "Điểm thấp → cao";
+            }
+
+            if (!$id("dojoClassPointsView")?.classList.contains("hidden") && activeDojoClassId) {
+                renderDojoWorkspace();
+            }
+        };
+
+        // =========================================================================
         // KHỞI CHẠY HỆ THỐNG & TỰ ĐỘNG KẾT NỐI 3 NGĂN FIREBASE FIRESTORE
         // =========================================================================
         window.addEventListener("load", async () => {
+            setAppLanguage(currentAppLang);
             loadAllFromLocalCache();
             await initRealtimeFirebase();
         });
