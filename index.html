@@ -1095,6 +1095,13 @@
                         <span>Chọn</span>
                     </button>
 
+                    <!-- 1b. Tạo nhóm / Groups -->
+                    <button type="button" id="btnDojoGroupMode" onclick="toggleDojoGroupMode()"
+                        class="min-h-[42px] px-4 py-2 rounded-full border-2 border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
+                        <span>👥</span>
+                        <span>Tạo nhóm</span>
+                    </button>
+
                     <!-- 2. Điểm danh -->
                     <button type="button" id="btnDojoAttendanceMode" onclick="toggleDojoAttendanceMode()"
                         class="min-h-[42px] px-4 py-2 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
@@ -1124,7 +1131,7 @@
                 <!-- Thông tin mốc nở & sĩ số có mặt -->
                 <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
                     <span id="dojoAttendanceSummaryBadge" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">Có mặt: 0/0</span>
-                    <span id="dojoHatchGoalBadge" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900">🐣 Mốc nở: 10 điểm</span>
+                    <span id="dojoHatchGoalBadge" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900">🐣 Nhỏ: 10 • 🌟 Lớn: 20 điểm</span>
                 </div>
             </div>
 
@@ -1149,6 +1156,66 @@
             <div id="dojoAttendanceModeBanner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-amber-950 flex flex-wrap items-center justify-between gap-2">
                 <span>🕒 <strong>Đang ở chế độ Điểm danh:</strong> Chạm vào thẻ học sinh để chuyển đổi giữa <strong>Có mặt</strong> và <strong>Vắng hôm nay</strong> (Học sinh vắng sẽ mờ đi và khóa cộng/trừ điểm).</span>
                 <button type="button" onclick="toggleDojoAttendanceMode()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs">Xong điểm danh</button>
+            </div>
+
+            <!-- KHUNG CẤU HÌNH TẠO NHÓM (SỐ NHÓM / GROUPS & THÀNH VIÊN + NÚT TẠO) -->
+            <div id="dojoGroupSetupPanel" class="hidden bg-white rounded-3xl p-4 sm:p-5 border-2 border-purple-300 shadow-md space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-purple-100">
+                    <div>
+                        <span class="text-[11px] font-black uppercase text-purple-600">Chia nhóm hoạt động trên lớp</span>
+                        <h4 class="text-base sm:text-lg font-black text-slate-900">👥 Thiết Lập Chia Nhóm (Groups)</h4>
+                    </div>
+                    <button type="button" onclick="closeDojoGroupMode()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 font-bold text-xs">
+                        ✕ Đóng chế độ nhóm
+                    </button>
+                </div>
+
+                <div class="space-y-3 max-w-xl">
+                    <!-- Số Nhóm / Groups bên cạnh để khung viết số -->
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200">
+                        <label for="dojoGroupCountInput" class="text-sm font-black text-purple-950">Số Nhóm / Groups:</label>
+                        <input type="number" id="dojoGroupCountInput" min="1" max="30" value="3"
+                            class="w-28 min-h-[44px] px-3 py-1.5 rounded-xl border-2 border-purple-300 bg-white font-black text-center text-slate-900 focus:border-purple-600 focus:outline-none">
+                    </div>
+
+                    <!-- Bên dưới ghi thành viên + khung viết số -->
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200">
+                        <label for="dojoGroupMembersInput" class="text-sm font-black text-sky-950">Thành viên:</label>
+                        <input type="number" id="dojoGroupMembersInput" min="1" max="50" value="4"
+                            class="w-28 min-h-[44px] px-3 py-1.5 rounded-xl border-2 border-sky-300 bg-white font-black text-center text-slate-900 focus:border-sky-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <span class="text-xs font-semibold text-slate-500">
+                        💡 Khi ấn <strong>Tạo</strong>, các khung trắng Group 1, 2... sẽ hiện ra. Bấm vào quả trứng hoặc quái vật bên dưới để xếp lần lượt vào từng nhóm.
+                    </span>
+                    <button type="button" onclick="createDojoGroupsBoard()"
+                        class="w-full sm:w-auto min-h-[46px] px-6 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-sm shadow-md transition-all">
+                        ✨ Tạo
+                    </button>
+                </div>
+            </div>
+
+            <!-- KHU VỰC CÁC KHUNG TRẮNG NHÓM (GROUP 1, GROUP 2...) + Ô CỘNG / TRỪ & NÚT KẾT THÚC -->
+            <div id="dojoActiveGroupsBoard" class="hidden bg-slate-100/90 rounded-3xl p-4 sm:p-5 border-2 border-purple-300 shadow-inner space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-black uppercase text-purple-800">🎯 Bảng Chia Nhóm Đang Hoạt Động</span>
+                        <p id="dojoGroupAssignProgressHint" class="text-xs font-bold text-slate-600 mt-0.5">Bấm vào quả trứng hoặc quái vật bên dưới để vào Group 1</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="resetDojoGroupAssignmentsOnly()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-slate-300 text-slate-700 font-extrabold text-xs">
+                            ↺ Xếp lại thành viên
+                        </button>
+                        <button type="button" onclick="closeDojoGroupMode()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 font-extrabold text-xs">
+                            ✕ Thoát nhóm
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lưới các khung trắng từng Group -->
+                <div id="dojoGroupsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
             <!-- LƯỚI QUẢ TRỨNG / QUÁI VẬT CỦA HỌC SINH (CLICK TRÁI +1, CLICK PHẢI -1) -->
@@ -1184,9 +1251,12 @@
                             <h4 class="text-base sm:text-lg font-black text-slate-900">⚙️ Cài Đặt Trứng Nở, Sửa Tên & Sửa Điểm</h4>
                         </div>
                         <div class="flex items-center gap-2 bg-amber-50 px-3.5 py-2 rounded-2xl border border-amber-200">
-                            <label for="dojoHatchThresholdInput" class="text-xs font-extrabold text-amber-950 whitespace-nowrap">🐣 Điểm trứng nở:</label>
-                            <input type="number" id="dojoHatchThresholdInput" min="1" max="500" value="10" onchange="updateDojoHatchThreshold()"
-                                class="w-20 min-h-[38px] px-2 py-1 rounded-xl border border-amber-300 bg-white font-black text-center text-slate-900">
+                            <label for="dojoHatchThresholdInput" class="text-xs font-extrabold text-amber-950 whitespace-nowrap">🐣 Nở con nhỏ:</label>
+                                            <input type="number" id="dojoHatchThresholdInput" min="1" max="499" value="10" onchange="updateDojoHatchThreshold()"
+                                                class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-amber-300 bg-white font-black text-center text-slate-900">
+                                            <label for="dojoAdultThresholdInput" class="text-xs font-extrabold text-amber-950 whitespace-nowrap">🌟 Lớn lên:</label>
+                                            <input type="number" id="dojoAdultThresholdInput" min="2" max="500" value="20" onchange="updateDojoHatchThreshold()"
+                                                class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-amber-300 bg-white font-black text-center text-slate-900">
                         </div>
                     </div>
 
@@ -5284,10 +5354,12 @@
         // HỆ THỐNG ĐIỂM TÍCH LŨY GIỜ HỌC & ĐIỂM DANH ĐỘC LẬP THEO LỚP (KHÔNG GHI AUDIT LOG)
         // =========================================================================
         const DOJO_LOCAL_PREFIX = "ipro_dojo_class_v1_";
-        let dojoStoreByClass = {}; // { [classId]: { hatchThreshold: 10, students: [...], attendance: { [YYYY-MM-DD]: { [studentId]: 'absent' } } } }
+        let dojoStoreByClass = {}; // { [classId]: { hatchThreshold: 10, adultThreshold: 20, students: [...], attendance: { [YYYY-MM-DD]: { [studentId]: 'absent' } } } }
         let activeDojoClassId = "";
         let dojoMultiSelectMode = false;
         let dojoAttendanceMode = false;
+        let dojoGroupMode = false;
+        let dojoGroupsData = []; // [{ id, index, name, maxMembers, memberIds: [], plusVal: '', minusVal: '' }]
         let dojoSelectedStudentIds = new Set();
         let dojoSortMode = "default";
         let dojoSaveTimersByClass = {};
@@ -5296,18 +5368,18 @@
 
         // 12 ảnh quái vật trưởng thành: trứng nở khi đủ điểm, không thay đổi dữ liệu Firebase.
         const DOJO_MONSTER_CREATURES = [
-            { image: "assets/khung-long-xanh.png", label: "Khủng long xanh" },
-            { image: "assets/rong-vang.png", label: "Rồng vàng" },
-            { image: "assets/tho-hong.png", label: "Thỏ hồng" },
-            { image: "assets/ky-lan.png", label: "Kỳ lân" },
-            { image: "assets/meo-tim.png", label: "Mèo tím" },
-            { image: "assets/ca-map.png", label: "Cá mập xanh" },
-            { image: "assets/su-tu.png", label: "Sư tử" },
-            { image: "assets/huou-xanh.png", label: "Hươu xanh" },
-            { image: "assets/gau-truc.png", label: "Gấu trúc" },
-            { image: "assets/rong-tim.png", label: "Rồng tím" },
-            { image: "assets/chim-canh-cut.png", label: "Chim cánh cụt" },
-            { image: "assets/dau-tay.png", label: "Quái vật dâu tây" }
+            { image: "assets/khung-long-xanh.png", smallImage: "assets/khung-long-xanh.png", label: "Khủng long xanh" },
+            { image: "assets/rong-vang.png", smallImage: "assets/rong-vang.png", label: "Rồng vàng" },
+            { image: "assets/tho-hong.png", smallImage: "assets/tho-hong.png", label: "Thỏ hồng" },
+            { image: "assets/ky-lan.png", smallImage: "assets/ky-lan.png", label: "Kỳ lân" },
+            { image: "assets/meo-tim.png", smallImage: "assets/meo-tim.png", label: "Mèo tím" },
+            { image: "assets/ca-map.png", smallImage: "assets/ca-map.png", label: "Cá mập xanh" },
+            { image: "assets/su-tu.png", smallImage: "assets/su-tu.png", label: "Sư tử" },
+            { image: "assets/huou-xanh.png", smallImage: "assets/huou-xanh.png", label: "Hươu xanh" },
+            { image: "assets/gau-truc.png", smallImage: "assets/gau-truc.png", label: "Gấu trúc" },
+            { image: "assets/rong-tim.png", smallImage: "assets/rong-tim.png", label: "Rồng tím" },
+            { image: "assets/chim-canh-cut.png", smallImage: "assets/chim-canh-cut.png", label: "Chim cánh cụt" },
+            { image: "assets/dau-tay.png", smallImage: "assets/dau-tay.png", label: "Quái vật dâu tây" }
         ];
 
         function getTodayIsoKey() {
@@ -5361,6 +5433,7 @@
                         if (parsed && Array.isArray(parsed.students)) {
                             dojoStoreByClass[classId] = {
                                 hatchThreshold: Math.max(1, parseInt(parsed.hatchThreshold, 10) || 10),
+                                adultThreshold: Math.max((parseInt(parsed.hatchThreshold, 10) || 10) + 1, parseInt(parsed.adultThreshold, 10) || (parseInt(parsed.hatchThreshold, 10) || 10) * 2),
                                 students: parsed.students,
                                 attendance: parsed.attendance || {}
                             };
@@ -5383,6 +5456,7 @@
                 assignUniqueDisplayNames(seededStudents);
                 dojoStoreByClass[classId] = {
                     hatchThreshold: 10,
+                    adultThreshold: 20,
                     students: seededStudents,
                     attendance: {}
                 };
@@ -5392,6 +5466,7 @@
             if (!data.attendance) data.attendance = {};
             if (!Array.isArray(data.students)) data.students = [];
             data.hatchThreshold = Math.max(1, parseInt(data.hatchThreshold, 10) || 10);
+            data.adultThreshold = Math.max(data.hatchThreshold + 1, parseInt(data.adultThreshold, 10) || data.hatchThreshold * 2);
             return data;
         }
 
@@ -5465,6 +5540,7 @@
                     if (parsed && Array.isArray(parsed.students)) {
                         dojoStoreByClass[classId] = {
                             hatchThreshold: Math.max(1, parseInt(parsed.hatchThreshold, 10) || 10),
+                                adultThreshold: Math.max((parseInt(parsed.hatchThreshold, 10) || 10) + 1, parseInt(parsed.adultThreshold, 10) || (parseInt(parsed.hatchThreshold, 10) || 10) * 2),
                             students: parsed.students,
                             attendance: parsed.attendance || {}
                         };
@@ -5485,6 +5561,7 @@
                         if (incoming && Array.isArray(incoming.students)) {
                             dojoStoreByClass[classId] = {
                                 hatchThreshold: Math.max(1, parseInt(incoming.hatchThreshold, 10) || 10),
+                                adultThreshold: Math.max((parseInt(incoming.hatchThreshold, 10) || 10) + 1, parseInt(incoming.adultThreshold, 10) || (parseInt(incoming.hatchThreshold, 10) || 10) * 2),
                                 students: incoming.students,
                                 attendance: incoming.attendance || {}
                             };
@@ -5515,6 +5592,8 @@
 
             dojoMultiSelectMode = false;
             dojoAttendanceMode = false;
+            dojoGroupMode = false;
+            dojoGroupsData = [];
             dojoSelectedStudentIds.clear();
             dojoSortMode = "default";
             if ($id("dojoSortSelect")) $id("dojoSortSelect").value = "default";
@@ -5541,6 +5620,8 @@
             activeDojoClassId = classId;
             dojoMultiSelectMode = false;
             dojoAttendanceMode = false;
+            dojoGroupMode = false;
+            dojoGroupsData = [];
             dojoSelectedStudentIds.clear();
             renderDojoHorizontalClasses();
             getOrInitDojoClassData(activeDojoClassId);
@@ -5610,8 +5691,10 @@
             if (!dojoData) return;
 
             const threshold = dojoData.hatchThreshold || 10;
+            const adultThreshold = dojoData.adultThreshold || Math.max(20, threshold + 1);
             if ($id("dojoHatchThresholdInput")) $id("dojoHatchThresholdInput").value = threshold;
-            if ($id("dojoHatchGoalBadge")) $id("dojoHatchGoalBadge").textContent = `🐣 Mốc nở: ${threshold} điểm`;
+            if ($id("dojoAdultThresholdInput")) $id("dojoAdultThresholdInput").value = adultThreshold;
+            if ($id("dojoHatchGoalBadge")) $id("dojoHatchGoalBadge").textContent = `🐣 Nhỏ: ${threshold} • 🌟 Lớn: ${adultThreshold} điểm`;
 
             // Cập nhật trạng thái các nút công cụ
             const btnSel = $id("btnDojoSelectMode");
@@ -5628,8 +5711,21 @@
                     : "min-h-[42px] px-4 py-2 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all";
             }
 
+            const btnGrp = $id("btnDojoGroupMode");
+            if (btnGrp) {
+                btnGrp.className = dojoGroupMode
+                    ? "min-h-[42px] px-4 py-2 rounded-full border-2 border-purple-600 bg-purple-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm"
+                    : "min-h-[42px] px-4 py-2 rounded-full border-2 border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all";
+            }
+
             $id("dojoMultiSelectActionBar")?.classList.toggle("hidden", !dojoMultiSelectMode);
             $id("dojoAttendanceModeBanner")?.classList.toggle("hidden", !dojoAttendanceMode);
+            $id("dojoGroupSetupPanel")?.classList.toggle("hidden", !dojoGroupMode);
+            $id("dojoActiveGroupsBoard")?.classList.toggle("hidden", !(dojoGroupMode && dojoGroupsData.length > 0));
+
+            if (dojoGroupMode && dojoGroupsData.length > 0) {
+                renderDojoGroupsCardsBoard(dojoData);
+            }
 
             // Lọc bỏ các ID đã bị xóa hoặc đang vắng khỏi danh sách chọn
             const validIds = new Set(dojoData.students.map(s => s.id));
@@ -5668,11 +5764,13 @@
                         const pts = parseInt(st.points, 10) || 0;
                         const isAbsent = isStudentAbsentToday(dojoData, st.id);
                         const isHatched = pts >= threshold;
+                        const isAdult = pts >= adultThreshold;
                         const creature = DOJO_MONSTER_CREATURES[(st.creatureIdx ?? idx) % DOJO_MONSTER_CREATURES.length];
                         const isChecked = dojoSelectedStudentIds.has(st.id);
+                        const assignedGrp = dojoGroupMode ? dojoGroupsData.find(g => g.memberIds.includes(st.id)) : null;
 
                         // Tiến độ nở trứng
-                        const progressPct = Math.min(100, Math.max(0, Math.round((pts / threshold) * 100)));
+                        const progressPct = Math.min(100, Math.max(0, Math.round((pts / (isHatched ? adultThreshold : threshold)) * 100)));
                         const pointPillClass = pts > 0
                             ? "bg-emerald-500 text-white"
                             : (pts < 0 ? "bg-rose-500 text-white" : "bg-amber-500 text-white");
@@ -5684,18 +5782,22 @@
                                  class="relative select-none rounded-3xl p-4 border-2 transition-all flex flex-col items-center justify-between text-center min-h-[185px] ${
                                     isAbsent
                                         ? "opacity-45 grayscale bg-slate-100 border-slate-300 cursor-not-allowed"
-                                        : (isChecked
-                                            ? "bg-indigo-50 border-indigo-500 shadow-md cursor-pointer scale-[1.02]"
-                                            : "bg-white hover:bg-amber-50/40 border-slate-200 hover:border-amber-400 shadow-sm cursor-pointer active:scale-95")
+                                        : (assignedGrp
+                                            ? "bg-purple-50 border-purple-500 shadow-md cursor-pointer scale-[1.02]"
+                                            : (isChecked
+                                                ? "bg-indigo-50 border-indigo-500 shadow-md cursor-pointer scale-[1.02]"
+                                                : "bg-white hover:bg-amber-50/40 border-slate-200 hover:border-amber-400 shadow-sm cursor-pointer active:scale-95"))
                                  }">
 
-                                <!-- Góc trên: Huy hiệu điểm số & Checkbox chọn / Nhãn Vắng -->
+                                <!-- Góc trên: Huy hiệu điểm số & Checkbox chọn / Nhãn Vắng / Nhãn Group -->
                                 <div class="w-full flex items-center justify-between gap-1">
-                                    ${dojoMultiSelectMode && !isAbsent
-                                        ? `<input type="checkbox" ${isChecked ? "checked" : ""} onclick="event.stopPropagation(); toggleDojoStudentSelection('${st.id}');" class="w-5 h-5 rounded text-indigo-600 cursor-pointer">`
-                                        : (isAbsent
-                                            ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black uppercase">Vắng</span>`
-                                            : `<span class="text-[10px] font-bold text-slate-400">${isHatched ? "✨ Đã nở" : `${progressPct}%`}</span>`)
+                                    ${assignedGrp
+                                        ? `<span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-black">${assignedGrp.name}</span>`
+                                        : (dojoMultiSelectMode && !isAbsent
+                                            ? `<input type="checkbox" ${isChecked ? "checked" : ""} onclick="event.stopPropagation(); toggleDojoStudentSelection('${st.id}');" class="w-5 h-5 rounded text-indigo-600 cursor-pointer">`
+                                            : (isAbsent
+                                                ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black uppercase">Vắng</span>`
+                                                : `<span class="text-[10px] font-bold text-slate-400">${isAdult ? "🌟 Trưởng thành" : (isHatched ? `🐣 Con nhỏ • ${progressPct}%` : `${progressPct}%`)}</span>`))
                                     }
                                     <span class="min-w-[34px] h-8 px-2.5 rounded-full ${pointPillClass} font-black text-sm inline-flex items-center justify-center shadow-sm">
                                         ${pts}
@@ -5703,13 +5805,18 @@
                                 </div>
 
                                 <!-- Hình quả trứng hoặc nhân vật đã nở -->
-                                <div class="my-2 flex flex-col items-center justify-center">
-                                    ${isHatched ? `
-                                        <img src="${creature.image}" alt="${creature.label}" loading="lazy"
-                                             draggable="false" class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-md select-none" />
+                                <div class="my-2 flex flex-col items-center justify-center h-28">
+                                    ${isAdult ? `
+                                        <div class="p-1.5 rounded-full bg-gradient-to-br from-amber-200 via-yellow-100 to-emerald-100 ring-2 ring-amber-400 shadow-md">
+                                            <img src="${creature.image}" alt="${creature.label} trưởng thành" loading="lazy"
+                                                 draggable="false" class="w-24 h-24 sm:w-26 sm:h-26 object-contain drop-shadow-md select-none" />
+                                        </div>
+                                    ` : isHatched ? `
+                                        <img src="${creature.smallImage}" alt="${creature.label} nhỏ" loading="lazy"
+                                             draggable="false" class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-sm select-none" />
                                     ` : `
-                                        <img src="assets/trung.png" alt="Trứng quái vật chưa nở" loading="lazy"
-                                             draggable="false" class="w-20 h-24 sm:w-24 sm:h-28 object-contain drop-shadow-sm select-none" />
+                                        <img src="assets/trung.png" alt="Trứng chưa nở" loading="lazy"
+                                             draggable="false" class="w-20 h-24 sm:w-24 sm:h-26 object-contain drop-shadow-sm select-none" />
                                     `}
                                 </div>
 
@@ -5726,6 +5833,95 @@
 
             // Render bảng Cài đặt: Sửa tên & Sửa điểm bên dưới
             renderDojoSettingsStudentsTable(dojoData);
+        }
+
+        function renderDojoGroupsCardsBoard(dojoData) {
+            const grid = $id("dojoGroupsCardsGrid");
+            const hint = $id("dojoGroupAssignProgressHint");
+            if (!grid) return;
+
+            const validIds = new Set(dojoData.students.map(s => s.id));
+            dojoGroupsData.forEach(g => {
+                g.memberIds = g.memberIds.filter(id => validIds.has(id) && !isStudentAbsentToday(dojoData, id));
+            });
+
+            const nextGroup = dojoGroupsData.find(g => g.memberIds.length < g.maxMembers);
+            if (hint) {
+                hint.textContent = nextGroup
+                    ? `👉 Lần bấm tiếp theo vào quả trứng/quái vật sẽ xếp vào: ${nextGroup.name} (${nextGroup.memberIds.length}/${nextGroup.maxMembers} thành viên)`
+                    : "✅ Tất cả các nhóm đã đủ số lượng thành viên!";
+            }
+
+            grid.innerHTML = dojoGroupsData.map(grp => {
+                const isFull = grp.memberIds.length >= grp.maxMembers;
+                const isNext = nextGroup && nextGroup.id === grp.id;
+                const membersHtml = grp.memberIds.map((sid, mIdx) => {
+                    const st = dojoData.students.find(s => s.id === sid);
+                    if (!st) return "";
+                    const pts = parseInt(st.points, 10) || 0;
+                    return `
+                        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-5 h-5 rounded-md bg-purple-100 text-purple-800 font-black flex items-center justify-center flex-shrink-0">${mIdx + 1}</span>
+                                <span class="font-black text-slate-800 truncate">${st.shortName}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black">${pts}đ</span>
+                                <button type="button" onclick="removeStudentFromDojoGroup('${grp.id}', '${sid}')" title="Bỏ khỏi ${grp.name}"
+                                    class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold flex items-center justify-center">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="bg-white rounded-3xl p-4 border-2 ${isNext ? "border-purple-500 ring-2 ring-purple-200" : "border-slate-200"} shadow-sm flex flex-col justify-between gap-3">
+                        <!-- Đầu thẻ: Tên Group & 2 khung Cộng (+) / Trừ (-) ở góc khung -->
+                        <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h5 class="text-base font-black text-slate-900">${grp.name}</h5>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isFull ? "bg-emerald-100 text-emerald-800" : "bg-purple-100 text-purple-800"}">
+                                        ${grp.memberIds.length}/${grp.maxMembers}
+                                    </span>
+                                </div>
+                                <span class="text-[11px] font-semibold text-slate-400">${isNext ? "Đang nhận thành viên..." : (isFull ? "Đã đủ nhóm" : "Chờ xếp")}</span>
+                            </div>
+
+                            <!-- 2 Khung + và Trừ - ở góc khung -->
+                            <div class="flex items-center gap-1.5">
+                                <div class="flex items-center bg-emerald-50 border border-emerald-300 rounded-xl px-1.5 py-1">
+                                    <span class="text-xs font-black text-emerald-700 mr-1">+</span>
+                                    <input type="number" min="0" max="500" placeholder="0"
+                                        value="${grp.plusVal}"
+                                        oninput="updateDojoGroupPointInput('${grp.id}', 'plus', this.value)"
+                                        aria-label="Cộng điểm cho ${grp.name}"
+                                        class="w-12 bg-white rounded-lg border border-emerald-200 text-center font-black text-xs text-emerald-900 py-1 focus:outline-none focus:border-emerald-600">
+                                </div>
+                                <div class="flex items-center bg-rose-50 border border-rose-300 rounded-xl px-1.5 py-1">
+                                    <span class="text-xs font-black text-rose-700 mr-1">-</span>
+                                    <input type="number" min="0" max="500" placeholder="0"
+                                        value="${grp.minusVal}"
+                                        oninput="updateDojoGroupPointInput('${grp.id}', 'minus', this.value)"
+                                        aria-label="Trừ điểm cho ${grp.name}"
+                                        class="w-12 bg-white rounded-lg border border-rose-200 text-center font-black text-xs text-rose-900 py-1 focus:outline-none focus:border-rose-600">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Danh sách thành viên trong khung trắng -->
+                        <div class="min-h-[110px] max-h-48 overflow-y-auto space-y-1.5">
+                            ${membersHtml || `<div class="h-[100px] flex items-center justify-center text-xs font-semibold text-slate-400 italic text-center px-2">Chưa có thành viên. Bấm vào quả trứng/quái vật bên dưới để thêm.</div>`}
+                        </div>
+
+                        <!-- Khung nút Kết thúc -->
+                        <button type="button" onclick="finishDojoGroupScoring('${grp.id}')"
+                            class="w-full min-h-[42px] py-2 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-xs sm:text-sm shadow-sm transition-all active:scale-95">
+                            🏁 Kết thúc (Cập nhật điểm ${grp.name})
+                        </button>
+                    </div>
+                `;
+            }).join("");
         }
 
         function renderDojoSettingsStudentsTable(dojoData) {
@@ -5788,6 +5984,12 @@
                 return;
             }
 
+            // Nếu đang bật chế độ Tạo nhóm -> xếp lần lượt vào Group 1, Group 2...
+            if (dojoGroupMode) {
+                assignStudentToNextAvailableGroup(studentId);
+                return;
+            }
+
             // Nếu đang bật chế độ Chọn nhiều -> tích chọn/bỏ chọn học sinh
             if (dojoMultiSelectMode) {
                 toggleDojoStudentSelection(studentId);
@@ -5799,8 +6001,10 @@
             if (!st) return;
             const prevPts = parseInt(st.points, 10) || 0;
             st.points = prevPts + 1;
-            if (prevPts < dojoData.hatchThreshold && st.points >= dojoData.hatchThreshold) {
-                showToast(`🎉 Chúc mừng ${st.shortName} đạt ${st.points} điểm và trứng đã nở!`, "🐣");
+            if (prevPts < dojoData.adultThreshold && st.points >= dojoData.adultThreshold) {
+                showToast(`🌟 Chúc mừng ${st.shortName}: quái vật đã trưởng thành!`, "🌟");
+            } else if (prevPts < dojoData.hatchThreshold && st.points >= dojoData.hatchThreshold) {
+                showToast(`🎉 Chúc mừng ${st.shortName}: trứng đã nở thành quái vật nhỏ!`, "🐣");
             }
             scheduleDojoClassSave(activeDojoClassId);
             renderDojoWorkspace();
@@ -5828,7 +6032,11 @@
 
         window.toggleDojoMultiSelectMode = function() {
             dojoMultiSelectMode = !dojoMultiSelectMode;
-            if (dojoMultiSelectMode) dojoAttendanceMode = false;
+            if (dojoMultiSelectMode) {
+                dojoAttendanceMode = false;
+                dojoGroupMode = false;
+                dojoGroupsData = [];
+            }
             dojoSelectedStudentIds.clear();
             renderDojoWorkspace();
         };
@@ -5837,10 +6045,141 @@
             dojoAttendanceMode = !dojoAttendanceMode;
             if (dojoAttendanceMode) {
                 dojoMultiSelectMode = false;
+                dojoGroupMode = false;
+                dojoGroupsData = [];
                 dojoSelectedStudentIds.clear();
             }
             renderDojoWorkspace();
         };
+
+        window.toggleDojoGroupMode = function() {
+            dojoGroupMode = !dojoGroupMode;
+            if (dojoGroupMode) {
+                dojoMultiSelectMode = false;
+                dojoAttendanceMode = false;
+                dojoSelectedStudentIds.clear();
+            } else {
+                dojoGroupsData = [];
+            }
+            renderDojoWorkspace();
+        };
+
+        window.closeDojoGroupMode = function() {
+            dojoGroupMode = false;
+            dojoGroupsData = [];
+            renderDojoWorkspace();
+        };
+
+        window.createDojoGroupsBoard = function() {
+            const numGroups = parseInt($id("dojoGroupCountInput")?.value, 10);
+            const maxMembers = parseInt($id("dojoGroupMembersInput")?.value, 10);
+            if (!Number.isFinite(numGroups) || numGroups < 1 || numGroups > 30) {
+                showToast("Vui lòng nhập Số Nhóm từ 1 đến 30!", "⚠️");
+                return;
+            }
+            if (!Number.isFinite(maxMembers) || maxMembers < 1 || maxMembers > 50) {
+                showToast("Vui lòng nhập số Thành viên mỗi nhóm từ 1 đến 50!", "⚠️");
+                return;
+            }
+            dojoGroupsData = Array.from({ length: numGroups }, (_, idx) => ({
+                id: "grp-" + (idx + 1),
+                index: idx + 1,
+                name: `Group ${idx + 1}`,
+                maxMembers: maxMembers,
+                memberIds: [],
+                plusVal: "",
+                minusVal: ""
+            }));
+            renderDojoWorkspace();
+            showToast(`Đã tạo ${numGroups} nhóm (tối đa ${maxMembers} thành viên/nhóm). Bấm vào quả trứng hoặc quái vật để xếp vào nhóm!`, "👥");
+        };
+
+        window.resetDojoGroupAssignmentsOnly = function() {
+            dojoGroupsData.forEach(g => {
+                g.memberIds = [];
+            });
+            renderDojoWorkspace();
+            showToast("Đã đưa tất cả học sinh ra khỏi nhóm để xếp lại!", "↺");
+        };
+
+        window.removeStudentFromDojoGroup = function(groupId, studentId) {
+            const grp = dojoGroupsData.find(g => g.id === groupId);
+            if (!grp) return;
+            grp.memberIds = grp.memberIds.filter(id => id !== studentId);
+            renderDojoWorkspace();
+        };
+
+        window.updateDojoGroupPointInput = function(groupId, kind, val) {
+            const grp = dojoGroupsData.find(g => g.id === groupId);
+            if (!grp) return;
+            if (kind === "plus") grp.plusVal = val;
+            else grp.minusVal = val;
+        };
+
+        window.finishDojoGroupScoring = function(groupId) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            const grp = dojoGroupsData.find(g => g.id === groupId);
+            if (!dojoData || !grp) return;
+
+            if (grp.memberIds.length === 0) {
+                showToast(`${grp.name} chưa có thành viên nào!`, "⚠️");
+                return;
+            }
+
+            const plusNum = parseInt(grp.plusVal, 10);
+            const minusNum = parseInt(grp.minusVal, 10);
+            const validPlus = Number.isFinite(plusNum) ? plusNum : 0;
+            const validMinus = Number.isFinite(minusNum) ? minusNum : 0;
+
+            if (validPlus === 0 && validMinus === 0) {
+                showToast(`Vui lòng ghi số vào ô Cộng (+) hoặc Trừ (-) ở góc khung ${grp.name} trước khi ấn Kết thúc!`, "⚠️");
+                return;
+            }
+
+            const netDelta = validPlus - validMinus;
+            let countUpdated = 0;
+            grp.memberIds.forEach(sid => {
+                const st = dojoData.students.find(s => s.id === sid);
+                if (st && !isStudentAbsentToday(dojoData, sid)) {
+                    st.points = (parseInt(st.points, 10) || 0) + netDelta;
+                    countUpdated++;
+                }
+            });
+
+            // Reset 2 ô nhập sau khi ấn Kết thúc
+            grp.plusVal = "";
+            grp.minusVal = "";
+
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+
+            const deltaLabel = netDelta > 0 ? `+${netDelta}` : `${netDelta}`;
+            showToast(`✅ Kết thúc ${grp.name}: Đã cập nhật ${deltaLabel} điểm cho ${countUpdated} thành viên!`, "🎯");
+        };
+
+        function assignStudentToNextAvailableGroup(studentId) {
+            if (!dojoGroupMode || dojoGroupsData.length === 0) {
+                showToast("Hãy nhập Số Nhóm và Thành viên rồi ấn nút Tạo trước!", "⚠️");
+                return;
+            }
+            // Nếu học sinh đã nằm trong một nhóm thì bấm lại sẽ rút khỏi nhóm đó
+            const existingGroup = dojoGroupsData.find(g => g.memberIds.includes(studentId));
+            if (existingGroup) {
+                existingGroup.memberIds = existingGroup.memberIds.filter(id => id !== studentId);
+                renderDojoWorkspace();
+                return;
+            }
+
+            // Tìm nhóm đầu tiên chưa đủ số lượng thành viên (Group 1 -> Group 2 -> ...)
+            const targetGroup = dojoGroupsData.find(g => g.memberIds.length < g.maxMembers);
+            if (!targetGroup) {
+                showToast("Tất cả các nhóm đã đủ số lượng thành viên tối đa!", "⚠️");
+                return;
+            }
+
+            targetGroup.memberIds.push(studentId);
+            renderDojoWorkspace();
+        }
 
         window.toggleDojoStudentSelection = function(studentId) {
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
@@ -5946,14 +6285,22 @@
 
         window.updateDojoHatchThreshold = function() {
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
-            const inp = $id("dojoHatchThresholdInput");
-            if (!dojoData || !inp) return;
-            const val = Math.max(1, parseInt(inp.value, 10) || 10);
-            inp.value = val;
-            dojoData.hatchThreshold = val;
+            const smallInp = $id("dojoHatchThresholdInput");
+            const adultInp = $id("dojoAdultThresholdInput");
+            if (!dojoData || !smallInp || !adultInp) return;
+            const small = parseInt(smallInp.value, 10);
+            const adult = parseInt(adultInp.value, 10);
+            if (!Number.isFinite(small) || !Number.isFinite(adult) || small < 1 || adult <= small || adult > 500) {
+                showToast("Mốc con nhỏ phải từ 1 điểm; mốc con lớn phải cao hơn mốc con nhỏ (tối đa 500).", "⚠️");
+                smallInp.value = dojoData.hatchThreshold;
+                adultInp.value = dojoData.adultThreshold;
+                return;
+            }
+            dojoData.hatchThreshold = small;
+            dojoData.adultThreshold = adult;
             scheduleDojoClassSave(activeDojoClassId);
             renderDojoWorkspace();
-            showToast(`Đã đặt mốc trứng nở là ${val} điểm!`, "🐣");
+            showToast(`Đã lưu mốc nở: con nhỏ ${small} điểm, con lớn ${adult} điểm!`, "🐣");
         };
 
         window.dojoUpdateStudentName = function(studentId, newName) {
