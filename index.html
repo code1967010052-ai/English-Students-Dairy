@@ -23,10 +23,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <!-- SheetJS xuất bảng điểm Excel (.xlsx) -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-    <!-- Google Fonts: Nunito & Plus Jakarta Sans -->
+    <!-- Google Fonts: Baloo 2, Nunito & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
@@ -34,6 +34,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['Nunito', 'Plus Jakarta Sans', 'sans-serif'],
+                        display: ['"Baloo 2"', 'Nunito', 'sans-serif'],
                     }
                 }
             }
@@ -41,15 +42,19 @@
     </script>
     <style>
         body {
-            background: linear-gradient(135deg, #E0F2FE 0%, #FFFBEB 48%, #FCE7F3 100%);
+            background: linear-gradient(180deg, #87D0FF 0%, #B8E3FF 32%, #E2F3FF 68%, #F4FAFF 100%);
+            background-attachment: fixed;
             min-height: 100vh;
             font-family: 'Nunito', sans-serif;
-            color: #1E293B;
+            color: #0E2356;
             overflow-x: hidden;
         }
         /* Chống phóng to màn hình tự động trên iPad/iPhone/Android khi chạm vào ô nhập liệu */
         input, select, textarea {
             font-size: 16px !important;
+        }
+        .font-display {
+            font-family: 'Baloo 2', 'Nunito', sans-serif;
         }
         .auto-textarea {
             min-height: 140px;
@@ -63,7 +68,102 @@
             border-radius: 24px;
         }
         .soft-shadow {
-            box-shadow: 0 12px 32px -6px rgba(56, 189, 248, 0.16), 0 6px 14px -4px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 14px 36px -8px rgba(37, 155, 255, 0.2), 0 6px 14px -4px rgba(15, 23, 42, 0.05);
+        }
+        /* Sticker headline outline matching the brand lockup */
+        .title-sticker {
+            color: #0C2566;
+            -webkit-text-stroke: 6px #FFFFFF;
+            paint-order: stroke fill;
+            filter: drop-shadow(0 4px 10px rgba(12, 82, 180, 0.22));
+        }
+        .title-sticker-sm {
+            color: #0C2566;
+            -webkit-text-stroke: 4px #FFFFFF;
+            paint-order: stroke fill;
+            filter: drop-shadow(0 2px 6px rgba(12, 82, 180, 0.18));
+        }
+        .title-ribbon-text {
+            color: #0B2668;
+            -webkit-text-stroke: 3.5px #FFFFFF;
+            paint-order: stroke fill;
+            filter: drop-shadow(0 2px 3px rgba(180, 100, 0, 0.22));
+        }
+        .ribbon-yellow {
+            background: linear-gradient(180deg, #FFE44D 0%, #FFC700 58%, #F4A300 100%);
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 5px 0 rgba(217, 130, 0, 0.9), 0 12px 24px rgba(245, 158, 11, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+        }
+        .ribbon-yellow-sm {
+            background: linear-gradient(180deg, #FFE44D 0%, #FFC700 58%, #F4A300 100%);
+            border: 2.5px solid #FFFFFF;
+            box-shadow: 0 3px 0 rgba(217, 130, 0, 0.85), 0 8px 18px rgba(245, 158, 11, 0.25), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+        }
+        /* Glossy 3D role & workspace cards */
+        .hero-card-blue {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFF 58%, #E1F2FF 100%);
+            border: 2.5px solid #56AEFF;
+            box-shadow: 0 16px 38px -10px rgba(32, 132, 245, 0.25), 0 4px 12px rgba(15, 23, 42, 0.05), inset 0 2px 0 rgba(255,255,255,0.9);
+        }
+        .hero-card-blue:hover {
+            border-color: #1D8CF8;
+            box-shadow: 0 22px 44px -10px rgba(29, 140, 248, 0.34), 0 8px 18px rgba(15, 23, 42, 0.07);
+        }
+        .hero-card-amber {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF5 58%, #FFF2C9 100%);
+            border: 2.5px solid #FBC42F;
+            box-shadow: 0 16px 38px -10px rgba(245, 158, 11, 0.24), 0 4px 12px rgba(15, 23, 42, 0.05), inset 0 2px 0 rgba(255,255,255,0.9);
+        }
+        .hero-card-amber:hover {
+            border-color: #F59E0B;
+            box-shadow: 0 22px 44px -10px rgba(245, 158, 11, 0.34), 0 8px 18px rgba(15, 23, 42, 0.07);
+        }
+        .hero-card-green {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F4FFF9 58%, #DEF9EC 100%);
+            border: 2.5px solid #35D399;
+            box-shadow: 0 16px 38px -10px rgba(16, 185, 129, 0.22), 0 4px 12px rgba(15, 23, 42, 0.05), inset 0 2px 0 rgba(255,255,255,0.9);
+        }
+        .hero-card-green:hover {
+            border-color: #10B981;
+            box-shadow: 0 22px 44px -10px rgba(16, 185, 129, 0.34), 0 8px 18px rgba(15, 23, 42, 0.07);
+        }
+        /* Glossy 3D CTA buttons */
+        .cta-btn-blue {
+            background: linear-gradient(180deg, #219BFF 0%, #0072F5 54%, #0053D6 100%);
+            box-shadow: 0 8px 20px rgba(0, 102, 238, 0.34), 0 3px 0 #0042B0, inset 0 2px 2px rgba(255, 255, 255, 0.45);
+        }
+        .group:hover .cta-btn-blue, .cta-btn-blue:hover {
+            background: linear-gradient(180deg, #32A4FF 0%, #097BFF 54%, #005BE6 100%);
+            box-shadow: 0 10px 24px rgba(0, 102, 238, 0.42), 0 3px 0 #0042B0, inset 0 2px 2px rgba(255, 255, 255, 0.52);
+        }
+        .cta-btn-amber {
+            background: linear-gradient(180deg, #FFBC24 0%, #F08A00 54%, #D96800 100%);
+            box-shadow: 0 8px 20px rgba(217, 104, 0, 0.34), 0 3px 0 #B55400, inset 0 2px 2px rgba(255, 255, 255, 0.48);
+        }
+        .group:hover .cta-btn-amber, .cta-btn-amber:hover {
+            background: linear-gradient(180deg, #FFC63D 0%, #F5940A 54%, #E07000 100%);
+            box-shadow: 0 10px 24px rgba(217, 104, 0, 0.42), 0 3px 0 #B55400, inset 0 2px 2px rgba(255, 255, 255, 0.55);
+        }
+        .cta-btn-green {
+            background: linear-gradient(180deg, #1FC765 0%, #09A54A 54%, #048136 100%);
+            box-shadow: 0 8px 20px rgba(5, 130, 55, 0.34), 0 3px 0 #04682C, inset 0 2px 2px rgba(255, 255, 255, 0.45);
+        }
+        .group:hover .cta-btn-green, .cta-btn-green:hover {
+            background: linear-gradient(180deg, #2AD170 0%, #10B153 54%, #078D3D 100%);
+            box-shadow: 0 10px 24px rgba(5, 130, 55, 0.42), 0 3px 0 #04682C, inset 0 2px 2px rgba(255, 255, 255, 0.52);
+        }
+        .cta-btn-purple {
+            background: linear-gradient(180deg, #A855F7 0%, #8B2CF5 54%, #7318DC 100%);
+            box-shadow: 0 6px 16px rgba(124, 58, 237, 0.32), 0 2px 0 #5D12B8, inset 0 1.5px 2px rgba(255, 255, 255, 0.42);
+        }
+        .cta-btn-purple:hover {
+            background: linear-gradient(180deg, #B366FA 0%, #963BF8 54%, #7E22E8 100%);
+        }
+        .floating-topbar {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 32px -6px rgba(32, 132, 245, 0.18), 0 4px 10px rgba(15, 23, 42, 0.04);
         }
         ::-webkit-scrollbar {
             width: 7px;
@@ -82,7 +182,42 @@
         }
     </style>
 </head>
-<body class="antialiased selection:bg-sky-200 selection:text-sky-900">
+<body class="antialiased selection:bg-sky-200 selection:text-sky-900 relative">
+
+    <!-- Nền bầu trời mây & đồi xanh dịu mắt phía sau toàn bộ ứng dụng -->
+    <div aria-hidden="true" class="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none">
+        <!-- Mây trắng bồng bềnh -->
+        <svg class="absolute top-0 left-0 w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="skySoftGlow" x1="720" y1="0" x2="720" y2="900" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#87CEFF" stop-opacity="0.72"/>
+                    <stop offset="48%" stop-color="#CBEAFF" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#F6FBFF" stop-opacity="0.92"/>
+                </linearGradient>
+                <linearGradient id="farHillBlue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#BDE2FF" stop-opacity="0.65"/>
+                    <stop offset="100%" stop-color="#E7F5FF" stop-opacity="0.15"/>
+                </linearGradient>
+                <linearGradient id="cloudGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+                    <stop offset="100%" stop-color="#E6F5FF" stop-opacity="0.35"/>
+                </linearGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#skySoftGlow)"/>
+            <!-- Vầng sáng dịu trung tâm -->
+            <ellipse cx="720" cy="360" rx="520" ry="260" fill="#FFFFFF" fill-opacity="0.32"/>
+            <!-- Đám mây trái trên -->
+            <path d="M-20 155 C20 110, 95 105, 130 132 C160 95, 235 102, 255 142 C285 138, 325 162, 315 190 L-20 190 Z" fill="url(#cloudGrad)" opacity="0.72"/>
+            <!-- Đám mây trái giữa -->
+            <path d="M40 335 C65 305, 120 300, 148 318 C175 282, 245 288, 265 322 C298 318, 330 342, 320 366 L30 366 Z" fill="url(#cloudGrad)" opacity="0.62"/>
+            <!-- Đám mây phải trên -->
+            <path d="M1030 148 C1058 118, 1110 115, 1138 134 C1168 98, 1245 106, 1265 144 C1305 140, 1350 165, 1340 192 L1020 192 Z" fill="url(#cloudGrad)" opacity="0.66"/>
+            <!-- Đám mây phải giữa -->
+            <path d="M1195 340 C1222 308, 1278 302, 1308 320 C1338 286, 1412 292, 1435 326 L1460 368 L1185 368 Z" fill="url(#cloudGrad)" opacity="0.68"/>
+            <!-- Đồi xanh da trời mờ xa hai bên -->
+            <path d="M-40 900 L-40 470 Q130 385 310 560 Q480 715 720 715 Q960 715 1130 560 Q1310 385 1480 470 L1480 900 Z" fill="url(#farHillBlue)"/>
+        </svg>
+    </div>
 
     <!-- Thông báo Toast (luôn nổi trên cùng z-[10000], thay thế hoàn toàn alert()) -->
     <div id="toast" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[10000] transform translate-y-28 opacity-0 transition-all duration-300 pointer-events-none flex justify-center sm:justify-end">
@@ -105,15 +240,15 @@
         </div>
     </div>
 
-    <!-- Nút chuyển đổi ngôn ngữ cố định góc trên bên phải màn hình (Việt / Anh) -->
-    <div id="globalLangSwitcher" class="fixed top-3 right-3 sm:top-4 sm:right-4 z-[9980] inline-flex items-center bg-white/95 backdrop-blur-md p-1 rounded-full shadow-lg border-2 border-sky-200">
+    <!-- Nút chuyển đổi ngôn ngữ cố định góc trên bên phải màn hình (VN / EN) -->
+    <div id="globalLangSwitcher" class="fixed top-3 right-3 sm:top-5 sm:right-6 z-[9980] inline-flex items-center bg-white/95 backdrop-blur-md p-1 rounded-full shadow-[0_6px_22px_rgba(32,132,245,0.22)] border-2 border-white">
         <button type="button" id="btnLangVi" onclick="setAppLanguage('vi')"
-            class="px-3 py-1.5 rounded-full text-xs font-black transition-all bg-sky-600 text-white shadow-sm">
-            🇻🇳 VI
+            class="px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-black tracking-wide transition-all bg-gradient-to-b from-[#1EA0FF] to-[#0074E8] text-white shadow-sm">
+            VN
         </button>
         <button type="button" id="btnLangEn" onclick="setAppLanguage('en')"
-            class="px-3 py-1.5 rounded-full text-xs font-black transition-all text-slate-600 hover:text-sky-700">
-            🇬🇧 EN
+            class="px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-black tracking-wide transition-all text-[#0E2356] hover:text-sky-600">
+            EN
         </button>
     </div>
 
@@ -647,37 +782,40 @@
     <!-- ========================================================================= -->
     <!-- MODAL ĐĂNG NHẬP GIÁO VIÊN / ADMIN                                         -->
     <!-- ========================================================================= -->
-    <div id="staffLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-sky-200">
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-                <div>
-                    <span class="text-xs font-black uppercase text-sky-600">Khu vực Nội bộ</span>
-                    <h3 class="text-xl font-black text-slate-900">🔐 Đăng Nhập Hệ Thống</h3>
+    <div id="staffLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="hero-card-blue rounded-[30px] max-w-md w-full p-6 sm:p-7 shadow-2xl">
+            <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-sky-100">
+                <div class="flex items-center gap-3">
+                    <img src="./favicon.png?v=3" alt="" class="w-11 h-11 object-contain drop-shadow-sm shrink-0">
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-wide text-amber-700">Khu vực Nội bộ</span>
+                        <h3 class="font-display text-xl font-extrabold text-[#0B2259] leading-tight">Đăng Nhập Hệ Thống</h3>
+                    </div>
                 </div>
-                <button type="button" onclick="closeStaffLoginModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-bold">✕</button>
+                <button type="button" onclick="closeStaffLoginModal()" class="w-9 h-9 rounded-full bg-white hover:bg-rose-50 border border-sky-200 text-slate-600 hover:text-rose-600 font-bold transition-colors">✕</button>
             </div>
 
-            <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100 mb-5">
-                <button type="button" id="tabLoginTeacher" onclick="switchStaffLoginTab('teacher')" class="min-h-[44px] py-2 px-3 rounded-xl bg-white text-sky-800 font-black text-xs sm:text-sm shadow-sm transition-all">
-                    👩‍🏫 Giáo Viên / TP
+            <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-sky-100/80 border border-sky-200/70 mb-5">
+                <button type="button" id="tabLoginTeacher" onclick="switchStaffLoginTab('teacher')" class="min-h-[42px] py-2 px-3 rounded-full bg-white text-[#0B2259] font-black text-xs sm:text-sm shadow-sm transition-all">
+                    Giáo Viên / TP
                 </button>
-                <button type="button" id="tabLoginAdmin" onclick="switchStaffLoginTab('admin')" class="min-h-[44px] py-2 px-3 rounded-xl text-slate-600 font-extrabold text-xs sm:text-sm transition-all">
-                    👑 Quản Trị Viên
+                <button type="button" id="tabLoginAdmin" onclick="switchStaffLoginTab('admin')" class="min-h-[42px] py-2 px-3 rounded-full text-slate-600 font-extrabold text-xs sm:text-sm transition-all">
+                    Quản Trị Viên
                 </button>
             </div>
 
             <!-- Luồng 1: Giáo viên / Trưởng phòng -->
             <div id="loginFlowTeacher" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">Chọn tên Giáo viên</label>
-                    <select id="loginTeacherSelect" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none bg-slate-50 font-extrabold text-slate-800"></select>
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">Chọn tên Giáo viên</label>
+                    <select id="loginTeacherSelect" class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-extrabold text-slate-800 shadow-xs"></select>
                 </div>
                 <div>
-                    <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">Mật khẩu (Mặc định là ngày sinh)</label>
-                    <input type="password" id="loginTeacherPassInput" onkeydown="if(event.key==='Enter') verifyTeacherRoleLogin()" placeholder="Nhập mật khẩu hoặc ngày sinh..." class="w-full min-h-[48px] px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none bg-slate-50 font-bold text-slate-800">
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">Mật khẩu (Mặc định là ngày sinh)</label>
+                    <input type="password" id="loginTeacherPassInput" onkeydown="if(event.key==='Enter') verifyTeacherRoleLogin()" placeholder="Nhập mật khẩu hoặc ngày sinh..." class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-bold text-slate-800 shadow-xs">
                 </div>
-                <div id="loginTeacherError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
-                <button type="button" onclick="verifyTeacherRoleLogin()" class="w-full min-h-[50px] py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow-lg shadow-sky-200 transition-all">
+                <div id="loginTeacherError" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+                <button type="button" onclick="verifyTeacherRoleLogin()" class="w-full min-h-[50px] py-3 rounded-full cta-btn-amber text-white font-black text-sm sm:text-base transition-all">
                     Đăng Nhập Giáo Viên →
                 </button>
             </div>
@@ -685,13 +823,13 @@
             <!-- Luồng 2: Quản trị viên (Admin) -->
             <div id="loginFlowAdmin" class="hidden space-y-4">
                 <div>
-                    <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">Mật khẩu Quản trị viên (Admin)</label>
-                    <input type="password" id="loginAdminPassInput" onkeydown="if(event.key==='Enter') verifyAdminRoleLogin()" placeholder="Nhập mật khẩu Admin..." class="w-full min-h-[48px] px-3.5 py-2.5 rounded-2xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none bg-purple-50/40 font-bold text-slate-800">
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">Mật khẩu Quản trị viên (Admin)</label>
+                    <input type="password" id="loginAdminPassInput" onkeydown="if(event.key==='Enter') verifyAdminRoleLogin()" placeholder="Nhập mật khẩu Admin..." class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none bg-white font-bold text-slate-800 shadow-xs">
                 </div>
-                <div id="loginAdminError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                <div id="loginAdminError" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
                     ⚠️ Mật khẩu Quản trị viên chưa chính xác!
                 </div>
-                <button type="button" onclick="verifyAdminRoleLogin()" class="w-full min-h-[50px] py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-sm shadow-lg shadow-purple-200 transition-all">
+                <button type="button" onclick="verifyAdminRoleLogin()" class="w-full min-h-[50px] py-3 rounded-full cta-btn-purple text-white font-black text-sm sm:text-base transition-all">
                     Đăng Nhập Quản Trị Viên →
                 </button>
             </div>
@@ -732,73 +870,207 @@
     <!-- ========================================================================= -->
     <!-- MÀN HÌNH 1: TRANG CHỦ CHỌN VAI TRÒ (PHỤ HUYNH vs GIÁO VIÊN)               -->
     <!-- ========================================================================= -->
-    <main id="homeView" class="min-h-screen flex flex-col justify-between px-4 py-8 sm:py-12 max-w-5xl mx-auto">
-        <div class="flex justify-center">
-            <div id="cloudStatusBadge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-amber-50/95 border border-amber-300 text-xs font-extrabold text-amber-900 shadow-sm">
-                <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <main id="homeView" class="relative min-h-screen w-full overflow-x-clip flex flex-col justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-6">
+        <!-- Đồi cỏ & đạo cụ trang trí hai góc dưới (chỉ trang trí, không cản thao tác) -->
+        <div aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 bottom-0 h-56 overflow-hidden z-0">
+            <!-- Dải đồi xanh mềm uốn lượn hai bên -->
+            <svg class="absolute bottom-0 left-0 w-full h-44 sm:h-52" viewBox="0 0 1440 220" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="homeHillL" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#A6E865"/>
+                        <stop offset="100%" stop-color="#6CCF4B"/>
+                    </linearGradient>
+                    <linearGradient id="homeHillR" x1="1" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#9BE35B"/>
+                        <stop offset="100%" stop-color="#61C742"/>
+                    </linearGradient>
+                </defs>
+                <!-- Bụi cây xanh trái -->
+                <circle cx="38" cy="128" r="56" fill="#77D458" opacity="0.88"/>
+                <circle cx="96" cy="152" r="40" fill="#8FE068" opacity="0.88"/>
+                <!-- Bụi cây xanh phải -->
+                <circle cx="1400" cy="126" r="58" fill="#75D256" opacity="0.88"/>
+                <circle cx="1340" cy="154" r="42" fill="#8CE065" opacity="0.88"/>
+                <!-- Đồi cỏ trái & phải tạo vòm trắng giữa cho footer -->
+                <path d="M0 115 Q165 100 350 185 Q430 220 490 220 L0 220 Z" fill="url(#homeHillL)"/>
+                <path d="M1440 115 Q1275 100 1090 185 Q1010 220 950 220 L1440 220 Z" fill="url(#homeHillR)"/>
+            </svg>
+            <!-- Sách mở & bút chì góc trái dưới -->
+            <img src="./assets/ui/prop-book.png" alt="" class="hidden md:block absolute bottom-0 left-0 w-44 lg:w-56 xl:w-64 h-auto object-contain drop-shadow-md">
+            <!-- Mũ tốt nghiệp & chồng sách góc phải dưới -->
+            <img src="./assets/ui/prop-cap-right.png" alt="" class="hidden md:block absolute bottom-0 right-0 w-40 lg:w-48 xl:w-56 h-auto object-contain drop-shadow-md">
+        </div>
+
+        <!-- Thanh trạng thái đồng bộ Firebase trên cùng -->
+        <div class="relative z-10 flex justify-center pt-10 sm:pt-0">
+            <div id="cloudStatusBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50/95 border border-amber-300 text-xs sm:text-[13px] font-extrabold text-amber-900 shadow-[0_4px_14px_rgba(16,185,129,0.14)] backdrop-blur-sm">
+                <span id="cloudStatusDot" class="w-5 h-5 rounded-full bg-amber-500 text-white inline-flex items-center justify-center shrink-0 animate-pulse">
+                    <svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="4"/></svg>
+                </span>
                 <span id="cloudStatusText">Đang kết nối Đám mây Firebase...</span>
             </div>
         </div>
 
-        <div class="my-auto py-8 text-center space-y-8">
-            <div class="space-y-3 max-w-3xl mx-auto">
-                <span class="inline-block px-4 py-1.5 rounded-full bg-white/90 border border-sky-200 text-sky-700 font-black text-xs sm:text-sm tracking-wide shadow-sm">
-                    ✨ CỔNG THÔNG TIN & ĐÁNH GIÁ HỌC TẬP ✨
-                </span>
-                <h1 class="text-3xl sm:text-5xl font-black text-slate-900 leading-tight tracking-tight">
-                    NHẬT KÝ HÀNH TRÌNH<br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-indigo-600 to-rose-500">CHINH PHỤC TIẾNG ANH</span>
-                </h1>
-                <p class="text-sm sm:text-base font-bold text-slate-600 max-w-xl mx-auto">
+        <!-- Khối trung tâm: Logo + Tiêu đề + 2 Thẻ chọn vai trò -->
+        <div class="relative z-10 my-auto py-4 sm:py-6 w-full max-w-[1060px] mx-auto space-y-6 sm:space-y-7">
+            <!-- Hero Brand Lockup -->
+            <div class="flex flex-col items-center text-center space-y-4">
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-7">
+                    <!-- Huy hiệu Logo ứng dụng -->
+                    <img src="./favicon.png?v=3" alt="Nhật Ký Hành Trình Chinh Phục Tiếng Anh"
+                        class="w-32 h-32 sm:w-40 sm:h-40 lg:w-44 lg:h-44 object-contain drop-shadow-[0_12px_22px_rgba(14,116,240,0.28)] shrink-0">
+
+                    <!-- Đường kẻ dọc chia tách -->
+                    <div class="hidden md:block w-[2px] h-28 rounded-full bg-gradient-to-b from-blue-600/20 via-blue-700/70 to-blue-600/20 shrink-0"></div>
+
+                    <!-- Tiêu đề chính kiểu bảng ruy-băng nổi bật -->
+                    <div class="flex flex-col items-center md:items-center space-y-2 relative">
+                        <!-- Badge phía trên tiêu đề -->
+                        <div class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-white/95 border border-sky-200/90 shadow-[0_4px_12px_rgba(32,132,245,0.14)]">
+                            <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.3l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.5z"/>
+                            </svg>
+                            <span id="homeBadgeText" class="text-[11px] sm:text-xs font-black tracking-wide uppercase text-[#0E2356]">
+                                CỔNG THÔNG TIN & ĐÁNH GIÁ HỌC TẬP
+                            </span>
+                        </div>
+
+                        <!-- Dòng tiêu đề 1 + 3 tia nắng trang trí -->
+                        <div class="relative inline-flex flex-col items-center">
+                            <h1 class="font-display font-extrabold tracking-tight leading-none select-none">
+                                <span class="block text-3xl sm:text-5xl lg:text-[52px] title-sticker tracking-wide">
+                                    NHẬT KÝ HÀNH TRÌNH
+                                </span>
+                                <span class="mt-2 inline-block px-5 sm:px-8 py-1.5 sm:py-2 rounded-2xl ribbon-yellow transform -rotate-[0.6deg]">
+                                    <span class="block text-2xl sm:text-4xl lg:text-[42px] title-ribbon-text tracking-wide leading-tight">
+                                        CHINH PHỤC TIẾNG ANH
+                                    </span>
+                                </span>
+                            </h1>
+
+                            <!-- 3 tia sáng vàng vui tươi bên phải tiêu đề -->
+                            <svg aria-hidden="true" class="hidden sm:block absolute -right-10 -top-2 w-10 h-12 text-amber-400 drop-shadow-sm" viewBox="0 0 44 52" fill="none">
+                                <path d="M8 18 L26 4" stroke="#FFC700" stroke-width="5.5" stroke-linecap="round"/>
+                                <path d="M14 29 L38 22" stroke="#FFC700" stroke-width="5.5" stroke-linecap="round"/>
+                                <path d="M14 40 L34 44" stroke="#FFC700" stroke-width="5.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phụ đề dẫn hướng -->
+                <p id="homeSubtitleText" class="text-sm sm:text-base lg:text-[17px] font-extrabold text-[#0E2356] max-w-2xl mx-auto px-2 leading-snug">
                     Đồng hành cùng sự tiến bộ mỗi ngày của con – Vui lòng chọn vai trò của bạn để tiếp tục
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7 max-w-4xl mx-auto text-left">
+            <!-- 2 Thẻ chọn vai trò: Phụ huynh & Giáo viên -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-[980px] mx-auto text-left">
                 <!-- Thẻ 1: Phụ huynh -->
-                <button type="button" onclick="openParentPortal()" class="group bg-white/95 hover:bg-white rounded-3xl p-6 sm:p-8 border-2 border-sky-200 hover:border-sky-500 soft-shadow transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between gap-5">
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-3xl shadow-lg shadow-sky-200 group-hover:scale-105 transition-transform">
-                            👨‍👩‍👧‍👦
+                <button type="button" onclick="openParentPortal()" class="group relative overflow-hidden hero-card-blue rounded-[30px] p-5 sm:p-6 lg:p-7 transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between gap-5">
+                    <!-- Sóng nền dịu phía dưới thẻ -->
+                    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-sky-200/45 to-transparent rounded-b-[28px]"></div>
+
+                    <div class="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
+                        <!-- Minh họa Phụ huynh & Bé học tập -->
+                        <div class="w-36 h-36 sm:w-40 sm:h-40 lg:w-44 lg:h-44 shrink-0 flex items-center justify-center">
+                            <img src="./assets/ui/card-parent.png" alt="Phụ huynh và học sinh"
+                                class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_6px_12px_rgba(32,132,245,0.14)]">
                         </div>
-                        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-black">Tra cứu nhanh</span>
+
+                        <!-- Nội dung bên phải -->
+                        <div class="flex-1 flex flex-col items-center sm:items-start text-center sm:text-left space-y-2.5 pt-0.5">
+                            <div class="w-full flex justify-center sm:justify-end">
+                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#DCEEFF] text-[#0E2B68] text-xs font-extrabold border border-sky-200/80 shadow-xs">
+                                    <svg class="w-4 h-4 text-[#0B74E5]" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                                    </svg>
+                                    <span id="parentCardTagText">Tra cứu nhanh</span>
+                                </span>
+                            </div>
+                            <h2 id="parentCardTitleText" class="font-display text-2xl sm:text-[26px] font-extrabold text-[#0B2259] group-hover:text-[#0066E6] transition-colors leading-tight">
+                                Bạn là Phụ huynh
+                            </h2>
+                            <p id="parentCardDescText" class="text-[13.5px] sm:text-sm font-bold text-slate-700 leading-relaxed">
+                                Xem phiếu điểm chi tiết từng kỹ năng, nhận xét của thầy/cô và xem video bài thi nói của con.
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900 group-hover:text-sky-700 transition-colors">Bạn là Phụ huynh</h2>
-                        <p class="text-sm font-semibold text-slate-600 mt-1.5 leading-relaxed">
-                            Xem phiếu điểm chi tiết từng kỹ năng, nhận xét của thầy/cô và xem video bài thi nói của con.
-                        </p>
-                    </div>
-                    <div class="inline-flex items-center gap-2 text-sky-700 font-black text-sm">
-                        <span>Tra cứu kết quả của con</span>
-                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+
+                    <!-- Nút hành động xanh nổi bật -->
+                    <div class="relative z-10 w-full flex justify-center pt-1">
+                        <div class="cta-btn-blue w-full sm:w-[88%] min-h-[50px] px-6 py-2.5 rounded-full text-white font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2.5 transition-all">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <path d="M21 21l-4.35-4.35"></path>
+                            </svg>
+                            <span id="parentCardCtaText">Tra cứu kết quả của con</span>
+                            <span class="group-hover:translate-x-1 transition-transform text-lg leading-none">→</span>
+                        </div>
                     </div>
                 </button>
 
                 <!-- Thẻ 2: Giáo viên / Quản trị -->
-                <button type="button" onclick="openStaffLoginModal()" class="group bg-white/95 hover:bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-200 hover:border-amber-500 soft-shadow transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between gap-5">
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-3xl shadow-lg shadow-amber-200 group-hover:scale-105 transition-transform">
-                            👩‍🏫
+                <button type="button" onclick="openStaffLoginModal()" class="group relative overflow-hidden hero-card-amber rounded-[30px] p-5 sm:p-6 lg:p-7 transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between gap-5">
+                    <!-- Sóng nền vàng kem dịu phía dưới thẻ -->
+                    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-amber-200/45 to-transparent rounded-b-[28px]"></div>
+
+                    <div class="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
+                        <!-- Minh họa Giáo viên -->
+                        <div class="w-36 h-36 sm:w-40 sm:h-40 lg:w-44 lg:h-44 shrink-0 flex items-center justify-center">
+                            <img src="./assets/ui/card-teacher.png" alt="Giáo viên"
+                                class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_6px_12px_rgba(245,158,11,0.16)]">
                         </div>
-                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black">Khu vực Nội bộ</span>
+
+                        <!-- Nội dung bên phải -->
+                        <div class="flex-1 flex flex-col items-center sm:items-start text-center sm:text-left space-y-2.5 pt-0.5">
+                            <div class="w-full flex justify-center sm:justify-end">
+                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FBEBC2] text-[#4A2E00] text-xs font-extrabold border border-amber-300/70 shadow-xs">
+                                    <svg class="w-4 h-4 text-[#A16207]" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18V16l7 3.82L19 16v-3.82L12 16l-7-3.82z"/>
+                                    </svg>
+                                    <span id="teacherCardTagText">Khu vực Nội bộ</span>
+                                </span>
+                            </div>
+                            <h2 id="teacherCardTitleText" class="font-display text-2xl sm:text-[26px] font-extrabold text-[#0B2259] group-hover:text-[#B45309] transition-colors leading-tight">
+                                Bạn là Giáo viên
+                            </h2>
+                            <p id="teacherCardDescText" class="text-[13.5px] sm:text-sm font-bold text-slate-700 leading-relaxed">
+                                Quản lý lớp học, tự động lưu điểm & nhận xét tức thì, gắn link video và quản lý nhân sự.
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900 group-hover:text-amber-700 transition-colors">Bạn là Giáo viên</h2>
-                        <p class="text-sm font-semibold text-slate-600 mt-1.5 leading-relaxed">
-                            Quản lý lớp học, tự động lưu điểm & nhận xét tức thì, gắn link video và quản lý nhân sự.
-                        </p>
-                    </div>
-                    <div class="inline-flex items-center gap-2 text-amber-700 font-black text-sm">
-                        <span>Đăng nhập chế độ Giáo viên</span>
-                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+
+                    <!-- Nút hành động cam vàng nổi bật -->
+                    <div class="relative z-10 w-full flex justify-center pt-1">
+                        <div class="cta-btn-amber w-full sm:w-[88%] min-h-[50px] px-6 py-2.5 rounded-full text-white font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2.5 transition-all">
+                            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                                <polyline points="10 17 15 12 10 7"/>
+                                <line x1="15" y1="12" x2="3" y2="12"/>
+                            </svg>
+                            <span id="teacherCardCtaText">Đăng nhập chế độ Giáo viên</span>
+                            <span class="group-hover:translate-x-1 transition-transform text-lg leading-none">→</span>
+                        </div>
                     </div>
                 </button>
             </div>
         </div>
 
-        <footer class="text-center text-xs font-bold text-slate-500">
-            Hệ thống đồng bộ thời gian thực • Tự động lưu thông minh & Kiến trúc 3 ngăn Firebase
+        <!-- Chân trang trang chủ -->
+        <footer class="relative z-10 pt-3 pb-1 text-center">
+            <div class="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs sm:text-[13px] font-extrabold text-[#163063]">
+                <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-teal-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/>
+                    </svg>
+                    <span>Hệ thống đồng bộ thời gian thực</span>
+                </span>
+                <span aria-hidden="true" class="text-sky-600/70">•</span>
+                <span>Tự động lưu thông minh</span>
+                <span aria-hidden="true" class="text-sky-600/70">•</span>
+                <span>Kiến trúc 3 ngăn Firebase</span>
+            </div>
         </footer>
     </main>
 
@@ -806,30 +1078,33 @@
     <!-- MÀN HÌNH 2: CỔNG TRA CỨU DÀNH CHO PHỤ HUYNH                               -->
     <!-- ========================================================================= -->
     <section id="parentView" class="hidden min-h-screen px-4 py-6 sm:py-8 max-w-4xl mx-auto space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <button type="button" onclick="goHome()" class="min-h-[44px] px-4 py-2 rounded-2xl bg-white/90 hover:bg-white border border-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-2">
-                ← Trang chủ
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-10 sm:pt-0">
+            <button type="button" onclick="goHome()" class="min-h-[44px] px-4 py-2 rounded-full floating-topbar hover:bg-white text-[#0B2259] font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
+                <svg class="w-4 h-4 text-[#0A4FD9]" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+                <span>Trang chủ</span>
             </button>
-            <button type="button" id="parentResetLookupBtn" onclick="resetParentLookup()" class="hidden min-h-[44px] px-4 py-2 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">
+            <button type="button" id="parentResetLookupBtn" onclick="resetParentLookup()" class="hidden min-h-[44px] px-5 py-2 rounded-full cta-btn-blue text-white font-extrabold text-xs sm:text-sm">
                 🔍 Tra cứu học sinh khác
             </button>
         </div>
 
         <!-- Hộp đăng nhập Phụ huynh -->
-        <div id="parentLoginBox" class="bg-white/95 rounded-3xl p-6 sm:p-8 border-2 border-sky-200 soft-shadow max-w-xl mx-auto space-y-5">
-            <div class="text-center space-y-1.5">
-                <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl mx-auto">🎓</div>
-                <h2 class="text-xl sm:text-2xl font-black text-slate-900">Tra Cứu Phiếu Đánh Giá Học Tập</h2>
-                <p class="text-xs sm:text-sm font-semibold text-slate-500">Ba/mẹ nhập ngày sinh của con, hệ thống sẽ tự tìm trên toàn bộ danh sách để ba/mẹ chọn tên con</p>
+        <div id="parentLoginBox" class="hero-card-blue rounded-[30px] p-6 sm:p-8 max-w-xl mx-auto space-y-5">
+            <div class="text-center space-y-2">
+                <img src="./favicon.png?v=3" alt="Logo" class="w-16 h-16 object-contain mx-auto drop-shadow-md">
+                <h2 class="font-display text-2xl sm:text-[28px] font-extrabold text-[#0B2259] leading-tight">Tra Cứu Phiếu Đánh Giá Học Tập</h2>
+                <p class="text-xs sm:text-sm font-bold text-slate-600">Ba/mẹ nhập ngày sinh của con, hệ thống sẽ tự tìm trên toàn bộ danh sách để ba/mẹ chọn tên con</p>
             </div>
 
             <div class="space-y-4">
                 <!-- Bước 1: Nhập ngày tháng năm sinh của con -->
                 <div class="relative">
-                    <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">1. Nhập ngày tháng năm sinh của con (8 chữ số)</label>
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">1. Nhập ngày tháng năm sinh của con (8 chữ số)</label>
                     <input type="text" id="parentDobInput" oninput="onParentDobInput()" onkeydown="if(event.key==='Enter') verifyParentAccess()" autocomplete="off"
                         placeholder="VD: 01/01/2018 hoặc 01012018"
-                        class="w-full min-h-[50px] pl-4 pr-10 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-sky-50/40 font-black text-slate-900 tracking-wide">
+                        class="w-full min-h-[50px] pl-4 pr-10 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-black text-slate-900 tracking-wide shadow-xs">
                     <button type="button" id="clearParentDobBtn" onclick="clearParentDobAndSelection()" class="hidden absolute right-2.5 top-8 w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 font-bold flex items-center justify-center">✕</button>
                     <p id="parentDobHintText" class="mt-1.5 text-[11px] font-bold text-slate-500">
                         💡 Nhập đủ 8 chữ số ngày sinh (VD: 01012018) để tự động tìm toàn bộ học sinh trùng ngày sinh trên hệ thống.
@@ -842,7 +1117,7 @@
                         <label class="block text-xs font-extrabold uppercase text-sky-900">2. Chọn tên của con trong danh sách trùng ngày sinh:</label>
                         <span id="parentDobMatchedCountBadge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-black">0 học sinh</span>
                     </div>
-                    <div id="parentDobMatchedList" class="bg-slate-50 rounded-2xl border-2 border-sky-200 divide-y divide-slate-200 max-h-60 overflow-y-auto shadow-inner"></div>
+                    <div id="parentDobMatchedList" class="bg-white rounded-2xl border-2 border-sky-200 divide-y divide-slate-200 max-h-60 overflow-y-auto shadow-inner"></div>
                 </div>
 
                 <!-- Bước 3: Khung xác nhận thông tin sau khi chọn bé (Hiện Tên Con + Tên Lớp + Tên Trung Tâm) -->
@@ -868,7 +1143,7 @@
                     <span id="parentLoginErrorText"></span>
                 </div>
 
-                <button type="button" onclick="verifyParentAccess()" class="w-full min-h-[52px] py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-black text-base shadow-lg shadow-sky-200 transition-all">
+                <button type="button" onclick="verifyParentAccess()" class="w-full min-h-[52px] py-3 rounded-full cta-btn-blue text-white font-black text-base transition-all">
                     Xem Kết Quả Học Tập →
                 </button>
             </div>
@@ -993,177 +1268,319 @@
     <!-- ========================================================================= -->
     <!-- MÀN HÌNH 2B: CHỌN CHẾ ĐỘ LÀM VIỆC SAU KHI ĐĂNG NHẬP GIÁO VIÊN / ADMIN     -->
     <!-- ========================================================================= -->
-    <section id="staffModeChoiceView" class="hidden min-h-screen px-4 py-8 sm:py-12 max-w-5xl mx-auto flex flex-col justify-between">
-        <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <button type="button" onclick="goHome()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs">
-                    ← Trang chủ
-                </button>
-                <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h2 id="modeChoiceUserNameDisplay" class="text-base sm:text-lg font-black text-slate-900">Giáo viên</h2>
-                        <span id="modeChoiceRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-sky-100 text-sky-800">Giáo viên</span>
-                    </div>
-                    <p class="text-xs font-semibold text-slate-500">Vui lòng chọn khu vực làm việc bên dưới</p>
+    <section id="staffModeChoiceView" class="hidden relative min-h-screen w-full overflow-x-clip px-4 sm:px-6 pt-4 sm:pt-5 pb-6 flex flex-col justify-between">
+        <!-- Đồi cỏ & đạo cụ trang trí hai góc dưới -->
+        <div aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 bottom-0 h-56 overflow-hidden z-0">
+            <svg class="absolute bottom-0 left-0 w-full h-44 sm:h-52" viewBox="0 0 1440 220" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="hubHillL" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#A6E865"/>
+                        <stop offset="100%" stop-color="#6CCF4B"/>
+                    </linearGradient>
+                    <linearGradient id="hubHillR" x1="1" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#9BE35B"/>
+                        <stop offset="100%" stop-color="#61C742"/>
+                    </linearGradient>
+                </defs>
+                <path d="M0 112 Q175 108 370 190 Q440 220 500 220 L0 220 Z" fill="url(#hubHillL)"/>
+                <path d="M1440 112 Q1265 108 1070 190 Q1000 220 940 220 L1440 220 Z" fill="url(#hubHillR)"/>
+            </svg>
+            <!-- Mũ tốt nghiệp & chồng sách góc trái dưới -->
+            <img src="./assets/ui/prop-cap-left.png" alt="" class="hidden md:block absolute bottom-0 left-0 w-40 lg:w-48 xl:w-56 h-auto object-contain drop-shadow-md">
+            <!-- Cúp vàng & hộp bút góc phải dưới -->
+            <img src="./assets/ui/prop-trophy-right.png" alt="" class="hidden md:block absolute bottom-0 right-0 w-44 lg:w-52 xl:w-60 h-auto object-contain drop-shadow-md">
+        </div>
+
+        <!-- Phần đầu: Logo thu gọn + Thanh điều hướng nổi dạng viên thuốc -->
+        <div class="relative z-10 w-full max-w-[1000px] mx-auto space-y-4 pt-10 sm:pt-0">
+            <!-- Header thương hiệu gọn ở giữa -->
+            <div class="flex items-center justify-center gap-3 sm:gap-4">
+                <img src="./favicon.png?v=3" alt="Logo"
+                    class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_6px_14px_rgba(14,116,240,0.24)] shrink-0">
+                <div class="relative flex flex-col items-center">
+                    <span class="font-display font-extrabold text-xl sm:text-2xl lg:text-[28px] title-sticker-sm leading-none tracking-wide">
+                        NHẬT KÝ HÀNH TRÌNH
+                    </span>
+                    <span class="mt-1 inline-block px-4 sm:px-5 py-0.5 rounded-xl ribbon-yellow-sm">
+                        <span class="font-display font-extrabold text-base sm:text-xl lg:text-[22px] title-ribbon-text leading-tight">
+                            Chinh Phục Tiếng Anh
+                        </span>
+                    </span>
+                    <svg aria-hidden="true" class="hidden sm:block absolute -right-7 -top-1 w-7 h-8" viewBox="0 0 36 42" fill="none">
+                        <path d="M6 14 L20 3" stroke="#FFC700" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M11 23 L30 17" stroke="#FFC700" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M11 32 L27 35" stroke="#FFC700" stroke-width="4.5" stroke-linecap="round"/>
+                    </svg>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="btnModeChoiceOwnPass" onclick="openChangeOwnPassModal()" class="hidden min-h-[42px] px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-xs">
-                    🔑 Đổi mật khẩu cá nhân
-                </button>
-                <button type="button" id="btnModeChoiceManageTeachers" onclick="openTeacherManagerModal()" class="hidden min-h-[42px] px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs shadow-sm">
-                    👩‍🏫 Quản lý Giáo viên & Phân quyền
-                </button>
+
+            <!-- Thanh điều hướng nổi màu trắng -->
+            <div class="floating-topbar rounded-[26px] lg:rounded-full px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <button type="button" onclick="goHome()" class="min-h-[42px] px-4 py-2 rounded-full bg-[#E8F3FF] hover:bg-[#D5EAFF] text-[#0B2259] font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0">
+                        <svg class="w-4 h-4 text-[#0A4FD9]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                        </svg>
+                        <span id="modeBackHomeText">Trang chủ</span>
+                    </button>
+                    <div class="hidden sm:block w-[1.5px] h-9 bg-sky-200/80 rounded-full"></div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="modeChoiceUserNameDisplay" class="font-display text-base sm:text-lg font-extrabold text-[#0B2259] leading-tight">Giáo viên</h2>
+                            <span id="modeChoiceRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-indigo-100 text-indigo-800 tracking-wide">Giáo viên</span>
+                        </div>
+                        <p id="modeUserHintText" class="text-xs font-bold text-slate-600">Vui lòng chọn chức năng bạn muốn sử dụng.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" id="btnModeChoiceOwnPass" onclick="openChangeOwnPassModal()" class="hidden min-h-[42px] px-4 py-2 rounded-full bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border-[1.5px] border-[#FCD34D] font-extrabold text-xs sm:text-[13px] inline-flex items-center gap-1.5 shadow-xs transition-all whitespace-nowrap">
+                        <svg class="w-4 h-4 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+                        </svg>
+                        <span>Đổi mật khẩu cá nhân</span>
+                    </button>
+                    <button type="button" id="btnModeChoiceManageTeachers" onclick="openTeacherManagerModal()" class="hidden min-h-[42px] px-4 py-2 rounded-full cta-btn-purple text-white font-extrabold text-xs sm:text-[13px] inline-flex items-center gap-2 transition-all whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                        </svg>
+                        <span>Quản lý Giáo viên & Phân quyền</span>
+                    </button>
+                </div>
             </div>
         </div>
 
-        <div class="my-auto py-8 space-y-6">
-            <div class="text-center space-y-2">
-                <span class="inline-block px-4 py-1 rounded-full bg-white/90 border border-sky-200 text-sky-700 font-black text-xs uppercase shadow-sm">
-                    ✨ Không gian làm việc của Thầy/Cô ✨
-                </span>
-                <h1 class="text-2xl sm:text-4xl font-black text-slate-900">Chọn Chức Năng Quản Lý Lớp Học</h1>
-                <p class="text-xs sm:text-sm font-bold text-slate-600">Dữ liệu tích điểm giờ học được lưu độc lập theo từng lớp để thao tác siêu mượt trên lớp</p>
+        <!-- Khối trung tâm: Tiêu đề + 2 Thẻ chọn chức năng -->
+        <div class="relative z-10 my-auto py-5 sm:py-6 w-full max-w-[980px] mx-auto space-y-6">
+            <div class="text-center space-y-2.5">
+                <!-- Nhãn Không gian làm việc -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 border border-sky-200/90 shadow-[0_4px_14px_rgba(32,132,245,0.14)]">
+                    <svg class="w-4 h-4 text-[#0B5ED7] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18V16l7 3.82L19 16v-3.82L12 16l-7-3.82z"/>
+                    </svg>
+                    <span id="modeBadgeText" class="text-xs font-black uppercase tracking-wide text-[#0B2259]">
+                        KHÔNG GIAN LÀM VIỆC CỦA THẦY/CÔ
+                    </span>
+                </div>
+
+                <!-- Tiêu đề lớn kèm nét gạch chân vàng mềm -->
+                <div class="relative inline-block">
+                    <h1 id="modeTitleText" class="font-display text-2xl sm:text-4xl lg:text-[42px] font-extrabold title-sticker-sm leading-tight">
+                        Chọn Chức Năng Quản Lý Lớp Học
+                    </h1>
+                    <svg aria-hidden="true" class="mx-auto -mt-1 w-44 sm:w-64 h-3" viewBox="0 0 260 14" fill="none">
+                        <path d="M8 10 Q130 1 252 10" stroke="#FFC700" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <!-- Mô tả kèm tia vàng hai bên -->
+                <div class="flex items-center justify-center gap-3 max-w-2xl mx-auto px-2">
+                    <svg aria-hidden="true" class="hidden sm:block w-6 h-6 shrink-0" viewBox="0 0 26 26" fill="none">
+                        <path d="M18 6 L10 14" stroke="#FFC700" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M22 18 L10 19" stroke="#FFC700" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                    <p id="modeSubtitleText" class="text-xs sm:text-sm lg:text-[15px] font-extrabold text-[#163063]">
+                        Dữ liệu tích điểm giờ học được lưu độc lập theo từng lớp để thao tác siêu mượt trên lớp
+                    </p>
+                    <svg aria-hidden="true" class="hidden sm:block w-6 h-6 shrink-0 scale-x-[-1]" viewBox="0 0 26 26" fill="none">
+                        <path d="M18 6 L10 14" stroke="#FFC700" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M22 18 L10 19" stroke="#FFC700" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
+            <!-- 2 Thẻ chức năng lớn -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
                 <!-- Ô LỚN BÊN TRÁI: ĐIỂM TÍCH LŨY GIỜ HỌC -->
-                <button type="button" onclick="openDojoClassPointsPortal()" class="group bg-white/95 hover:bg-white rounded-3xl p-7 sm:p-9 border-2 border-emerald-200 hover:border-emerald-500 soft-shadow transition-all duration-300 hover:-translate-y-1 text-left flex flex-col justify-between gap-6 min-h-[260px]">
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-3xl sm:text-4xl shadow-lg shadow-emerald-200 group-hover:scale-105 transition-transform">
-                            🥚
+                <button type="button" onclick="openDojoClassPointsPortal()" class="group relative overflow-hidden hero-card-green rounded-[30px] p-5 sm:p-6 lg:p-7 transition-all duration-300 hover:-translate-y-1.5 text-left flex flex-col justify-between gap-5">
+                    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-emerald-200/40 to-transparent rounded-b-[28px]"></div>
+
+                    <div class="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
+                        <div class="w-32 h-32 sm:w-36 sm:h-36 lg:w-40 lg:h-40 shrink-0 flex items-center justify-center">
+                            <img src="./assets/ui/card-dojo.png" alt="Điểm tích lũy giờ học"
+                                class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_6px_14px_rgba(16,185,129,0.18)]">
                         </div>
-                        <span class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-black">Tương tác trên lớp</span>
+                        <div class="flex-1 flex flex-col items-center sm:items-start text-center sm:text-left space-y-2.5 pt-0.5">
+                            <div class="w-full flex justify-center sm:justify-end">
+                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#D5F5E3] text-[#064E3B] text-xs font-extrabold border border-emerald-200/80">
+                                    <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm-4-5l-4-4V4h8v3.5l-4 4z"/>
+                                    </svg>
+                                    <span id="dojoCardTagText">Tương tác trên lớp</span>
+                                </span>
+                            </div>
+                            <h3 id="dojoCardTitleText" class="font-display text-2xl sm:text-[26px] font-extrabold text-[#0B2259] group-hover:text-emerald-700 transition-colors leading-tight">
+                                Điểm Tích Lũy Giờ Học
+                            </h3>
+                            <p id="dojoCardDescText" class="text-[13.5px] sm:text-sm font-bold text-slate-700 leading-relaxed">
+                                Điểm danh buổi học, chạm chuột trái cộng điểm / chuột phải trừ điểm trên từng quả trứng, nở nhân vật khi đạt mốc & xếp hạng lớp.
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h3 class="text-2xl sm:text-3xl font-black text-slate-900 group-hover:text-emerald-700 transition-colors">Điểm Tích Lũy Giờ Học</h3>
-                        <p class="text-sm font-semibold text-slate-600 mt-2 leading-relaxed">
-                            Điểm danh buổi học, chạm chuột trái cộng điểm / chuột phải trừ điểm trên từng quả trứng, nở nhân vật khi đạt mốc & xếp hạng lớp.
-                        </p>
-                    </div>
-                    <div class="inline-flex items-center gap-2 text-emerald-700 font-black text-sm sm:text-base">
-                        <span>Mở bảng tích điểm lớp học</span>
-                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+
+                    <div class="relative z-10 w-full flex justify-center pt-1">
+                        <div class="cta-btn-green w-full sm:w-[88%] min-h-[50px] px-6 py-2.5 rounded-full text-white font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all">
+                            <span id="dojoCardCtaText">Mở bảng tích điểm lớp học</span>
+                            <span class="group-hover:translate-x-1 transition-transform text-lg leading-none">→</span>
+                        </div>
                     </div>
                 </button>
 
                 <!-- Ô LỚN BÊN PHẢI: NHẬP ĐIỂM CUỐI KHÓA -->
-                <button type="button" onclick="openFinalGradingDashboard()" class="group bg-white/95 hover:bg-white rounded-3xl p-7 sm:p-9 border-2 border-sky-200 hover:border-sky-500 soft-shadow transition-all duration-300 hover:-translate-y-1 text-left flex flex-col justify-between gap-6 min-h-[260px]">
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center text-3xl sm:text-4xl shadow-lg shadow-sky-200 group-hover:scale-105 transition-transform">
-                            📊
+                <button type="button" onclick="openFinalGradingDashboard()" class="group relative overflow-hidden hero-card-blue rounded-[30px] p-5 sm:p-6 lg:p-7 transition-all duration-300 hover:-translate-y-1.5 text-left flex flex-col justify-between gap-5">
+                    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-sky-200/45 to-transparent rounded-b-[28px]"></div>
+
+                    <div class="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
+                        <div class="w-32 h-32 sm:w-36 sm:h-36 lg:w-40 lg:h-40 shrink-0 flex items-center justify-center">
+                            <img src="./assets/ui/card-grading.png" alt="Nhập điểm cuối khóa"
+                                class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_6px_14px_rgba(32,132,245,0.18)]">
                         </div>
-                        <span class="px-3.5 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-black">Phiếu kết quả</span>
+                        <div class="flex-1 flex flex-col items-center sm:items-start text-center sm:text-left space-y-2.5 pt-0.5">
+                            <div class="w-full flex justify-center sm:justify-end">
+                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#DCEEFF] text-[#0E2B68] text-xs font-extrabold border border-sky-200/80">
+                                    <svg class="w-3.5 h-3.5 text-[#0B74E5]" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/>
+                                    </svg>
+                                    <span id="gradeCardTagText">Phiếu kết quả</span>
+                                </span>
+                            </div>
+                            <h3 id="gradeCardTitleText" class="font-display text-2xl sm:text-[26px] font-extrabold text-[#0B2259] group-hover:text-[#0066E6] transition-colors leading-tight">
+                                Nhập Điểm Cuối Khóa
+                            </h3>
+                            <p id="gradeCardDescText" class="text-[13.5px] sm:text-sm font-bold text-slate-700 leading-relaxed">
+                                Nhập điểm các kỹ năng, ẩn/hiện môn thi, tự động viết nhận xét, dịch song song Anh – Việt và xuất ảnh phiếu gửi phụ huynh.
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h3 class="text-2xl sm:text-3xl font-black text-slate-900 group-hover:text-sky-700 transition-colors">Nhập Điểm Cuối Khóa</h3>
-                        <p class="text-sm font-semibold text-slate-600 mt-2 leading-relaxed">
-                            Nhập điểm các kỹ năng, ẩn/hiện môn thi, tự động viết nhận xét, dịch song song Anh – Việt và xuất ảnh phiếu gửi phụ huynh.
-                        </p>
-                    </div>
-                    <div class="inline-flex items-center gap-2 text-sky-700 font-black text-sm sm:text-base">
-                        <span>Mở bảng nhập điểm cuối khóa</span>
-                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+
+                    <div class="relative z-10 w-full flex justify-center pt-1">
+                        <div class="cta-btn-blue w-full sm:w-[88%] min-h-[50px] px-6 py-2.5 rounded-full text-white font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all">
+                            <span id="gradeCardCtaText">Mở bảng nhập điểm cuối khóa</span>
+                            <span class="group-hover:translate-x-1 transition-transform text-lg leading-none">→</span>
+                        </div>
                     </div>
                 </button>
             </div>
         </div>
 
-        <div class="text-center text-xs font-bold text-slate-500">
-            Nhật Ký Hành Trình Chinh Phục Tiếng Anh • Hệ thống đồng bộ thông minh
+        <!-- Chân trang có đường kẻ mảnh hai bên -->
+        <div class="relative z-10 pt-3 pb-1 flex items-center justify-center gap-3 sm:gap-4 text-center">
+            <span aria-hidden="true" class="hidden sm:block w-12 h-[1.5px] bg-gradient-to-r from-transparent to-sky-400/70"></span>
+            <span class="text-xs sm:text-[13px] font-extrabold text-[#163063]">
+                Nhật Ký Hành Trình Chinh Phục Tiếng Anh • Hệ thống đồng bộ thông minh
+            </span>
+            <span aria-hidden="true" class="hidden sm:block w-12 h-[1.5px] bg-gradient-to-l from-transparent to-sky-400/70"></span>
         </div>
     </section>
 
     <!-- ========================================================================= -->
     <!-- MÀN HÌNH 2C: ĐIỂM TÍCH LŨY GIỜ HỌC & ĐIỂM DANH (KIỂU CLASSDOJO)           -->
     <!-- ========================================================================= -->
-    <section id="dojoClassPointsView" class="hidden min-h-screen px-3 sm:px-6 py-5 max-w-7xl mx-auto space-y-5">
-        <!-- Thanh điều hướng trên cùng -->
-        <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <button type="button" onclick="backToStaffModeChoice()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs">
-                    ← Chọn chức năng
+    <section id="dojoClassPointsView" class="hidden relative min-h-screen px-3 sm:px-6 pt-14 sm:pt-5 pb-10 max-w-[1260px] mx-auto space-y-5">
+        <!-- Hình chìm trang trí nhẹ góc phải trên màn hình lớn -->
+        <svg aria-hidden="true" class="hidden xl:block pointer-events-none select-none fixed right-6 top-44 w-44 h-44 text-sky-400/15 -z-10" viewBox="0 0 180 180" fill="currentColor">
+            <path d="M90 22L18 58l72 36 58-29v46h14V58L90 22zm-48 64v32l48 24 48-24V86l-48 24-48-24z"/>
+        </svg>
+
+        <!-- Thanh điều hướng nổi trên cùng -->
+        <div class="floating-topbar rounded-[26px] lg:rounded-full px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 sm:mr-28">
+            <div class="flex items-center gap-3 sm:gap-3.5">
+                <button type="button" onclick="backToStaffModeChoice()" class="min-h-[42px] px-4 py-2 rounded-full bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#0B2259] border border-sky-200/80 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0">
+                    <span>←</span>
+                    <span>Chọn chức năng</span>
                 </button>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="text-base sm:text-lg font-black text-slate-900">🥚 Điểm Tích Lũy Giờ Học</h2>
-                        <span id="dojoSyncStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-50 border border-emerald-200 text-emerald-800">✅ Lưu độc lập theo lớp</span>
+                        <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#0B2259] leading-tight">🥚 Điểm Tích Lũy Giờ Học</h2>
+                        <span id="dojoSyncStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-[#E8FFF4] border border-emerald-200 text-emerald-800">✅ Lưu độc lập theo lớp</span>
                     </div>
-                    <p id="dojoActorSubInfo" class="text-xs font-semibold text-slate-500">Click chuột trái (+1 điểm) • Click chuột phải (-1 điểm)</p>
+                    <p id="dojoActorSubInfo" class="text-xs font-bold text-slate-600">Click chuột trái (+1 điểm) • Click chuột phải (-1 điểm)</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openFinalGradingDashboard()" class="min-h-[42px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs shadow-sm">
-                    📊 Chuyển sang Nhập điểm cuối khóa →
+                <button type="button" onclick="openFinalGradingDashboard()" class="min-h-[42px] px-5 py-2 rounded-full cta-btn-blue text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/>
+                    </svg>
+                    <span>Chuyển sang Nhập điểm cuối khóa →</span>
                 </button>
             </div>
         </div>
 
-        <!-- Khung chữ nhật bo tròn hiển thị Tên Trung Tâm đang dạy -->
-        <div class="bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 rounded-3xl p-5 sm:p-6 text-white shadow-lg border-2 border-sky-300 flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <div class="text-[11px] font-black uppercase tracking-wider text-sky-100">🏫 Trung tâm giảng dạy</div>
-                <h3 id="dojoCenterBannerTitle" class="text-xl sm:text-3xl font-black tracking-tight mt-0.5">TRUNG TÂM ANH NGỮ IPRO</h3>
+        <!-- Khung chữ nhật bo tròn hiển thị Tên Trung Tâm đang dạy (Gradient Xanh -> Tím) -->
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0EA5E9] via-[#2563EB] to-[#7C3AED] rounded-[26px] p-5 sm:p-6 text-white shadow-[0_14px_34px_-6px_rgba(37,99,235,0.38)] border border-white/30 flex flex-wrap items-center justify-between gap-4">
+            <div aria-hidden="true" class="pointer-events-none absolute -right-10 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl"></div>
+            <div class="relative z-10">
+                <div class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-sky-100/95">
+                    <span>🏫</span>
+                    <span>Trung tâm giảng dạy</span>
+                </div>
+                <h3 id="dojoCenterBannerTitle" class="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-wide mt-0.5 leading-tight drop-shadow-xs">TRUNG TÂM ANH NGỮ IPRO</h3>
             </div>
-            <div class="flex items-center gap-3 bg-white/15 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-white/25 text-xs sm:text-sm font-extrabold">
-                <span>📅 Buổi học hôm nay:</span>
-                <span id="dojoTodayDateLabel" class="font-black text-amber-200"></span>
+            <div class="relative z-10 flex items-center gap-2.5 bg-white/18 backdrop-blur-md px-4 sm:px-5 py-2.5 rounded-full border border-white/30 text-xs sm:text-sm font-extrabold shadow-xs">
+                <svg class="w-4 h-4 text-sky-100 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
+                </svg>
+                <span>Buổi học hôm nay:</span>
+                <span id="dojoTodayDateLabel" class="font-black text-[#FFE066] tabular-nums"></span>
             </div>
         </div>
 
         <!-- Hàng ngang các khung chữ nhật bo tròn chọn lớp (Tên lớp, Số học sinh, Chương trình học) -->
-        <div class="space-y-2">
+        <div class="space-y-2.5">
             <div class="flex items-center justify-between px-1">
-                <span class="text-xs font-black uppercase text-slate-700">📚 Danh sách lớp phụ trách (Bấm chọn lớp để tích điểm):</span>
-                <span id="dojoClassCountHint" class="text-xs font-bold text-slate-500"></span>
+                <span class="text-xs font-black uppercase tracking-wide text-[#0E2356] inline-flex items-center gap-1.5">
+                    <span>📚</span>
+                    <span>Danh sách lớp phụ trách (Bấm chọn lớp để tích điểm):</span>
+                </span>
+                <span id="dojoClassCountHint" class="text-xs font-black text-[#0B5ED7] bg-white/80 px-2.5 py-0.5 rounded-full border border-sky-200/80"></span>
             </div>
-            <div id="dojoHorizontalClassesRow" class="flex items-stretch gap-3.5 overflow-x-auto pb-2"></div>
+            <div id="dojoHorizontalClassesRow" class="flex items-stretch gap-3.5 overflow-x-auto pb-2.5 pt-0.5 px-0.5"></div>
         </div>
 
         <!-- Cảnh báo nếu giáo viên chưa có lớp nào -->
-        <div id="dojoNoClassNotice" class="hidden bg-white/95 rounded-3xl p-8 border-2 border-amber-200 text-center space-y-3">
+        <div id="dojoNoClassNotice" class="hidden bg-white/95 rounded-[28px] p-8 border-2 border-amber-200 text-center space-y-3 soft-shadow">
             <div class="text-3xl">🏫</div>
-            <h4 class="text-lg font-black text-slate-900">Chưa có lớp học được phân công</h4>
-            <p class="text-sm font-semibold text-slate-600">Thầy/cô vui lòng liên hệ Quản trị viên/Trưởng phòng để được phân lớp hoặc tạo lớp mới ở mục Nhập điểm cuối khóa.</p>
+            <h4 class="font-display text-xl font-extrabold text-[#0B2259]">Chưa có lớp học được phân công</h4>
+            <p class="text-sm font-bold text-slate-600">Thầy/cô vui lòng liên hệ Quản trị viên/Trưởng phòng để được phân lớp hoặc tạo lớp mới ở mục Nhập điểm cuối khóa.</p>
         </div>
 
         <!-- Khu vực làm việc chính của lớp đang chọn -->
         <div id="dojoActiveClassWorkspace" class="space-y-5">
-            <!-- Thanh công cụ hàng ngang kiểu Dojo: Chọn, Điểm danh, Sắp xếp, Thiết lập lại điểm -->
-            <div class="bg-white/95 rounded-3xl p-3.5 sm:p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <!-- Thanh công cụ hàng ngang kiểu Dojo: Chọn, Tạo nhóm, Chọn quái, Điểm danh, Sắp xếp, Thiết lập lại điểm -->
+            <div class="bg-white/95 backdrop-blur-sm rounded-[26px] p-3.5 sm:p-4 border-2 border-sky-100/90 soft-shadow space-y-3">
                 <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
                     <!-- 1. Chọn (tích chọn nhiều bạn để cộng/trừ đồng loạt) -->
                     <button type="button" id="btnDojoSelectMode" onclick="toggleDojoMultiSelectMode()"
-                        class="min-h-[42px] px-4 py-2 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
+                        class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-[#0B2259] font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
                         <span>☑️</span>
                         <span id="lblDojoBtnSelect">Chọn</span>
                     </button>
 
                     <!-- 1b. Tạo nhóm / Groups -->
                     <button type="button" id="btnDojoGroupMode" onclick="toggleDojoGroupMode()"
-                        class="min-h-[42px] px-4 py-2 rounded-full border-2 border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
+                        class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-purple-200 bg-purple-50/80 hover:bg-purple-100 text-purple-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
                         <span>👥</span>
                         <span id="lblDojoBtnGroup">Tạo nhóm</span>
                     </button>
 
                     <!-- 1c. Chọn quái cho từng học sinh -->
                     <button type="button" id="btnDojoMonsterMode" onclick="toggleDojoMonsterMode()"
-                        class="min-h-[42px] px-4 py-2 rounded-full border-2 border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-teal-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
+                        class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-teal-200 bg-teal-50/80 hover:bg-teal-100 text-teal-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
                         <span>👾</span>
                         <span id="lblDojoBtnMonster">Chọn quái</span>
                     </button>
 
                     <!-- 2. Điểm danh -->
                     <button type="button" id="btnDojoAttendanceMode" onclick="toggleDojoAttendanceMode()"
-                        class="min-h-[42px] px-4 py-2 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
+                        class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-[#0B2259] font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
                         <span>🕒</span>
                         <span id="lblDojoBtnAttendance">Điểm danh</span>
                     </button>
 
                     <!-- 3. Sắp xếp (Điểm thấp -> cao, cao -> thấp, A-Z) -->
-                    <div class="relative inline-flex items-center bg-white rounded-full border-2 border-slate-200 px-3 min-h-[42px]">
+                    <div class="relative inline-flex items-center bg-slate-50/80 rounded-full border-2 border-slate-200 px-3.5 min-h-[40px]">
                         <span id="lblDojoSortPrefix" class="text-xs font-extrabold text-slate-600 mr-1.5">⇅ Sắp xếp:</span>
-                        <select id="dojoSortSelect" onchange="onDojoSortChange()" class="bg-transparent font-extrabold text-xs sm:text-sm text-slate-800 focus:outline-none cursor-pointer pr-1">
+                        <select id="dojoSortSelect" onchange="onDojoSortChange()" class="bg-transparent font-extrabold text-xs sm:text-sm text-[#0B2259] focus:outline-none cursor-pointer pr-1">
                             <option value="default">Mặc định</option>
                             <option value="az">Tên A → Z</option>
                             <option value="score_desc">Điểm cao → thấp</option>
@@ -1173,31 +1590,31 @@
 
                     <!-- 4. Thiết lập lại điểm (có hộp thoại xác nhận) -->
                     <button type="button" onclick="confirmResetDojoClassPoints()"
-                        class="min-h-[42px] px-4 py-2 rounded-full border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all">
+                        class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-rose-200 bg-rose-50/85 hover:bg-rose-100 text-rose-700 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
                         <span>↺</span>
                         <span id="lblDojoBtnReset">Thiết lập lại điểm</span>
                     </button>
                 </div>
 
                 <!-- Thông tin mốc nở & sĩ số có mặt -->
-                <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
-                    <span id="dojoAttendanceSummaryBadge" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900">Có mặt: 0/0</span>
-                    <span id="dojoHatchGoalBadge" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900">🐣 Nhỏ: 10 • 🌟 Lớn: 20 điểm</span>
+                <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold pt-0.5">
+                    <span id="dojoAttendanceSummaryBadge" class="px-3.5 py-1 rounded-full bg-[#E6FAF0] border border-emerald-200/90 text-emerald-900">Có mặt: 0/0</span>
+                    <span id="dojoHatchGoalBadge" class="px-3.5 py-1 rounded-full bg-[#FFF7DF] border border-amber-200/90 text-amber-950">🐣 Nhỏ: 10 • 🌟 Lớn: 20 điểm</span>
                 </div>
             </div>
 
             <!-- Thanh thao tác nhóm khi đang bật chế độ "Chọn" -->
-            <div id="dojoMultiSelectActionBar" class="hidden bg-indigo-600 text-white rounded-2xl p-3.5 sm:p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
+            <div id="dojoMultiSelectActionBar" class="hidden bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl p-3.5 sm:p-4 shadow-md flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2.5">
                     <span class="text-xs sm:text-sm font-black">Đã chọn: <strong id="dojoSelectedCountText">0</strong> học sinh có mặt</span>
-                    <button type="button" onclick="dojoSelectAllPresentStudents()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-extrabold">Chọn tất cả có mặt</button>
-                    <button type="button" onclick="dojoClearSelectedStudents()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">Bỏ chọn</button>
+                    <button type="button" onclick="dojoSelectAllPresentStudents()" class="px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs font-extrabold">Chọn tất cả có mặt</button>
+                    <button type="button" onclick="dojoClearSelectedStudents()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold">Bỏ chọn</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="dojoApplyPointsToSelected(1)" class="min-h-[40px] px-4 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm shadow-sm">
+                    <button type="button" onclick="dojoApplyPointsToSelected(1)" class="min-h-[40px] px-4 py-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm shadow-sm">
                         +1 điểm cho nhóm đã chọn
                     </button>
-                    <button type="button" onclick="dojoApplyPointsToSelected(-1)" class="min-h-[40px] px-4 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs sm:text-sm shadow-sm">
+                    <button type="button" onclick="dojoApplyPointsToSelected(-1)" class="min-h-[40px] px-4 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-black text-xs sm:text-sm shadow-sm">
                         -1 điểm cho nhóm đã chọn
                     </button>
                 </div>
@@ -1206,36 +1623,33 @@
             <!-- Banner hướng dẫn nhanh khi bật chế độ "Điểm danh" -->
             <div id="dojoAttendanceModeBanner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-amber-950 flex flex-wrap items-center justify-between gap-2">
                 <span>🕒 <strong>Đang ở chế độ Điểm danh:</strong> Chạm vào thẻ học sinh để chuyển đổi giữa <strong>Có mặt</strong> và <strong>Vắng hôm nay</strong> (Học sinh vắng sẽ mờ đi và khóa cộng/trừ điểm).</span>
-                <button type="button" onclick="toggleDojoAttendanceMode()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs">Xong điểm danh</button>
+                <button type="button" onclick="toggleDojoAttendanceMode()" class="px-4 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-black text-xs">Xong điểm danh</button>
             </div>
 
             <!-- Banner hướng dẫn nhanh khi bật chế độ "Chọn quái" -->
             <div id="dojoMonsterModeBanner" class="hidden bg-teal-50 border-2 border-teal-300 rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-teal-950 flex flex-wrap items-center justify-between gap-2">
                 <span id="dojoMonsterModeBannerText">👾 <strong>Đang ở chế độ Chọn quái:</strong> Chạm vào thẻ học sinh bất kỳ để mở bảng chọn quái vật trưởng thành mặc định cho quả trứng của bé.</span>
-                <button type="button" id="btnDoneMonsterMode" onclick="toggleDojoMonsterMode()" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black text-xs">Xong chọn quái</button>
+                <button type="button" id="btnDoneMonsterMode" onclick="toggleDojoMonsterMode()" class="px-4 py-1.5 rounded-full bg-teal-600 hover:bg-teal-700 text-white font-black text-xs">Xong chọn quái</button>
             </div>
 
             <!-- KHUNG CẤU HÌNH TẠO NHÓM (SỐ NHÓM / GROUPS & THÀNH VIÊN + NÚT TẠO) -->
-            <div id="dojoGroupSetupPanel" class="hidden bg-white rounded-3xl p-4 sm:p-5 border-2 border-purple-300 shadow-md space-y-4">
+            <div id="dojoGroupSetupPanel" class="hidden bg-white/95 rounded-[26px] p-4 sm:p-5 border-2 border-purple-300 shadow-md space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-purple-100">
                     <div>
                         <span class="text-[11px] font-black uppercase text-purple-600">Chia nhóm hoạt động trên lớp</span>
-                        <h4 class="text-base sm:text-lg font-black text-slate-900">👥 Thiết Lập Chia Nhóm (Groups)</h4>
+                        <h4 class="font-display text-lg font-extrabold text-[#0B2259]">👥 Thiết Lập Chia Nhóm (Groups)</h4>
                     </div>
-                    <button type="button" onclick="closeDojoGroupMode()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 font-bold text-xs">
+                    <button type="button" onclick="closeDojoGroupMode()" class="min-h-[38px] px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 font-bold text-xs">
                         ✕ Đóng chế độ nhóm
                     </button>
                 </div>
 
                 <div class="space-y-3 max-w-xl">
-                    <!-- Số Nhóm / Groups bên cạnh để khung viết số -->
                     <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200">
                         <label for="dojoGroupCountInput" class="text-sm font-black text-purple-950">Số Nhóm / Groups:</label>
                         <input type="number" id="dojoGroupCountInput" min="1" max="30" value="3"
                             class="w-28 min-h-[44px] px-3 py-1.5 rounded-xl border-2 border-purple-300 bg-white font-black text-center text-slate-900 focus:border-purple-600 focus:outline-none">
                     </div>
-
-                    <!-- Bên dưới ghi thành viên + khung viết số -->
                     <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200">
                         <label for="dojoGroupMembersInput" class="text-sm font-black text-sky-950">Thành viên:</label>
                         <input type="number" id="dojoGroupMembersInput" min="1" max="50" value="4"
@@ -1248,24 +1662,24 @@
                         💡 Khi ấn <strong>Tạo</strong>, các khung trắng Group 1, 2... sẽ hiện ra. Bấm vào quả trứng hoặc quái vật bên dưới để xếp lần lượt vào từng nhóm.
                     </span>
                     <button type="button" onclick="createDojoGroupsBoard()"
-                        class="w-full sm:w-auto min-h-[46px] px-6 py-2.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black text-sm shadow-md transition-all">
+                        class="w-full sm:w-auto min-h-[46px] px-6 py-2.5 rounded-full cta-btn-purple text-white font-black text-sm transition-all">
                         ✨ Tạo
                     </button>
                 </div>
             </div>
 
             <!-- KHU VỰC CÁC KHUNG TRẮNG NHÓM (GROUP 1, GROUP 2...) + Ô CỘNG / TRỪ & NÚT KẾT THÚC -->
-            <div id="dojoActiveGroupsBoard" class="hidden bg-slate-100/90 rounded-3xl p-4 sm:p-5 border-2 border-purple-300 shadow-inner space-y-4">
+            <div id="dojoActiveGroupsBoard" class="hidden bg-white/80 backdrop-blur-sm rounded-[26px] p-4 sm:p-5 border-2 border-purple-300 shadow-inner space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <span class="text-xs font-black uppercase text-purple-800">🎯 Bảng Chia Nhóm Đang Hoạt Động</span>
                         <p id="dojoGroupAssignProgressHint" class="text-xs font-bold text-slate-600 mt-0.5">Bấm vào quả trứng hoặc quái vật bên dưới để vào Group 1</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="resetDojoGroupAssignmentsOnly()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-slate-300 text-slate-700 font-extrabold text-xs">
+                        <button type="button" onclick="resetDojoGroupAssignmentsOnly()" class="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white hover:bg-amber-50 border border-slate-300 text-slate-700 font-extrabold text-xs">
                             ↺ Xếp lại thành viên
                         </button>
-                        <button type="button" onclick="closeDojoGroupMode()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 font-extrabold text-xs">
+                        <button type="button" onclick="closeDojoGroupMode()" class="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 font-extrabold text-xs">
                             ✕ Thoát nhóm
                         </button>
                     </div>
@@ -1276,75 +1690,101 @@
             </div>
 
             <!-- LƯỚI QUẢ TRỨNG / QUÁI VẬT CỦA HỌC SINH (CLICK TRÁI +1, CLICK PHẢI -1) -->
-            <div class="bg-white/90 rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm">
-                <div id="dojoStudentsEggGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"></div>
+            <div class="bg-white/92 backdrop-blur-sm rounded-[28px] p-4 sm:p-5 border-2 border-sky-100/90 soft-shadow">
+                <div id="dojoStudentsEggGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4"></div>
             </div>
 
-            <!-- KHU VỰC BÊN DƯỚI: NHẬP DANH SÁCH (TRÁI) & CÀI ĐẶT TRỨNG NỞ / SỬA TÊN / SỬA ĐIỂM (PHẢI) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- Bên trái: Nhập danh sách nhanh (Copy họ và tên -> tự lấy tên đầu + tự thêm (số) nếu trùng) -->
-                <div class="lg:col-span-5 bg-white/95 rounded-3xl p-5 border border-sky-200 shadow-sm space-y-3.5 h-fit">
-                    <div>
-                        <span class="text-[11px] font-black uppercase text-sky-600">Thêm học sinh siêu tốc</span>
-                        <h4 class="text-base sm:text-lg font-black text-slate-900">📋 Nhập Danh Sách Học Sinh</h4>
-                        <p class="text-xs font-semibold text-slate-500 mt-0.5">
-                            Dán danh sách họ và tên (mỗi bạn 1 dòng). Hệ thống tự lấy <strong>tên gọi ngắn gọn</strong> và tự đánh số <code class="bg-slate-100 px-1 rounded">(1)</code>, <code class="bg-slate-100 px-1 rounded">(2)</code> nếu trùng tên.
-                        </p>
+            <!-- KHU VỰC BÊN DƯỚI: 2 THẺ TRÁI (NHẬP DS & XUẤT EXCEL) + 1 THẺ PHẢI (CÀI ĐẶT TRỨNG NỞ / SỬA TÊN / SỬA ĐIỂM) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Cột trái: 2 thẻ trắng xếp dọc giống mẫu -->
+                <div class="lg:col-span-5 space-y-5">
+                    <!-- Thẻ 1: Nhập danh sách siêu tốc -->
+                    <div class="bg-white/95 backdrop-blur-sm rounded-[26px] p-5 border-2 border-sky-100/90 soft-shadow space-y-3.5">
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-9 h-9 rounded-2xl bg-sky-100 text-[#0B74E5] flex items-center justify-center shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-black uppercase tracking-wide text-[#0B74E5]">Thêm học sinh siêu tốc</span>
+                                <h4 class="font-display text-lg font-extrabold text-[#0B2259] leading-tight">Nhập Danh Sách Học Sinh</h4>
+                                <p class="text-xs font-semibold text-slate-600 mt-1 leading-relaxed">
+                                    Dán danh sách họ và tên (mỗi bạn 1 dòng). Hệ thống tự lấy <strong>tên gọi ngắn gọn</strong> và tự đánh số <code class="bg-sky-50 text-sky-900 px-1 rounded">(1)</code>, <code class="bg-sky-50 text-sky-900 px-1 rounded">(2)</code> nếu trùng tên.
+                                </p>
+                            </div>
+                        </div>
+                        <textarea id="dojoBatchNamesInput" rows="5"
+                            placeholder="Ví dụ:&#10;Nguyễn Đăng Anh&#10;Trần Khánh Linh&#10;Lê Bảo Linh&#10;Phạm Minh Kiệt"
+                            class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200/90 focus:border-sky-500 focus:outline-none bg-[#F7FBFF] focus:bg-white font-bold text-slate-800 text-sm leading-relaxed"></textarea>
+                        <button type="button" onclick="dojoImportStudentNamesList()"
+                            class="w-full min-h-[46px] py-2.5 px-4 rounded-full bg-gradient-to-r from-[#0EA5E9] via-[#3B82F6] to-[#7C3AED] hover:from-[#0284C7] hover:to-[#6D28D9] text-white font-black text-sm shadow-[0_8px_20px_rgba(59,130,246,0.3)] transition-all">
+                            + Thêm Danh Sách Vào Lớp
+                        </button>
                     </div>
-                    <textarea id="dojoBatchNamesInput" rows="5"
-                        placeholder="Ví dụ:&#10;Nguyễn Đăng Anh&#10;Trần Khánh Linh&#10;Lê Bảo Linh&#10;Phạm Minh Kiệt"
-                        class="w-full px-3.5 py-3 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-sky-50/30 font-bold text-slate-800 text-sm leading-relaxed"></textarea>
-                    <button type="button" onclick="dojoImportStudentNamesList()"
-                        class="w-full min-h-[46px] py-2.5 px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-black text-sm shadow-sm transition-all">
-                        + Thêm Danh Sách Vào Lớp
-                    </button>
 
-                    <!-- Mục Xuất Excel Bảng Điểm nằm ngay bên dưới nút Thêm Danh Sách -->
-                    <div class="pt-4 mt-2 border-t border-slate-200 space-y-3">
-                        <div>
-                            <span class="text-[11px] font-black uppercase text-emerald-700">Báo cáo tổng hợp</span>
-                            <h4 class="text-sm sm:text-base font-black text-slate-900">📊 Xuất Excel Bảng Điểm (Cao → Thấp)</h4>
+                    <!-- Thẻ 2: Báo cáo tổng hợp - Xuất Excel Bảng Điểm -->
+                    <div class="bg-white/95 backdrop-blur-sm rounded-[26px] p-5 border-2 border-emerald-100/90 soft-shadow space-y-3.5">
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-9 h-9 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-black uppercase tracking-wide text-emerald-700">Báo cáo tổng hợp</span>
+                                <h4 class="font-display text-lg font-extrabold text-[#0B2259] leading-tight">Xuất Excel Bảng Điểm (Cao → Thấp)</h4>
+                            </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
                                 <label for="dojoExportCenterInput" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên Trung tâm</label>
                                 <input type="text" id="dojoExportCenterInput" placeholder="TRUNG TÂM ANH NGỮ IPRO"
-                                    class="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none">
+                                    class="w-full min-h-[42px] px-3.5 py-1.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] focus:bg-white font-bold text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none">
                             </div>
                             <div>
                                 <label for="dojoExportClassInput" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên Lớp học</label>
                                 <input type="text" id="dojoExportClassInput" placeholder="Tên lớp..."
-                                    class="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none">
+                                    class="w-full min-h-[42px] px-3.5 py-1.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] focus:bg-white font-bold text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none">
                             </div>
                         </div>
                         <button type="button" onclick="exportDojoScoresToExcel()"
-                            class="w-full min-h-[46px] py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-                            <span>📥</span>
+                            class="w-full min-h-[46px] py-2.5 px-4 rounded-full cta-btn-green text-white font-black text-sm transition-all flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                            </svg>
                             <span>Xuất File Excel Điểm Lớp (.xlsx)</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Bên phải: Cài đặt điểm trứng nở, Sửa tên & Sửa điểm trực tiếp -->
-                <div class="lg:col-span-7 bg-white/95 rounded-3xl p-5 border border-amber-200 shadow-sm space-y-4">
+                <!-- Cột phải: Cài đặt điểm trứng nở, Sửa tên & Sửa điểm trực tiếp -->
+                <div class="lg:col-span-7 bg-white/95 backdrop-blur-sm rounded-[26px] p-5 border-2 border-amber-100/95 soft-shadow space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                        <div>
-                            <span class="text-[11px] font-black uppercase text-amber-600">Tùy chỉnh lớp học</span>
-                            <h4 class="text-base sm:text-lg font-black text-slate-900">⚙️ Cài Đặt Trứng Nở, Sửa Tên & Sửa Điểm</h4>
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-9 h-9 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.027 7.027 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-black uppercase tracking-wide text-amber-600">Tùy chỉnh lớp học</span>
+                                <h4 class="font-display text-lg font-extrabold text-[#0B2259] leading-tight">Cài Đặt Trứng Nở, Sửa Tên & Sửa Điểm</h4>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2 bg-amber-50 px-3.5 py-2 rounded-2xl border border-amber-200">
+                        <div class="flex flex-wrap items-center gap-2 bg-[#FFF9E6] px-3.5 py-2 rounded-full border border-amber-200/90">
                             <label for="dojoHatchThresholdInput" class="text-xs font-extrabold text-amber-950 whitespace-nowrap">🐣 Nở con nhỏ:</label>
-                                            <input type="number" id="dojoHatchThresholdInput" min="1" max="499" value="10" onchange="updateDojoHatchThreshold()"
-                                                class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-amber-300 bg-white font-black text-center text-slate-900">
-                                            <label for="dojoAdultThresholdInput" class="text-xs font-extrabold text-amber-950 whitespace-nowrap">🌟 Lớn lên:</label>
-                                            <input type="number" id="dojoAdultThresholdInput" min="2" max="500" value="20" onchange="updateDojoHatchThreshold()"
-                                                class="w-16 min-h-[38px] px-2 py-1 rounded-xl border border-amber-300 bg-white font-black text-center text-slate-900">
+                            <input type="number" id="dojoHatchThresholdInput" min="1" max="499" value="10" onchange="updateDojoHatchThreshold()"
+                                class="w-16 min-h-[34px] px-2 py-0.5 rounded-full border border-amber-300 bg-white font-black text-center text-slate-900 tabular-nums">
+                            <label for="dojoAdultThresholdInput" class="text-xs font-extrabold text-amber-950 whitespace-nowrap">🌟 Lớn lên:</label>
+                            <input type="number" id="dojoAdultThresholdInput" min="2" max="500" value="20" onchange="updateDojoHatchThreshold()"
+                                class="w-16 min-h-[34px] px-2 py-0.5 rounded-full border border-amber-300 bg-white font-black text-center text-slate-900 tabular-nums">
                         </div>
                     </div>
 
-                    <div class="space-y-2">
-                        <div class="text-xs font-bold text-slate-500">Chỉnh sửa trực tiếp tên hiển thị, điểm số hoặc xóa học sinh khỏi danh sách tích điểm:</div>
-                        <div id="dojoSettingsStudentsTable" class="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-2xl bg-slate-50/60"></div>
+                    <div class="space-y-2.5">
+                        <div class="text-xs font-bold text-slate-600">Chỉnh sửa trực tiếp tên hiển thị, điểm số hoặc xóa học sinh khỏi danh sách tích điểm:</div>
+                        <div id="dojoSettingsStudentsTable" class="max-h-[400px] overflow-y-auto divide-y divide-slate-100 border border-sky-100 rounded-2xl bg-[#F8FBFF]/70"></div>
                     </div>
                 </div>
             </div>
@@ -1354,60 +1794,91 @@
     <!-- ========================================================================= -->
     <!-- MÀN HÌNH 3: BẢNG ĐIỀU KHIỂN QUẢN LÝ (ADMIN / TRƯỞNG PHÒNG / GIÁO VIÊN)   -->
     <!-- ========================================================================= -->
-    <section id="staffDashboardView" class="hidden min-h-screen px-3 sm:px-6 py-5 max-w-7xl mx-auto space-y-5">
-        <!-- Thanh công cụ trên cùng -->
-        <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
+    <section id="staffDashboardView" class="hidden relative min-h-screen px-3 sm:px-6 pt-12 sm:pt-4 pb-10 max-w-[1260px] mx-auto space-y-5">
+        <!-- Header thương hiệu phong cách sổ tay học tập + minh họa quả địa cầu & sách -->
+        <div class="flex items-center justify-between gap-4 px-1 sm:pr-28">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <img src="./favicon.png?v=3" alt="Logo"
+                    class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_6px_14px_rgba(14,116,240,0.24)] shrink-0">
+                <div class="flex flex-col items-start">
+                    <span class="font-display font-extrabold text-xl sm:text-2xl lg:text-[28px] title-sticker-sm leading-none tracking-wide">
+                        Nhật Ký Hành Trình
+                    </span>
+                    <span class="mt-1 inline-block px-4 sm:px-5 py-0.5 rounded-xl ribbon-yellow-sm transform -rotate-[0.6deg]">
+                        <span class="font-display font-extrabold text-base sm:text-xl lg:text-[22px] title-ribbon-text leading-tight">
+                            Chinh Phục Tiếng Anh
+                        </span>
+                    </span>
+                </div>
+            </div>
+            <img src="./assets/ui/dash-globe.png" alt="" aria-hidden="true"
+                class="hidden md:block h-20 lg:h-24 w-auto object-contain select-none pointer-events-none drop-shadow-sm">
+        </div>
+
+        <!-- Thanh công cụ nổi trên cùng -->
+        <div class="floating-topbar rounded-[26px] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="backToStaffModeChoice()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs">
+                    <button type="button" onclick="backToStaffModeChoice()" class="min-h-[40px] px-3.5 py-1.5 rounded-full bg-[#E8FBF1] hover:bg-[#D2F5E3] text-emerald-800 border border-emerald-200/90 font-extrabold text-xs inline-flex items-center gap-1 transition-colors whitespace-nowrap">
                         ← Chọn chức năng
                     </button>
-                    <button type="button" onclick="handleExitDashboard()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs">
+                    <button type="button" onclick="handleExitDashboard()" class="min-h-[40px] px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-extrabold text-xs transition-colors whitespace-nowrap">
                         Thoát
                     </button>
                 </div>
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#38BDF8] to-[#0284C7] text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h2 id="dashboardUserNameDisplay" class="text-base sm:text-lg font-black text-slate-900">Quản trị viên</h2>
-                        <span id="dashboardRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-purple-100 text-purple-800">Admin</span>
+                        <h2 id="dashboardUserNameDisplay" class="font-display text-base sm:text-lg font-extrabold text-[#0B2259] leading-tight">Quản trị viên</h2>
+                        <span id="dashboardRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-indigo-100 text-indigo-800">Admin</span>
                     </div>
-                    <p id="dashboardSubDesc" class="text-xs font-semibold text-slate-500"></p>
+                    <p id="dashboardSubDesc" class="text-xs font-bold text-slate-500"></p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="btnTeacherChangeOwnPass" onclick="openChangeOwnPassModal()" class="hidden min-h-[42px] px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-xs">
-                    🔑 Đổi mật khẩu cá nhân
+                <button type="button" id="btnTeacherChangeOwnPass" onclick="openChangeOwnPassModal()" class="hidden min-h-[40px] px-3.5 py-1.5 rounded-full bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] font-extrabold text-xs inline-flex items-center gap-1.5 transition-all whitespace-nowrap">
+                    <span>🔑</span>
+                    <span>Đổi mật khẩu cá nhân</span>
                 </button>
-                <button type="button" id="btnOpenAuditHistory" onclick="openAuditHistoryModal()" class="hidden min-h-[42px] px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-sm inline-flex items-center gap-1.5">
+                <button type="button" id="btnOpenAuditHistory" onclick="openAuditHistoryModal()" class="hidden min-h-[40px] px-4 py-1.5 rounded-full cta-btn-amber text-white font-extrabold text-xs inline-flex items-center gap-1.5 transition-all whitespace-nowrap">
                     <span>🕒 Lịch sử sửa</span>
                     <span id="pendingRestoreBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">0</span>
                 </button>
-                <button type="button" id="btnAdminManageTeachers" onclick="openTeacherManagerModal()" class="hidden min-h-[42px] px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs shadow-sm">
-                    👩‍🏫 Quản lý Giáo viên & Phân quyền
+                <button type="button" id="btnAdminManageTeachers" onclick="openTeacherManagerModal()" class="hidden min-h-[40px] px-4 py-1.5 rounded-full cta-btn-purple text-white font-extrabold text-xs inline-flex items-center gap-1.5 transition-all whitespace-nowrap">
+                    <span>👥 Quản lý Giáo viên & Phân quyền</span>
                 </button>
-                <button type="button" id="btnAdminSystemConfig" onclick="openAdminSystemModal()" class="hidden min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs shadow-sm">
+                <button type="button" id="btnAdminSystemConfig" onclick="openAdminSystemModal()" class="hidden min-h-[40px] px-4 py-1.5 rounded-full bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs shadow-sm transition-all whitespace-nowrap">
                     💾 Dữ liệu & Sao lưu
                 </button>
             </div>
         </div>
 
         <!-- Khối chọn lớp & cấu hình thông tin lớp -->
-        <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-sky-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex-1 min-w-[240px]">
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="text-xs font-black uppercase text-sky-900">🏫 Chọn Lớp Học Đang Thao Tác</label>
-                        <span id="classAccessScopeHint" class="text-[11px] font-bold text-slate-500"></span>
-                    </div>
-                    <select id="staffClassSelect" onchange="onStaffClassChange()" class="w-full min-h-[46px] px-3.5 py-2 rounded-2xl border-2 border-sky-200 bg-sky-50/50 font-black text-slate-900"></select>
+        <div class="bg-white/95 backdrop-blur-sm rounded-[28px] p-4 sm:p-5 border-2 border-sky-200/80 soft-shadow space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex items-center gap-2">
+                    <svg class="w-5 h-5 text-[#0B5ED7] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18V16l7 3.82L19 16v-3.82L12 16l-7-3.82z"/>
+                    </svg>
+                    <label class="font-display text-base sm:text-lg font-extrabold uppercase tracking-wide text-[#0B2259]">QUẢN LÝ LỚP HỌC</label>
                 </div>
+                <span id="classAccessScopeHint" class="text-xs font-bold text-slate-500"></span>
+            </div>
 
-                <div id="adminClassControlBtns" class="flex flex-wrap items-center gap-2 pt-4 sm:pt-5">
-                    <button type="button" onclick="openCreateClassModal()" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-sm">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex-1 min-w-[240px]">
+                    <select id="staffClassSelect" onchange="onStaffClassChange()" class="w-full min-h-[48px] px-4 py-2 rounded-2xl border-2 border-sky-200/90 focus:border-sky-500 focus:outline-none bg-[#F4F9FF] font-black text-[#0B2259] shadow-xs"></select>
+                </div>
+                <div id="adminClassControlBtns" class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openCreateClassModal()" class="min-h-[46px] px-4 py-2 rounded-2xl cta-btn-green text-white font-extrabold text-xs sm:text-sm whitespace-nowrap">
                         + Tạo Lớp Mới
                     </button>
-                    <button type="button" onclick="deleteCurrentClass()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs">
+                    <button type="button" onclick="deleteCurrentClass()" class="min-h-[46px] px-4 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs sm:text-sm whitespace-nowrap transition-colors">
                         🗑️ Xóa Lớp
                     </button>
                 </div>
@@ -1418,80 +1889,110 @@
             </div>
 
             <div id="concurrentLockWarningBanner" class="hidden p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs sm:text-sm font-bold flex items-center gap-3"></div>
-            <div id="classConfigFieldsWrapper" class="pt-3 border-t border-slate-100 space-y-3">
+            <div id="classConfigFieldsWrapper" class="pt-3 border-t border-sky-100 space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
-                        <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Tên lớp</label>
-                        <input type="text" id="cfg-className" class="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 font-bold">
+                        <label class="block text-xs font-extrabold text-[#163063] mb-1">🏫 Tên lớp</label>
+                        <input type="text" id="cfg-className" class="w-full min-h-[42px] px-3.5 py-1.5 rounded-2xl border border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-bold text-[#0B2259]">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Sách / Chương trình dạy</label>
-                        <input type="text" id="cfg-curriculum" class="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 font-bold">
+                        <label class="block text-xs font-extrabold text-[#163063] mb-1">📘 Sách / Chương trình dạy</label>
+                        <input type="text" id="cfg-curriculum" class="w-full min-h-[42px] px-3.5 py-1.5 rounded-2xl border border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-bold text-[#0B2259]">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Kỳ đánh giá</label>
-                        <input type="text" id="cfg-term" class="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 font-bold">
+                        <label class="block text-xs font-extrabold text-[#163063] mb-1">⭐ Kỳ đánh giá</label>
+                        <input type="text" id="cfg-term" class="w-full min-h-[42px] px-3.5 py-1.5 rounded-2xl border border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-bold text-[#0B2259]">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Tên Trung tâm (hiện trên phiếu)</label>
-                        <input type="text" id="cfg-centerName" class="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 font-bold">
+                        <label class="block text-xs font-extrabold text-[#163063] mb-1">🏛️ Tên trung tâm (hiện trên phiếu)</label>
+                        <input type="text" id="cfg-centerName" class="w-full min-h-[42px] px-3.5 py-1.5 rounded-2xl border border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-bold text-[#0B2259]">
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-end gap-2">
-                    <button type="button" onclick="applyClassCurriculumToAllStudents()" class="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-xs">
-                        ✨ Áp dụng chương trình này cho tất cả HS lớp
+                <div class="flex flex-wrap items-center justify-end gap-2.5 pt-0.5">
+                    <button type="button" onclick="applyClassCurriculumToAllStudents()" class="min-h-[40px] px-4 py-1.5 rounded-2xl bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#78350F] border border-amber-300/70 font-extrabold text-xs inline-flex items-center gap-1.5 transition-colors">
+                        <span>⭐</span>
+                        <span>Áp dụng chương trình này cho tất cả HS lớp</span>
                     </button>
-                    <button type="button" onclick="saveClassAndCenterInfo()" class="min-h-[40px] px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs shadow-sm">
-                        💾 Lưu Thông Tin Lớp
+                    <button type="button" onclick="saveClassAndCenterInfo()" class="min-h-[40px] px-5 py-1.5 rounded-2xl cta-btn-blue text-white font-extrabold text-xs inline-flex items-center gap-1.5 transition-all">
+                        <span>💾</span>
+                        <span>Lưu Thông Tin Lớp</span>
                     </button>
                 </div>
             </div>
         </div>
 
         <!-- Khu vực danh sách học sinh & trình chỉnh sửa chi tiết -->
-        <div id="studentWorkspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Cột trái: Danh sách học sinh -->
-            <div class="lg:col-span-4 bg-white/95 rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3 h-fit">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-sm font-black text-slate-900">Danh Sách Học Sinh</h3>
-                        <span id="staffStudentCount" class="text-xs font-bold text-slate-500">0 học sinh</span>
+        <div id="studentWorkspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Cột trái: Danh sách học sinh + Hình minh họa học sinh vui tươi bên dưới -->
+            <div class="lg:col-span-4 space-y-5">
+                <div class="bg-white/95 backdrop-blur-sm rounded-[28px] p-4 sm:p-5 border-2 border-sky-200/80 soft-shadow space-y-3.5">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-sky-100 text-[#0B74E5] flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-base sm:text-lg font-extrabold text-[#0B2259] leading-tight">Danh Sách Học Sinh</h3>
+                            <span id="staffStudentCount" class="text-xs font-bold text-slate-500">0 học sinh</span>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="openBatchAddStudentsModal()" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xs">
-                            ⚡ Nhập nhanh DS
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="openBatchAddStudentsModal()" class="min-h-[42px] px-3 py-1.5 rounded-2xl bg-[#E8F4FF] hover:bg-[#D6ECFF] text-[#0B2259] border border-sky-200 font-extrabold text-xs inline-flex items-center justify-center gap-1 transition-colors">
+                            <span>⚡</span>
+                            <span>Nhập nhanh DS</span>
                         </button>
-                        <button type="button" onclick="addNewStudentToClass()" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-sm">
-                            + Thêm 1 HS
+                        <button type="button" onclick="addNewStudentToClass()" class="min-h-[42px] px-3 py-1.5 rounded-2xl cta-btn-green text-white font-extrabold text-xs inline-flex items-center justify-center gap-1 transition-all">
+                            <span>+ Thêm 1 HS</span>
                         </button>
                     </div>
+
+                    <div id="staffStudentList" class="space-y-2 max-h-[62vh] overflow-y-auto pr-1"></div>
                 </div>
-                <div id="staffStudentList" class="space-y-2 max-h-[65vh] overflow-y-auto pr-1"></div>
+
+                <!-- Minh họa 2 bạn nhỏ cầm sách Tiếng Anh ở chân cột trái -->
+                <div class="hidden lg:flex justify-center pt-1 pointer-events-none select-none">
+                    <img src="./assets/ui/dash-kids.png" alt="" aria-hidden="true" class="w-60 xl:w-64 h-auto object-contain drop-shadow-md">
+                </div>
             </div>
 
             <!-- Cột phải: Trình chỉnh sửa hồ sơ học sinh (Có TỰ ĐỘNG LƯU THÔNG MINH) -->
-            <div class="lg:col-span-8 bg-white/95 rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+            <div class="lg:col-span-8 bg-white/95 backdrop-blur-sm rounded-[28px] p-4 sm:p-6 border-2 border-sky-200/80 soft-shadow">
                 <div id="noStudentSelectedNotice" class="hidden text-center py-12 text-sm font-bold text-slate-500">
                     Chưa có học sinh nào được chọn. Hãy bấm "+ Thêm 1 HS" hoặc "⚡ Nhập nhanh DS" bên trái!
                 </div>
 
-                <div id="staffStudentEditor" class="space-y-6">
+                <div id="staffStudentEditor" class="space-y-5">
                     <!-- Thanh tiêu đề + Huy hiệu Tự động lưu thông minh (Smart Auto-Save) -->
-                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                        <div>
+                    <div class="flex flex-wrap items-start justify-between gap-3 pb-3.5 border-b border-sky-100">
+                        <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-[11px] font-black uppercase text-sky-600">Đang chỉnh sửa hồ sơ</span>
-                                <span id="autoSaveStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-black transition-all">
+                                <span class="inline-flex items-center gap-1.5 font-display text-sm font-extrabold uppercase text-[#0B2259]">
+                                    <svg class="w-4 h-4 text-[#0B74E5]" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                    </svg>
+                                    <span>THÔNG TIN HỌC SINH</span>
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[11px] font-extrabold">Đang chỉnh sửa hồ sơ</span>
+                                <span id="autoSaveStatusBadge" class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-[#E8FFF4] border border-emerald-200 text-emerald-800 text-[11px] font-black transition-all">
                                     ✅ Sẵn sàng tự động lưu
                                 </span>
                             </div>
-                            <h3 id="editorHeadingName" class="text-xl font-black text-slate-900 mt-0.5">Học sinh</h3>
+                            <div class="inline-flex items-center gap-2">
+                                <h3 id="editorHeadingName" class="font-display text-2xl sm:text-[26px] font-extrabold text-[#0B2259] leading-tight">Học sinh</h3>
+                                <svg aria-hidden="true" class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none">
+                                    <path d="M5 10 L11 3" stroke="#FFC700" stroke-width="3" stroke-linecap="round"/>
+                                    <path d="M8 15 L19 11" stroke="#FFC700" stroke-width="3" stroke-linecap="round"/>
+                                    <path d="M9 20 L18 21" stroke="#FFC700" stroke-width="3" stroke-linecap="round"/>
+                                </svg>
+                            </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="teacherDeleteLockedHint" class="hidden text-[11px] font-bold text-slate-400 bg-slate-100 px-3 py-1.5 rounded-xl">
+                            <span id="teacherDeleteLockedHint" class="hidden text-[11px] font-bold text-slate-400 bg-slate-100 px-3 py-1.5 rounded-full">
                                 🔒 Chỉ Admin / Trưởng phòng được xóa HS
                             </span>
-                            <button type="button" id="btnAdminDeleteStudent" onclick="deleteSelectedStudent()" class="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs">
+                            <button type="button" id="btnAdminDeleteStudent" onclick="deleteSelectedStudent()" class="min-h-[38px] px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs transition-colors">
                                 🗑️ Xóa học sinh
                             </button>
                         </div>
@@ -1500,40 +2001,40 @@
                     <!-- Thông tin cơ bản & Link Video -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Họ và tên học sinh</label>
-                            <input type="text" id="st-name" oninput="scheduleSmartAutoSave()" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 font-bold">
+                            <label class="block text-xs font-extrabold text-[#163063] mb-1">👤 Họ và tên học sinh</label>
+                            <input type="text" id="st-name" oninput="scheduleSmartAutoSave()" class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-sky-200 focus:border-sky-500 focus:outline-none bg-[#FAFDFE] focus:bg-white font-bold text-[#0B2259]">
                         </div>
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Ngày sinh (Mật khẩu Phụ huynh)</label>
-                            <input type="text" id="st-dob" oninput="scheduleSmartAutoSave()" placeholder="VD: 01/01/2018 hoặc 01012018" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 font-bold">
+                            <label class="block text-xs font-extrabold text-[#163063] mb-1">📅 Ngày sinh (Mật khẩu Phụ huynh)</label>
+                            <input type="text" id="st-dob" oninput="scheduleSmartAutoSave()" placeholder="VD: 01/01/2018 hoặc 01012018" class="w-full min-h-[44px] px-4 py-2 rounded-2xl border border-sky-200 focus:border-sky-500 focus:outline-none bg-[#FAFDFE] focus:bg-white font-bold text-[#0B2259]">
                         </div>
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Chương trình học của bé</label>
+                            <label class="block text-xs font-extrabold text-[#163063] mb-1">🎓 Chương trình học của bé</label>
                             <div class="flex flex-col sm:flex-row gap-2">
-                                <input type="text" id="st-curriculum" oninput="scheduleSmartAutoSave()" class="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 font-bold">
-                                <button type="button" onclick="applyStudentCurriculumToAll()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-xs whitespace-nowrap">
-                                    📚 Áp dụng chương trình này cho tất cả HS lớp
+                                <input type="text" id="st-curriculum" oninput="scheduleSmartAutoSave()" class="flex-1 min-h-[44px] px-4 py-2 rounded-2xl border border-sky-200 focus:border-sky-500 focus:outline-none bg-[#FAFDFE] focus:bg-white font-bold text-[#0B2259]">
+                                <button type="button" onclick="applyStudentCurriculumToAll()" class="min-h-[44px] px-4 py-2 rounded-2xl bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#78350F] border border-amber-300/70 font-extrabold text-xs whitespace-nowrap transition-colors">
+                                    ⭐ Áp dụng chương trình này cho tất cả HS lớp
                                 </button>
                             </div>
                         </div>
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-extrabold text-purple-800 mb-1">🎬 Link Video / Tài Liệu Bài Thi Nói (YouTube / Google Drive...)</label>
-                            <input type="url" id="st-video" oninput="scheduleSmartAutoSave()" placeholder="Dán đường link video của học sinh vào đây..." class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none bg-purple-50/30 font-semibold">
+                            <label class="block text-xs font-extrabold text-[#4338CA] mb-1">🎬 Link Video / Tài Liệu Bài Thi Nói (YouTube / Google Drive...)</label>
+                            <input type="url" id="st-video" oninput="scheduleSmartAutoSave()" placeholder="Dán đường link video của học sinh vào đây..." class="w-full min-h-[44px] px-4 py-2 rounded-2xl border-2 border-indigo-200/80 focus:border-indigo-500 focus:outline-none bg-indigo-50/25 focus:bg-white font-semibold text-slate-800">
                         </div>
                     </div>
 
                     <!-- Bảng điểm 5 kỹ năng (Cho phép ẩn/hiện từng kỹ năng & tự động chia trung bình theo các kỹ năng đang bật) -->
-                    <div class="bg-sky-50/70 p-4 rounded-2xl border border-sky-200 space-y-3">
+                    <div class="bg-[#EFF7FF]/90 p-4 sm:p-5 rounded-[24px] border-2 border-sky-200/80 space-y-3.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h4 class="text-xs font-black uppercase text-sky-950">📊 Điểm Số Các Kỹ Năng (Thang điểm 10)</h4>
-                                <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Tích <strong>"Ẩn"</strong> ở kỹ năng không thi: phiếu sẽ ẩn kỹ năng đó và Điểm TB tự chia đúng số môn hiện.</p>
+                                <h4 class="font-display text-sm sm:text-base font-extrabold uppercase text-[#0B2259]">📊 Điểm Số Các Kỹ Năng (Thang điểm 10)</h4>
+                                <p class="text-[11px] font-semibold text-slate-600 mt-0.5">Tích <strong>"Ẩn"</strong> ở kỹ năng không thi: phiếu sẽ ẩn kỹ năng đó và Điểm TB tự chia đúng số môn hiện.</p>
                             </div>
-                            <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold text-slate-700">
-                                <button type="button" onclick="applySkillVisibilityToAllStudents()" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-[11px]">
+                            <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700">
+                                <button type="button" onclick="applySkillVisibilityToAllStudents()" class="min-h-[34px] px-3 py-1 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-200 font-extrabold text-[11px] transition-colors">
                                     👁️ Áp dụng ẩn/hiện này cho cả lớp
                                 </button>
-                                <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded-xl border border-slate-200">
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1 rounded-full border border-sky-200">
                                     <input type="checkbox" id="st-hideAvg" onchange="onSkillVisibilityOrScoreChange(false)" class="w-4 h-4 rounded text-sky-600">
                                     <span>Ẩn điểm TB</span>
                                 </label>
@@ -1541,137 +2042,147 @@
                         </div>
 
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                            <div id="skill-box-vocab" class="p-2 rounded-2xl bg-white/80 border border-slate-200 transition-all">
-                                <div class="flex items-center justify-between gap-1 mb-1">
-                                    <label class="text-[11px] font-extrabold text-slate-700">Từ vựng</label>
+                            <div id="skill-box-vocab" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
+                                <div class="flex items-center justify-between gap-1 mb-1.5">
+                                    <label class="text-[11px] font-extrabold text-[#0B2259]">Từ vựng</label>
                                     <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 cursor-pointer" title="Ẩn điểm Từ vựng">
                                         <input type="checkbox" id="st-hideVocab" onchange="onSkillVisibilityOrScoreChange(true)" class="w-3.5 h-3.5 rounded text-rose-600">
                                         <span>Ẩn</span>
                                     </label>
                                 </div>
-                                <input type="number" step="0.5" min="0" max="10" id="st-vocab" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[42px] px-2 py-1.5 rounded-xl border border-slate-300 bg-white font-black text-center">
+                                <input type="number" step="0.5" min="0" max="10" id="st-vocab" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] focus:bg-white focus:border-sky-400 focus:outline-none font-black text-center text-[#0B2259] tabular-nums">
                             </div>
-                            <div id="skill-box-grammar" class="p-2 rounded-2xl bg-white/80 border border-slate-200 transition-all">
-                                <div class="flex items-center justify-between gap-1 mb-1">
-                                    <label class="text-[11px] font-extrabold text-slate-700">Ngữ pháp</label>
+                            <div id="skill-box-grammar" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
+                                <div class="flex items-center justify-between gap-1 mb-1.5">
+                                    <label class="text-[11px] font-extrabold text-[#0B2259]">Ngữ pháp</label>
                                     <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 cursor-pointer" title="Ẩn điểm Ngữ pháp">
                                         <input type="checkbox" id="st-hideGrammar" onchange="onSkillVisibilityOrScoreChange(true)" class="w-3.5 h-3.5 rounded text-rose-600">
                                         <span>Ẩn</span>
                                     </label>
                                 </div>
-                                <input type="number" step="0.5" min="0" max="10" id="st-grammar" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[42px] px-2 py-1.5 rounded-xl border border-slate-300 bg-white font-black text-center">
+                                <input type="number" step="0.5" min="0" max="10" id="st-grammar" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] focus:bg-white focus:border-sky-400 focus:outline-none font-black text-center text-[#0B2259] tabular-nums">
                             </div>
-                            <div id="skill-box-listening" class="p-2 rounded-2xl bg-white/80 border border-slate-200 transition-all">
-                                <div class="flex items-center justify-between gap-1 mb-1">
-                                    <label class="text-[11px] font-extrabold text-slate-700">Nghe hiểu</label>
+                            <div id="skill-box-listening" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
+                                <div class="flex items-center justify-between gap-1 mb-1.5">
+                                    <label class="text-[11px] font-extrabold text-[#0B2259]">Nghe hiểu</label>
                                     <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 cursor-pointer" title="Ẩn điểm Nghe hiểu">
                                         <input type="checkbox" id="st-hideListening" onchange="onSkillVisibilityOrScoreChange(true)" class="w-3.5 h-3.5 rounded text-rose-600">
                                         <span>Ẩn</span>
                                     </label>
                                 </div>
-                                <input type="number" step="0.5" min="0" max="10" id="st-listening" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[42px] px-2 py-1.5 rounded-xl border border-slate-300 bg-white font-black text-center">
+                                <input type="number" step="0.5" min="0" max="10" id="st-listening" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] focus:bg-white focus:border-sky-400 focus:outline-none font-black text-center text-[#0B2259] tabular-nums">
                             </div>
-                            <div id="skill-box-reading" class="p-2 rounded-2xl bg-white/80 border border-slate-200 transition-all">
-                                <div class="flex items-center justify-between gap-1 mb-1">
-                                    <label class="text-[11px] font-extrabold text-slate-700">Đọc hiểu</label>
+                            <div id="skill-box-reading" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
+                                <div class="flex items-center justify-between gap-1 mb-1.5">
+                                    <label class="text-[11px] font-extrabold text-[#0B2259]">Đọc hiểu</label>
                                     <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 cursor-pointer" title="Ẩn điểm Đọc hiểu">
                                         <input type="checkbox" id="st-hideReading" onchange="onSkillVisibilityOrScoreChange(true)" class="w-3.5 h-3.5 rounded text-rose-600">
                                         <span>Ẩn</span>
                                     </label>
                                 </div>
-                                <input type="number" step="0.5" min="0" max="10" id="st-reading" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[42px] px-2 py-1.5 rounded-xl border border-slate-300 bg-white font-black text-center">
+                                <input type="number" step="0.5" min="0" max="10" id="st-reading" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] focus:bg-white focus:border-sky-400 focus:outline-none font-black text-center text-[#0B2259] tabular-nums">
                             </div>
-                            <div id="skill-box-writing" class="p-2 rounded-2xl bg-white/80 border border-slate-200 transition-all">
-                                <div class="flex items-center justify-between gap-1 mb-1">
-                                    <label class="text-[11px] font-extrabold text-slate-700">Viết</label>
+                            <div id="skill-box-writing" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
+                                <div class="flex items-center justify-between gap-1 mb-1.5">
+                                    <label class="text-[11px] font-extrabold text-[#0B2259]">Viết</label>
                                     <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 cursor-pointer" title="Ẩn điểm Viết">
                                         <input type="checkbox" id="st-hideWriting" onchange="onSkillVisibilityOrScoreChange(true)" class="w-3.5 h-3.5 rounded text-rose-600">
                                         <span>Ẩn</span>
                                     </label>
                                 </div>
-                                <input type="number" step="0.5" min="0" max="10" id="st-writing" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[42px] px-2 py-1.5 rounded-xl border border-slate-300 bg-white font-black text-center">
+                                <input type="number" step="0.5" min="0" max="10" id="st-writing" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] focus:bg-white focus:border-sky-400 focus:outline-none font-black text-center text-[#0B2259] tabular-nums">
                             </div>
-                            <div class="p-2 rounded-2xl bg-amber-50/90 border border-amber-300">
-                                <div class="flex items-center justify-between gap-1 mb-1">
-                                    <label class="text-[11px] font-extrabold text-amber-900">Điểm TB</label>
+                            <div class="p-2.5 rounded-2xl bg-[#FFFBEB] border-2 border-[#FCD34D] shadow-xs">
+                                <div class="flex items-center justify-between gap-1 mb-1.5">
+                                    <label class="text-[11px] font-black text-amber-900">Điểm TB</label>
                                     <span id="activeSkillCountTag" class="text-[10px] font-black text-amber-800">5 môn</span>
                                 </div>
-                                <input type="text" id="st-avg" oninput="scheduleSmartAutoSave()" class="w-full min-h-[42px] px-2 py-1.5 rounded-xl border border-amber-300 bg-white font-black text-center text-amber-950">
+                                <input type="text" id="st-avg" oninput="scheduleSmartAutoSave()" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-amber-300 bg-white font-black text-center text-amber-950 tabular-nums">
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-extrabold text-slate-600 mb-1">Nhận xét xếp loại tổng quát</label>
-                            <input type="text" id="st-overall" oninput="scheduleSmartAutoSave()" class="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold">
+                            <label class="block text-[11px] font-extrabold text-[#163063] mb-1">Nhận xét xếp loại tổng quát</label>
+                            <input type="text" id="st-overall" oninput="scheduleSmartAutoSave()" class="w-full min-h-[42px] px-4 py-1.5 rounded-2xl border border-sky-200 bg-white font-bold text-[#0B2259]">
                         </div>
                     </div>
 
                     <!-- Nhận xét chi tiết (Khung lớn tự giãn chiều cao + Tự động lưu) -->
                     <div class="space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-xs font-black uppercase text-slate-800">📝 Nhận Xét Chi Tiết Phiếu Học Tập</h4>
+                            <h4 class="font-display text-sm sm:text-base font-extrabold uppercase text-[#0B2259]">📝 Nhận Xét Chi Tiết Phiếu Học Tập</h4>
                             <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" onclick="autoGenerateFeedbackFromScores()" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-xs shadow-sm transition-all">
+                                <button type="button" onclick="autoGenerateFeedbackFromScores()" class="min-h-[38px] px-4 py-1.5 rounded-full cta-btn-green text-white font-extrabold text-xs transition-all">
                                     ✨ Tự động viết nhận xét theo điểm
                                 </button>
-                                <button type="button" onclick="addCustomNoteBlock()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xs">
+                                <button type="button" onclick="addCustomNoteBlock()" class="min-h-[38px] px-4 py-1.5 rounded-full bg-[#E8F4FF] hover:bg-[#D6ECFF] text-[#0B2259] border border-sky-200 font-extrabold text-xs transition-colors">
                                     + Thêm mục nhận xét mới
                                 </button>
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">1. Tinh thần học tập & nề nếp trên lớp</label>
-                            <textarea id="st-fb-attitude" rows="5" oninput="autoResizeTextarea(this); scheduleSmartAutoSave();" class="auto-textarea w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-semibold text-slate-800"></textarea>
+                            <label class="block text-xs font-extrabold text-[#0B2259] mb-1.5">1. Tinh thần học tập & nề nếp trên lớp</label>
+                            <textarea id="st-fb-attitude" rows="5" oninput="autoResizeTextarea(this); scheduleSmartAutoSave();" class="auto-textarea w-full px-4 py-3 rounded-2xl border-2 border-sky-100 focus:border-sky-400 focus:outline-none bg-[#FAFDFE] focus:bg-white font-semibold text-slate-800"></textarea>
                         </div>
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">2. Đánh giá kỹ năng làm bài</label>
-                            <textarea id="st-fb-skills" rows="5" oninput="autoResizeTextarea(this); scheduleSmartAutoSave();" class="auto-textarea w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-semibold text-slate-800"></textarea>
+                            <label class="block text-xs font-extrabold text-[#0B2259] mb-1.5">2. Đánh giá kỹ năng làm bài</label>
+                            <textarea id="st-fb-skills" rows="5" oninput="autoResizeTextarea(this); scheduleSmartAutoSave();" class="auto-textarea w-full px-4 py-3 rounded-2xl border-2 border-sky-100 focus:border-sky-400 focus:outline-none bg-[#FAFDFE] focus:bg-white font-semibold text-slate-800"></textarea>
                         </div>
                         <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">3. Định hướng phát triển</label>
-                            <textarea id="st-fb-orientation" rows="5" oninput="autoResizeTextarea(this); scheduleSmartAutoSave();" class="auto-textarea w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-semibold text-slate-800"></textarea>
+                            <label class="block text-xs font-extrabold text-[#0B2259] mb-1.5">3. Định hướng phát triển</label>
+                            <textarea id="st-fb-orientation" rows="5" oninput="autoResizeTextarea(this); scheduleSmartAutoSave();" class="auto-textarea w-full px-4 py-3 rounded-2xl border-2 border-sky-100 focus:border-sky-400 focus:outline-none bg-[#FAFDFE] focus:bg-white font-semibold text-slate-800"></textarea>
                         </div>
 
                         <div id="customNotesEditorList" class="space-y-3"></div>
                     </div>
 
-                    <!-- Điểm & Nhận xét Speaking -->
-                    <div class="bg-amber-50/70 p-4 sm:p-5 rounded-2xl border border-amber-200 space-y-3.5">
+                    <!-- Điểm & Nhận xét Speaking (Bố cục song ngữ 2 cột giống mẫu) -->
+                    <div class="bg-[#FFFBEB] p-4 sm:p-5 rounded-[24px] border-2 border-[#FCD34D]/85 space-y-3.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-xs font-black uppercase text-amber-950">🎙️ Đánh Giá Kỹ Năng Nói (Speaking Test)</h4>
+                            <h4 class="font-display text-sm sm:text-base font-extrabold uppercase text-[#78350F] inline-flex items-center gap-1.5">
+                                <span>🎙️</span>
+                                <span>Đánh Giá Kỹ Năng Nói (Speaking Test)</span>
+                            </h4>
                             <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" onclick="autoGenerateSpeakingFromScore()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-sm transition-all">
+                                <button type="button" onclick="autoGenerateSpeakingFromScore()" class="min-h-[38px] px-4 py-1.5 rounded-full cta-btn-amber text-white font-extrabold text-xs transition-all">
                                     ✨ Tự động viết Speaking theo điểm
                                 </button>
-                                <label class="text-xs font-extrabold text-amber-900">Điểm Speaking:</label>
-                                <input type="text" id="st-sp-score" oninput="scheduleSmartAutoSave()" class="w-20 min-h-[40px] px-2.5 py-1 rounded-xl border border-amber-300 bg-white font-black text-center">
+                                <label class="text-xs font-extrabold text-amber-950">Điểm Speaking:</label>
+                                <input type="text" id="st-sp-score" oninput="scheduleSmartAutoSave()" class="w-20 min-h-[38px] px-2.5 py-1 rounded-xl border-2 border-amber-300 bg-white font-black text-center text-[#0B2259] tabular-nums">
                             </div>
                         </div>
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1">
-                                <label class="block text-xs font-extrabold text-slate-700">Nhận xét tiếng Anh (English Comment)</label>
-                                <span id="spTranslateStatusBadge" class="text-[11px] font-bold text-amber-800 bg-amber-100/90 px-2.5 py-0.5 rounded-full">🌐 Tự dịch 2 chiều sau 0,5s ngừng gõ</span>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div>
+                                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                                    <label class="block text-xs font-extrabold text-[#0B2259]">🇬🇧 Nhận xét Tiếng Anh (English Comment)</label>
+                                    <span id="spTranslateStatusBadge" class="text-[10px] font-bold text-amber-800 bg-amber-100/90 px-2 py-0.5 rounded-full">🌐 Tự dịch 2 chiều</span>
+                                </div>
+                                <textarea id="st-sp-en" rows="5" oninput="autoResizeTextarea(this); onSpeakingFieldInput('en'); scheduleSmartAutoSave();" class="auto-textarea w-full px-4 py-3 rounded-2xl border-2 border-amber-200/90 focus:border-amber-500 focus:outline-none bg-white font-semibold text-slate-800" style="min-height: 125px;"></textarea>
                             </div>
-                            <textarea id="st-sp-en" rows="4" oninput="autoResizeTextarea(this); onSpeakingFieldInput('en'); scheduleSmartAutoSave();" class="auto-textarea w-full px-4 py-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 focus:outline-none bg-white font-semibold text-slate-800" style="min-height: 110px;"></textarea>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Nhận xét tiếng Việt</label>
-                            <textarea id="st-sp-vi" rows="5" oninput="autoResizeTextarea(this); onSpeakingFieldInput('vi'); scheduleSmartAutoSave();" class="auto-textarea w-full px-4 py-3 rounded-2xl border-2 border-amber-200 focus:border-amber-500 focus:outline-none bg-white font-semibold text-slate-800" style="min-height: 130px;"></textarea>
+                            <div>
+                                <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                                    <label class="block text-xs font-extrabold text-[#0B2259]">🇻🇳 Nhận xét Tiếng Việt</label>
+                                </div>
+                                <textarea id="st-sp-vi" rows="5" oninput="autoResizeTextarea(this); onSpeakingFieldInput('vi'); scheduleSmartAutoSave();" class="auto-textarea w-full px-4 py-3 rounded-2xl border-2 border-amber-200/90 focus:border-amber-500 focus:outline-none bg-white font-semibold text-slate-800" style="min-height: 125px;"></textarea>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Nút Lưu chủ động & Xuất Ảnh Phiếu Kết Quả cho Giáo viên -->
                     <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <span class="text-xs font-bold text-slate-500">
-                            💡 Mọi thay đổi tự động lưu lên Firebase sau 1,5 giây ngừng gõ.
+                        <span class="text-xs font-bold text-slate-600 inline-flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-[11px] font-black shrink-0">i</span>
+                            <span>Mọi thay đổi tự động lưu lên Firebase sau 1,5 giây ngừng gõ.</span>
                         </span>
                         <div class="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-2.5">
-                            <button type="button" onclick="openStaffExportReportModal()" class="w-full sm:w-auto min-h-[52px] px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-sm sm:text-base shadow-lg shadow-emerald-200 transition-all">
-                                📸 Lưu & Xuất Ảnh Phiếu
+                            <button type="button" onclick="openStaffExportReportModal()" class="w-full sm:w-auto min-h-[48px] px-5 py-2.5 rounded-2xl cta-btn-green text-white font-black text-sm inline-flex items-center justify-center gap-2 transition-all">
+                                <span>📸</span>
+                                <span>Lưu & Xuất Ảnh Phiếu</span>
                             </button>
-                            <button type="button" onclick="saveCurrentStudentEdits(false)" class="w-full sm:w-auto min-h-[52px] px-7 py-3 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-black text-sm sm:text-base shadow-lg shadow-sky-200 transition-all">
-                                💾 Lưu Ngay & Ghi Mốc Lịch Sử
+                            <button type="button" onclick="saveCurrentStudentEdits(false)" class="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-2xl cta-btn-blue text-white font-black text-sm inline-flex items-center justify-center gap-2 transition-all">
+                                <span>💾</span>
+                                <span>Lưu Ngay & Ghi Mốc Lịch Sử</span>
                             </button>
                         </div>
                     </div>
@@ -2653,13 +3164,16 @@
             const txt = $id("cloudStatusText");
             if (!badge || !dot || !txt) return;
 
-            txt.textContent = text;
+            const cleanText = String(text || "").replace(/^☁️\s*/, "").trim();
+            txt.textContent = cleanText;
             if (status === "online") {
-                badge.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-50/95 border border-emerald-300 text-xs font-extrabold text-emerald-900 shadow-sm";
-                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+                badge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E8FFF4]/95 border border-[#6EE7B7] text-xs sm:text-[13px] font-extrabold text-[#064E3B] shadow-[0_4px_14px_rgba(16,185,129,0.16)] backdrop-blur-sm";
+                dot.className = "w-5 h-5 rounded-full bg-[#10B981] text-white inline-flex items-center justify-center shrink-0 shadow-xs";
+                dot.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 10.5 8.5 14.5 15.5 6.5"/></svg>';
             } else {
-                badge.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-amber-50/95 border border-amber-300 text-xs font-extrabold text-amber-900 shadow-sm";
-                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+                badge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50/95 border border-amber-300 text-xs sm:text-[13px] font-extrabold text-amber-900 shadow-sm backdrop-blur-sm";
+                dot.className = "w-5 h-5 rounded-full bg-amber-500 text-white inline-flex items-center justify-center shrink-0";
+                dot.innerHTML = '<svg class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="4"/></svg>';
             }
         }
 
@@ -3534,13 +4048,13 @@
             const flowA = $id("loginFlowAdmin");
 
             if (tab === "teacher") {
-                tabT.className = "min-h-[44px] py-2 px-3 rounded-xl bg-white text-sky-800 font-black text-xs sm:text-sm shadow-sm transition-all";
-                tabA.className = "min-h-[44px] py-2 px-3 rounded-xl text-slate-600 font-extrabold text-xs sm:text-sm transition-all";
+                tabT.className = "min-h-[42px] py-2 px-3 rounded-full bg-white text-[#0B2259] font-black text-xs sm:text-sm shadow-sm transition-all";
+                tabA.className = "min-h-[42px] py-2 px-3 rounded-full text-slate-600 font-extrabold text-xs sm:text-sm transition-all";
                 flowT?.classList.remove("hidden");
                 flowA?.classList.add("hidden");
             } else {
-                tabA.className = "min-h-[44px] py-2 px-3 rounded-xl bg-white text-purple-800 font-black text-xs sm:text-sm shadow-sm transition-all";
-                tabT.className = "min-h-[44px] py-2 px-3 rounded-xl text-slate-600 font-extrabold text-xs sm:text-sm transition-all";
+                tabA.className = "min-h-[42px] py-2 px-3 rounded-full bg-white text-purple-800 font-black text-xs sm:text-sm shadow-sm transition-all";
+                tabT.className = "min-h-[42px] py-2 px-3 rounded-full text-slate-600 font-extrabold text-xs sm:text-sm transition-all";
                 flowA?.classList.remove("hidden");
                 flowT?.classList.add("hidden");
                 setTimeout(() => $id("loginAdminPassInput")?.focus(), 80);
@@ -3810,29 +4324,29 @@
                 const isSelected = s.id === activeStaffStudentId;
                 return `
                     <button type="button" onclick="selectStaffStudent('${s.id}')"
-                        class="w-full min-h-[50px] text-left px-3.5 py-2.5 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
+                        class="w-full min-h-[54px] text-left px-3 py-2.5 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
                             isSelected
-                                ? "bg-sky-600 text-white border-sky-700 shadow-md"
-                                : "bg-slate-50 hover:bg-sky-50 text-slate-800 border-slate-200"
+                                ? "bg-gradient-to-r from-[#219BFF] to-[#006FE6] text-white border-[#0062CC] shadow-[0_8px_18px_rgba(0,111,230,0.28)]"
+                                : "bg-[#F5FAFF] hover:bg-[#EAF4FF] text-[#0B2259] border-sky-100/90"
                         }">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center flex-shrink-0 ${
-                                isSelected ? "bg-white/20 text-white" : "bg-sky-100 text-sky-800"
+                            <span class="w-7 h-7 rounded-full text-xs font-black flex items-center justify-center flex-shrink-0 tabular-nums ${
+                                isSelected ? "bg-white/25 text-white" : "bg-[#DCEEFF] text-[#0A5AD6]"
                             }">${idx + 1}</span>
                             <div class="min-w-0">
                                 <div class="text-sm font-black truncate">${s.name}</div>
-                                <div class="text-[11px] font-semibold truncate ${isSelected ? "text-sky-100" : "text-slate-500"}">
+                                <div class="text-[11px] font-bold truncate ${isSelected ? "text-sky-100" : "text-slate-500"}">
                                     🎂 ${s.dob || "01012018"} ${s.videoUrl ? "• 🎬 Có video" : ""}
                                 </div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
-                            <span class="text-xs font-black px-2 py-0.5 rounded-lg ${
-                                isSelected ? "bg-white text-sky-800" : "bg-amber-100 text-amber-900"
+                            <span class="text-xs font-black px-2.5 py-0.5 rounded-full tabular-nums ${
+                                isSelected ? "bg-white text-[#0A5AD6]" : "bg-[#FEF3C7] text-[#92400E]"
                             }">${s.speaking?.score || "-"}/10</span>
                             <span role="button" tabindex="0" onclick="event.stopPropagation(); quickExportStaffStudentById('${s.id}');" title="Xuất ảnh phiếu của ${s.name}"
-                                class="px-2 py-1 rounded-lg text-xs font-black transition-all ${
-                                    isSelected ? "bg-emerald-400 text-slate-950 hover:bg-emerald-300" : "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
+                                class="w-7 h-7 rounded-xl inline-flex items-center justify-center text-xs font-black transition-all ${
+                                    isSelected ? "bg-[#22C55E] text-white hover:bg-[#16A34A]" : "bg-[#D5F5E3] text-emerald-700 hover:bg-emerald-200"
                                 }">📸</span>
                         </div>
                     </button>
@@ -5759,18 +6273,18 @@
                 const stCount = dData?.students?.length ?? cls.students.length;
                 return `
                     <button type="button" onclick="selectDojoClassCard('${cls.id}')"
-                        class="min-w-[235px] max-w-[280px] flex-shrink-0 rounded-3xl p-4 text-left border-2 transition-all flex flex-col justify-between gap-2 ${
+                        class="min-w-[220px] max-w-[265px] flex-shrink-0 rounded-[22px] p-4 text-left border-2 transition-all flex flex-col justify-between gap-2 ${
                             isSelected
-                                ? "bg-emerald-600 text-white border-emerald-700 shadow-lg -translate-y-0.5"
-                                : "bg-white hover:bg-emerald-50/70 text-slate-800 border-slate-200 shadow-sm"
+                                ? "bg-gradient-to-br from-[#10B981] to-[#047857] text-white border-emerald-400 shadow-[0_12px_26px_rgba(16,185,129,0.34)] -translate-y-0.5"
+                                : "bg-white/95 hover:bg-white text-[#0B2259] border-sky-100 hover:border-sky-300 shadow-[0_6px_16px_rgba(32,132,245,0.08)]"
                         }">
                         <div class="flex items-center justify-between gap-2">
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black ${
-                                isSelected ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-800"
+                                isSelected ? "bg-white/20 text-white" : "bg-[#E3F7ED] text-emerald-800"
                             }">👥 ${stCount} học sinh</span>
-                            ${isSelected ? `<span class="text-xs font-black">✓ Đang mở</span>` : ""}
+                            ${isSelected ? `<span class="text-xs font-black text-emerald-50">✓ Đang mở</span>` : ""}
                         </div>
-                        <div class="text-base sm:text-lg font-black leading-snug truncate">${cls.name}</div>
+                        <div class="font-display text-lg font-extrabold leading-snug truncate">${cls.name}</div>
                         <div class="text-xs font-bold truncate ${isSelected ? "text-emerald-100" : "text-slate-500"}">
                             📘 ${cls.curriculum || "Chưa ghi chương trình"}
                         </div>
@@ -5810,29 +6324,29 @@
             const btnSel = $id("btnDojoSelectMode");
             if (btnSel) {
                 btnSel.className = dojoMultiSelectMode
-                    ? "min-h-[42px] px-4 py-2 rounded-full border-2 border-indigo-600 bg-indigo-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm"
-                    : "min-h-[42px] px-4 py-2 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all";
+                    ? "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-indigo-600 bg-indigo-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-sm"
+                    : "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-[#0B2259] font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all";
             }
 
             const btnAtt = $id("btnDojoAttendanceMode");
             if (btnAtt) {
                 btnAtt.className = dojoAttendanceMode
-                    ? "min-h-[42px] px-4 py-2 rounded-full border-2 border-amber-500 bg-amber-500 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm"
-                    : "min-h-[42px] px-4 py-2 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all";
+                    ? "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-amber-500 bg-amber-500 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-sm"
+                    : "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-[#0B2259] font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all";
             }
 
             const btnGrp = $id("btnDojoGroupMode");
             if (btnGrp) {
                 btnGrp.className = dojoGroupMode
-                    ? "min-h-[42px] px-4 py-2 rounded-full border-2 border-purple-600 bg-purple-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm"
-                    : "min-h-[42px] px-4 py-2 rounded-full border-2 border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all";
+                    ? "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-purple-600 bg-purple-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-sm"
+                    : "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-purple-200 bg-purple-50/80 hover:bg-purple-100 text-purple-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all";
             }
 
             const btnMon = $id("btnDojoMonsterMode");
             if (btnMon) {
                 btnMon.className = dojoMonsterMode
-                    ? "min-h-[42px] px-4 py-2 rounded-full border-2 border-teal-600 bg-teal-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm"
-                    : "min-h-[42px] px-4 py-2 rounded-full border-2 border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-teal-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all";
+                    ? "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-teal-600 bg-teal-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-sm"
+                    : "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-teal-200 bg-teal-50/80 hover:bg-teal-100 text-teal-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all";
             }
 
             $id("dojoMultiSelectActionBar")?.classList.toggle("hidden", !dojoMultiSelectMode);
@@ -5890,8 +6404,8 @@
                         // Tiến độ nở trứng
                         const progressPct = Math.min(100, Math.max(0, Math.round((pts / (isHatched ? adultThreshold : threshold)) * 100)));
                         const pointPillClass = pts > 0
-                            ? "bg-emerald-500 text-white"
-                            : (pts < 0 ? "bg-rose-500 text-white" : "bg-amber-500 text-white");
+                            ? "bg-gradient-to-b from-[#22C55E] to-[#059669] text-white"
+                            : (pts < 0 ? "bg-gradient-to-b from-[#F43F5E] to-[#E11D48] text-white" : "bg-gradient-to-b from-[#FFB81C] to-[#F59E0B] text-white");
 
                         const isEnLang = currentAppLang === "en";
                         const statusText = isAdult
@@ -5906,16 +6420,16 @@
                             <div onclick="onDojoEggLeftClick(event, '${st.id}')"
                                  oncontextmenu="onDojoEggRightClick(event, '${st.id}')"
                                  title="${dojoMonsterMode ? (isEnLang ? "Click to choose monster for this student" : "Bấm để chọn quái vật trưởng thành cho học sinh") : (isAbsent ? (isEnLang ? "Student is ABSENT today" : "Học sinh đang VẮNG hôm nay (khóa cộng/trừ điểm)") : (isEnLang ? "Left click: +1 pt | Right click: -1 pt" : "Chuột trái: +1 điểm | Chuột phải: -1 điểm"))}"
-                                 class="relative select-none rounded-3xl p-3.5 sm:p-4 border-2 transition-all flex flex-col items-center justify-between text-center min-h-[225px] sm:min-h-[245px] ${
+                                 class="relative select-none rounded-[22px] p-3.5 border-[1.5px] transition-all flex flex-col items-center justify-between text-center min-h-[220px] sm:min-h-[240px] ${
                                     isAbsent && !dojoMonsterMode
                                         ? "opacity-45 grayscale bg-slate-100 border-slate-300 cursor-not-allowed"
                                         : (dojoMonsterMode
-                                            ? "bg-teal-50/70 hover:bg-teal-100/80 border-teal-400 shadow-sm cursor-pointer hover:scale-[1.02]"
+                                            ? "bg-teal-50/80 hover:bg-teal-100/80 border-teal-400 shadow-sm cursor-pointer hover:scale-[1.02]"
                                             : (assignedGrp
                                                 ? "bg-purple-50 border-purple-500 shadow-md cursor-pointer scale-[1.02]"
                                                 : (isChecked
                                                     ? "bg-indigo-50 border-indigo-500 shadow-md cursor-pointer scale-[1.02]"
-                                                    : "bg-white hover:bg-amber-50/40 border-slate-200 hover:border-amber-400 shadow-sm cursor-pointer active:scale-95")))
+                                                    : "bg-gradient-to-b from-white to-[#F7FBFF] hover:from-white hover:to-[#FFFBEF] border-sky-100 hover:border-amber-300 shadow-[0_6px_16px_rgba(32,132,245,0.08)] hover:shadow-[0_12px_24px_rgba(245,158,11,0.16)] cursor-pointer active:scale-95")))
                                  }">
 
                                 <!-- Góc trên: Huy hiệu điểm số & Checkbox chọn / Nhãn Vắng / Nhãn Group -->
@@ -5928,15 +6442,15 @@
                                                 ? `<input type="checkbox" ${isChecked ? "checked" : ""} onclick="event.stopPropagation(); toggleDojoStudentSelection('${st.id}');" class="w-5 h-5 rounded text-indigo-600 cursor-pointer">`
                                                 : (isAbsent
                                                     ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black uppercase">${absentLabel}</span>`
-                                                    : `<span class="text-[11px] font-bold text-slate-500">${statusText}</span>`)))
+                                                    : `<span class="text-[11px] font-extrabold text-[#163063] tabular-nums">${statusText}</span>`)))
                                     }
-                                    <span class="min-w-[36px] h-8 px-2.5 rounded-full ${pointPillClass} font-black text-sm inline-flex items-center justify-center shadow-sm flex-shrink-0">
+                                    <span class="min-w-[34px] h-8 px-2 rounded-full ${pointPillClass} font-black text-sm inline-flex items-center justify-center shadow-sm flex-shrink-0 tabular-nums">
                                         ${pts}
                                     </span>
                                 </div>
 
-                                <!-- Hình quả trứng, trứng quái nhỏ (*-nho.png) hoặc quái trưởng thành (không viền tròn, kích thước lớn) -->
-                                <div class="my-1.5 flex flex-col items-center justify-center h-36 sm:h-40 w-full">
+                                <!-- Hình quả trứng, trứng quái nhỏ (*-nho.png) hoặc quái trưởng thành -->
+                                <div class="my-1 flex flex-col items-center justify-center h-36 sm:h-40 w-full">
                                     ${isAdult ? `
                                         <img src="${creature.image}" alt="${creatureDisplayName}" loading="lazy"
                                              draggable="false" class="w-32 h-32 sm:w-36 sm:h-36 object-contain drop-shadow-md select-none transition-transform duration-200" />
@@ -5951,8 +6465,8 @@
 
                                 <!-- Tên học sinh -->
                                 <div class="w-full">
-                                    <div class="text-sm sm:text-base font-black text-slate-900 truncate">${st.shortName}</div>
-                                    <div class="text-[10px] font-semibold text-slate-400 truncate">${st.fullName || ""}</div>
+                                    <div class="font-display text-sm sm:text-base font-extrabold text-[#0B2259] truncate leading-tight">${st.shortName}</div>
+                                    <div class="text-[10.5px] font-semibold text-slate-400 truncate">${st.fullName || ""}</div>
                                 </div>
                             </div>
                         `;
@@ -6112,31 +6626,31 @@
                 const ageVal = calculateAgeFromDob(isoDob);
                 const ageLabel = ageVal !== "" ? `${ageVal} tuổi` : "-- tuổi";
                 return `
-                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white hover:bg-[#F7FBFF] transition-colors">
                     <div class="flex items-center gap-2 flex-1 min-w-[160px]">
-                        <span class="text-xs font-black text-slate-400 w-5">${idx + 1}.</span>
+                        <span class="text-xs font-black text-slate-400 w-5 tabular-nums">${idx + 1}.</span>
                         <div class="flex-1 min-w-0">
                             <input type="text" value="${(st.shortName || "").replace(/"/g, "&quot;")}"
                                 onchange="dojoUpdateStudentName('${st.id}', this.value)"
-                                class="w-full min-h-[34px] px-2.5 py-1 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none font-extrabold text-xs sm:text-sm text-slate-800"
+                                class="w-full min-h-[34px] px-3 py-1 rounded-full border border-sky-200/80 focus:border-sky-500 focus:outline-none bg-[#FAFDFE] focus:bg-white font-extrabold text-xs sm:text-sm text-[#0B2259]"
                                 title="Tên hiển thị trên quả trứng">
-                            <div class="text-[10px] font-semibold text-slate-400 truncate pl-1 mt-0.5" title="Họ tên đầy đủ xuất Excel">${fullName}</div>
+                            <div class="text-[10px] font-semibold text-slate-400 truncate pl-2 mt-0.5" title="Họ tên đầy đủ xuất Excel">${fullName}</div>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <input type="date" value="${isoDob}"
                             onchange="dojoUpdateStudentDob('${st.id}', this.value)"
                             title="Ngày sinh (tự tính tuổi khi xuất Excel)"
-                            class="min-h-[34px] px-2 py-1 rounded-xl border border-slate-200 bg-slate-50 font-bold text-xs text-slate-700 focus:border-sky-500 focus:outline-none">
-                        <span class="px-2 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-black whitespace-nowrap" title="Tuổi tự động tính theo ngày sinh">
+                            class="min-h-[34px] px-2.5 py-1 rounded-full border border-sky-200/80 bg-[#FAFDFE] font-bold text-xs text-slate-700 focus:border-sky-500 focus:outline-none tabular-nums">
+                        <span class="px-2.5 py-1 rounded-full bg-[#E8F4FF] text-[#0B5ED7] border border-sky-200/80 text-[11px] font-black whitespace-nowrap" title="Tuổi tự động tính theo ngày sinh">
                             ${ageLabel}
                         </span>
                         <label class="text-[11px] font-bold text-slate-500 ml-1">Điểm:</label>
                         <input type="number" value="${parseInt(st.points, 10) || 0}"
                             onchange="dojoUpdateStudentDirectPoints('${st.id}', this.value)"
-                            class="w-16 min-h-[34px] px-1.5 py-1 rounded-xl border border-amber-300 bg-amber-50/50 font-black text-center text-xs sm:text-sm text-slate-900">
+                            class="w-16 min-h-[34px] px-1.5 py-1 rounded-full border-2 border-[#FCD34D] bg-[#FFFBEB] font-black text-center text-xs sm:text-sm text-[#0B2259] tabular-nums">
                         <button type="button" onclick="dojoRemoveStudentFromList('${st.id}')"
-                            class="min-h-[34px] px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs" title="Xóa khỏi bảng tích điểm">
+                            class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-500 hover:text-rose-700 font-bold text-xs inline-flex items-center justify-center transition-colors" title="Xóa khỏi bảng tích điểm">
                             ✕
                         </button>
                     </div>
@@ -6719,7 +7233,7 @@
 
         const APP_I18N_TEXTS = {
             vi: {
-                homeBadge: "✨ CỔNG THÔNG TIN & ĐÁNH GIÁ HỌC TẬP ✨",
+                homeBadge: "CỔNG THÔNG TIN & ĐÁNH GIÁ HỌC TẬP",
                 homeSubtitle: "Đồng hành cùng sự tiến bộ mỗi ngày của con – Vui lòng chọn vai trò của bạn để tiếp tục",
                 parentCardTag: "Tra cứu nhanh",
                 parentCardTitle: "Bạn là Phụ huynh",
@@ -6729,7 +7243,9 @@
                 teacherCardTitle: "Bạn là Giáo viên",
                 teacherCardDesc: "Quản lý lớp học, tự động lưu điểm & nhận xét tức thì, gắn link video và quản lý nhân sự.",
                 teacherCardCta: "Đăng nhập chế độ Giáo viên",
-                modeBadge: "✨ Không gian làm việc của Thầy/Cô ✨",
+                modeBackHome: "Trang chủ",
+                modeUserHint: "Vui lòng chọn chức năng bạn muốn sử dụng.",
+                modeBadge: "KHÔNG GIAN LÀM VIỆC CỦA THẦY/CÔ",
                 modeTitle: "Chọn Chức Năng Quản Lý Lớp Học",
                 modeSubtitle: "Dữ liệu tích điểm giờ học được lưu độc lập theo từng lớp để thao tác siêu mượt trên lớp",
                 dojoCardTag: "Tương tác trên lớp",
@@ -6752,7 +7268,7 @@
                 monsterModalDesc: "Chọn một quái vật trưởng thành bên dưới. Quả trứng của học sinh sẽ nở đúng thành trứng quái nhỏ và lớn lên thành quái vật này!"
             },
             en: {
-                homeBadge: "✨ STUDENT LEARNING PORTAL & PROGRESS TRACKER ✨",
+                homeBadge: "STUDENT LEARNING PORTAL & PROGRESS TRACKER",
                 homeSubtitle: "Supporting your child's daily progress – Please select your role to continue",
                 parentCardTag: "Quick Lookup",
                 parentCardTitle: "I am a Parent",
@@ -6762,7 +7278,9 @@
                 teacherCardTitle: "I am a Teacher",
                 teacherCardDesc: "Manage classes, auto-save scores & feedback, attach video links, and manage staff.",
                 teacherCardCta: "Log in as Teacher",
-                modeBadge: "✨ Teacher Workspace ✨",
+                modeBackHome: "Home",
+                modeUserHint: "Please choose the workspace tool you want to use.",
+                modeBadge: "TEACHER WORKSPACE",
                 modeTitle: "Select Classroom Management Mode",
                 modeSubtitle: "Class points are saved independently per class for smooth live classroom interaction",
                 dojoCardTag: "Live Classroom",
@@ -6794,12 +7312,14 @@
             const btnVi = $id("btnLangVi");
             const btnEn = $id("btnLangEn");
             if (btnVi && btnEn) {
+                const activeCls = "px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-black tracking-wide transition-all bg-gradient-to-b from-[#1EA0FF] to-[#0074E8] text-white shadow-sm";
+                const idleCls = "px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-black tracking-wide transition-all text-[#0E2356] hover:text-sky-600";
                 if (currentAppLang === "vi") {
-                    btnVi.className = "px-3 py-1.5 rounded-full text-xs font-black transition-all bg-sky-600 text-white shadow-sm";
-                    btnEn.className = "px-3 py-1.5 rounded-full text-xs font-black transition-all text-slate-600 hover:text-sky-700";
+                    btnVi.className = activeCls;
+                    btnEn.className = idleCls;
                 } else {
-                    btnEn.className = "px-3 py-1.5 rounded-full text-xs font-black transition-all bg-sky-600 text-white shadow-sm";
-                    btnVi.className = "px-3 py-1.5 rounded-full text-xs font-black transition-all text-slate-600 hover:text-sky-700";
+                    btnEn.className = activeCls;
+                    btnVi.className = idleCls;
                 }
             }
 
@@ -6815,66 +7335,32 @@
             if ($id("monsterModalSubtitle")) $id("monsterModalSubtitle").textContent = t.monsterModalSub;
             if ($id("monsterModalDesc")) $id("monsterModalDesc").textContent = t.monsterModalDesc;
 
-            // Update Home View & Mode Choice View texts cleanly
-            const homeMain = $id("homeView");
-            if (homeMain) {
-                const badge = homeMain.querySelector("span.inline-block");
-                const subP = homeMain.querySelector("p.text-sm");
-                const cards = homeMain.querySelectorAll("button.group");
-                if (badge) badge.textContent = t.homeBadge;
-                if (subP) subP.textContent = t.homeSubtitle;
-                if (cards[0]) {
-                    const tag = cards[0].querySelector("span.rounded-full");
-                    const h2 = cards[0].querySelector("h2");
-                    const p = cards[0].querySelector("p");
-                    const cta = cards[0].querySelector("div.inline-flex span:first-child");
-                    if (tag) tag.textContent = t.parentCardTag;
-                    if (h2) h2.textContent = t.parentCardTitle;
-                    if (p) p.textContent = t.parentCardDesc;
-                    if (cta) cta.textContent = t.parentCardCta;
-                }
-                if (cards[1]) {
-                    const tag = cards[1].querySelector("span.rounded-full");
-                    const h2 = cards[1].querySelector("h2");
-                    const p = cards[1].querySelector("p");
-                    const cta = cards[1].querySelector("div.inline-flex span:first-child");
-                    if (tag) tag.textContent = t.teacherCardTag;
-                    if (h2) h2.textContent = t.teacherCardTitle;
-                    if (p) p.textContent = t.teacherCardDesc;
-                    if (cta) cta.textContent = t.teacherCardCta;
-                }
-            }
+            // Update Home View texts cleanly by explicit IDs
+            if ($id("homeBadgeText")) $id("homeBadgeText").textContent = t.homeBadge;
+            if ($id("homeSubtitleText")) $id("homeSubtitleText").textContent = t.homeSubtitle;
+            if ($id("parentCardTagText")) $id("parentCardTagText").textContent = t.parentCardTag;
+            if ($id("parentCardTitleText")) $id("parentCardTitleText").textContent = t.parentCardTitle;
+            if ($id("parentCardDescText")) $id("parentCardDescText").textContent = t.parentCardDesc;
+            if ($id("parentCardCtaText")) $id("parentCardCtaText").textContent = t.parentCardCta;
+            if ($id("teacherCardTagText")) $id("teacherCardTagText").textContent = t.teacherCardTag;
+            if ($id("teacherCardTitleText")) $id("teacherCardTitleText").textContent = t.teacherCardTitle;
+            if ($id("teacherCardDescText")) $id("teacherCardDescText").textContent = t.teacherCardDesc;
+            if ($id("teacherCardCtaText")) $id("teacherCardCtaText").textContent = t.teacherCardCta;
 
-            const modeView = $id("staffModeChoiceView");
-            if (modeView) {
-                const badge = modeView.querySelector("span.inline-block");
-                const h1 = modeView.querySelector("h1");
-                const subP = modeView.querySelector(".text-center p");
-                const cards = modeView.querySelectorAll("button.group");
-                if (badge) badge.textContent = t.modeBadge;
-                if (h1) h1.textContent = t.modeTitle;
-                if (subP) subP.textContent = t.modeSubtitle;
-                if (cards[0]) {
-                    const tag = cards[0].querySelector("span.rounded-full");
-                    const h3 = cards[0].querySelector("h3");
-                    const p = cards[0].querySelector("p");
-                    const cta = cards[0].querySelector("div.inline-flex span:first-child");
-                    if (tag) tag.textContent = t.dojoCardTag;
-                    if (h3) h3.textContent = t.dojoCardTitle;
-                    if (p) p.textContent = t.dojoCardDesc;
-                    if (cta) cta.textContent = t.dojoCardCta;
-                }
-                if (cards[1]) {
-                    const tag = cards[1].querySelector("span.rounded-full");
-                    const h3 = cards[1].querySelector("h3");
-                    const p = cards[1].querySelector("p");
-                    const cta = cards[1].querySelector("div.inline-flex span:first-child");
-                    if (tag) tag.textContent = t.gradeCardTag;
-                    if (h3) h3.textContent = t.gradeCardTitle;
-                    if (p) p.textContent = t.gradeCardDesc;
-                    if (cta) cta.textContent = t.gradeCardCta;
-                }
-            }
+            // Update Mode Choice View texts cleanly by explicit IDs
+            if ($id("modeBackHomeText")) $id("modeBackHomeText").textContent = t.modeBackHome;
+            if ($id("modeUserHintText")) $id("modeUserHintText").textContent = t.modeUserHint;
+            if ($id("modeBadgeText")) $id("modeBadgeText").textContent = t.modeBadge;
+            if ($id("modeTitleText")) $id("modeTitleText").textContent = t.modeTitle;
+            if ($id("modeSubtitleText")) $id("modeSubtitleText").textContent = t.modeSubtitle;
+            if ($id("dojoCardTagText")) $id("dojoCardTagText").textContent = t.dojoCardTag;
+            if ($id("dojoCardTitleText")) $id("dojoCardTitleText").textContent = t.dojoCardTitle;
+            if ($id("dojoCardDescText")) $id("dojoCardDescText").textContent = t.dojoCardDesc;
+            if ($id("dojoCardCtaText")) $id("dojoCardCtaText").textContent = t.dojoCardCta;
+            if ($id("gradeCardTagText")) $id("gradeCardTagText").textContent = t.gradeCardTag;
+            if ($id("gradeCardTitleText")) $id("gradeCardTitleText").textContent = t.gradeCardTitle;
+            if ($id("gradeCardDescText")) $id("gradeCardDescText").textContent = t.gradeCardDesc;
+            if ($id("gradeCardCtaText")) $id("gradeCardCtaText").textContent = t.gradeCardCta;
 
             // Update sort select options
             const sortSel = $id("dojoSortSelect");
