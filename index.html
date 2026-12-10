@@ -6133,30 +6133,6 @@
             scheduleDojoClassSave(activeDojoClassId);
             renderDojoWorkspace();
         };
-            scheduleDojoClassSave(activeDojoClassId);
-            renderDojoWorkspace();
-        };
-
-        window.onDojoEggRightClick = function(event, studentId) {
-            event.preventDefault();
-            const dojoData = getOrInitDojoClassData(activeDojoClassId);
-            if (!dojoData) return;
-
-            if (dojoAttendanceMode) return;
-
-            if (isStudentAbsentToday(dojoData, studentId)) {
-                showToast("Học sinh này hôm nay VẮNG nên đã khóa cộng/trừ điểm!", "🔒");
-                return;
-            }
-
-            const st = dojoData.students.find(s => s.id === studentId);
-            if (!st) return;
-            const prevPts = parseInt(st.points, 10) || 0;
-            st.points = prevPts - 1;
-            scheduleDojoClassSave(activeDojoClassId);
-            renderDojoWorkspace();
-        };
-
         window.toggleDojoMultiSelectMode = function() {
             dojoMultiSelectMode = !dojoMultiSelectMode;
             if (dojoMultiSelectMode) {
