@@ -21,6 +21,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- html2canvas xuất ảnh phiếu kết quả học tập sắc nét trên điện thoại & máy tính bảng -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- SheetJS xuất bảng điểm Excel (.xlsx) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <!-- Google Fonts: Nunito & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1296,6 +1298,31 @@
                         class="w-full min-h-[46px] py-2.5 px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-black text-sm shadow-sm transition-all">
                         + Thêm Danh Sách Vào Lớp
                     </button>
+
+                    <!-- Mục Xuất Excel Bảng Điểm nằm ngay bên dưới nút Thêm Danh Sách -->
+                    <div class="pt-4 mt-2 border-t border-slate-200 space-y-3">
+                        <div>
+                            <span class="text-[11px] font-black uppercase text-emerald-700">Báo cáo tổng hợp</span>
+                            <h4 class="text-sm sm:text-base font-black text-slate-900">📊 Xuất Excel Bảng Điểm (Cao → Thấp)</h4>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="dojoExportCenterInput" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên Trung tâm</label>
+                                <input type="text" id="dojoExportCenterInput" placeholder="TRUNG TÂM ANH NGỮ IPRO"
+                                    class="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="dojoExportClassInput" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên Lớp học</label>
+                                <input type="text" id="dojoExportClassInput" placeholder="Tên lớp..."
+                                    class="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <button type="button" onclick="exportDojoScoresToExcel()"
+                            class="w-full min-h-[46px] py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                            <span>📥</span>
+                            <span>Xuất File Excel Điểm Lớp (.xlsx)</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Bên phải: Cài đặt điểm trứng nở, Sửa tên & Sửa điểm trực tiếp -->
@@ -5770,6 +5797,15 @@
             if ($id("dojoAdultThresholdInput")) $id("dojoAdultThresholdInput").value = adultThreshold;
             if ($id("dojoHatchGoalBadge")) $id("dojoHatchGoalBadge").textContent = `🐣 Nhỏ: ${threshold} • 🌟 Lớn: ${adultThreshold} điểm`;
 
+            const activeClsObj = accessible.find(c => c.id === activeDojoClassId) || accessible[0];
+            if ($id("dojoExportCenterInput") && !$id("dojoExportCenterInput").dataset.userEdited) {
+                $id("dojoExportCenterInput").value = activeClsObj?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO";
+            }
+            if ($id("dojoExportClassInput") && $id("dojoExportClassInput").dataset.lastClassId !== activeDojoClassId) {
+                $id("dojoExportClassInput").value = activeClsObj?.name || "";
+                $id("dojoExportClassInput").dataset.lastClassId = activeDojoClassId;
+            }
+
             // Cập nhật trạng thái các nút công cụ
             const btnSel = $id("btnDojoSelectMode");
             if (btnSel) {
@@ -6017,6 +6053,50 @@
             }).join("");
         }
 
+        function parseAnyDobToIso(rawDob) {
+            if (!rawDob) return "";
+            const s = String(rawDob).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const sepMatch = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+            if (sepMatch) {
+                return `${sepMatch[3]}-${sepMatch[2].padStart(2, "0")}-${sepMatch[1].padStart(2, "0")}`;
+            }
+            const digits = s.replace(/\D/g, "");
+            if (digits.length === 8) {
+                return `${digits.slice(4, 8)}-${digits.slice(2, 4)}-${digits.slice(0, 2)}`;
+            }
+            return "";
+        }
+
+        function formatIsoDobToVN(isoOrRaw) {
+            const iso = parseAnyDobToIso(isoOrRaw);
+            if (!iso) return "";
+            const [y, m, d] = iso.split("-");
+            return `${d}/${m}/${y}`;
+        }
+
+        function calculateAgeFromDob(rawDob) {
+            const iso = parseAnyDobToIso(rawDob);
+            if (!iso) return "";
+            const birth = new Date(iso);
+            if (isNaN(birth.getTime())) return "";
+            const today = new Date();
+            let age = today.getFullYear() - birth.getFullYear();
+            const mDiff = today.getMonth() - birth.getMonth();
+            if (mDiff < 0 || (mDiff === 0 && today.getDate() < birth.getDate())) {
+                age--;
+            }
+            return age >= 0 ? age : 0;
+        }
+
+        function resolveStudentFullNameAndDob(st) {
+            const cls = (coreState.classes || []).find(c => c.id === activeDojoClassId);
+            const mainSt = (cls?.students || []).find(item => item.id === st.id);
+            const fullName = (st.fullName && st.fullName.trim()) ? st.fullName.trim() : (mainSt?.name || st.shortName || "");
+            const rawDob = (st.dob && String(st.dob).trim()) ? String(st.dob).trim() : (mainSt?.dob || "");
+            return { fullName, rawDob };
+        }
+
         function renderDojoSettingsStudentsTable(dojoData) {
             const tableEl = $id("dojoSettingsStudentsTable");
             if (!tableEl) return;
@@ -6026,27 +6106,43 @@
                 return;
             }
 
-            tableEl.innerHTML = dojoData.students.map((st, idx) => `
+            tableEl.innerHTML = dojoData.students.map((st, idx) => {
+                const { fullName, rawDob } = resolveStudentFullNameAndDob(st);
+                const isoDob = parseAnyDobToIso(rawDob);
+                const ageVal = calculateAgeFromDob(isoDob);
+                const ageLabel = ageVal !== "" ? `${ageVal} tuổi` : "-- tuổi";
+                return `
                 <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white">
-                    <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+                    <div class="flex items-center gap-2 flex-1 min-w-[160px]">
                         <span class="text-xs font-black text-slate-400 w-5">${idx + 1}.</span>
-                        <input type="text" value="${(st.shortName || "").replace(/"/g, "&quot;")}"
-                            onchange="dojoUpdateStudentName('${st.id}', this.value)"
-                            class="flex-1 min-h-[36px] px-2.5 py-1 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none font-extrabold text-xs sm:text-sm text-slate-800"
-                            title="Tên hiển thị trên quả trứng (Họ tên gốc: ${st.fullName || st.shortName})">
+                        <div class="flex-1 min-w-0">
+                            <input type="text" value="${(st.shortName || "").replace(/"/g, "&quot;")}"
+                                onchange="dojoUpdateStudentName('${st.id}', this.value)"
+                                class="w-full min-h-[34px] px-2.5 py-1 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none font-extrabold text-xs sm:text-sm text-slate-800"
+                                title="Tên hiển thị trên quả trứng">
+                            <div class="text-[10px] font-semibold text-slate-400 truncate pl-1 mt-0.5" title="Họ tên đầy đủ xuất Excel">${fullName}</div>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <label class="text-[11px] font-bold text-slate-500">Điểm:</label>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <input type="date" value="${isoDob}"
+                            onchange="dojoUpdateStudentDob('${st.id}', this.value)"
+                            title="Ngày sinh (tự tính tuổi khi xuất Excel)"
+                            class="min-h-[34px] px-2 py-1 rounded-xl border border-slate-200 bg-slate-50 font-bold text-xs text-slate-700 focus:border-sky-500 focus:outline-none">
+                        <span class="px-2 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-black whitespace-nowrap" title="Tuổi tự động tính theo ngày sinh">
+                            ${ageLabel}
+                        </span>
+                        <label class="text-[11px] font-bold text-slate-500 ml-1">Điểm:</label>
                         <input type="number" value="${parseInt(st.points, 10) || 0}"
                             onchange="dojoUpdateStudentDirectPoints('${st.id}', this.value)"
-                            class="w-20 min-h-[36px] px-2 py-1 rounded-xl border border-amber-300 bg-amber-50/50 font-black text-center text-xs sm:text-sm text-slate-900">
+                            class="w-16 min-h-[34px] px-1.5 py-1 rounded-xl border border-amber-300 bg-amber-50/50 font-black text-center text-xs sm:text-sm text-slate-900">
                         <button type="button" onclick="dojoRemoveStudentFromList('${st.id}')"
-                            class="min-h-[36px] px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs" title="Xóa khỏi bảng tích điểm">
+                            class="min-h-[34px] px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs" title="Xóa khỏi bảng tích điểm">
                             ✕
                         </button>
                     </div>
                 </div>
-            `).join("");
+                `;
+            }).join("");
         }
 
         window.onDojoEggLeftClick = function(event, studentId) {
@@ -6448,7 +6544,11 @@
             }
 
             lines.forEach((rawLine, i) => {
-                const cleanedFullName = rawLine.replace(/^\d+[\.\)\-:\s]+/, "").trim();
+                const noIndexLine = rawLine.replace(/^\d+[\.\)\-:\s]+/, "").trim();
+                if (!noIndexLine) return;
+                const dobMatch = noIndexLine.match(/(?:\s+|\t+|[,\-|]+)(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{4}|\d{8})$/);
+                const parsedDobIso = dobMatch ? parseAnyDobToIso(dobMatch[1]) : "";
+                const cleanedFullName = dobMatch ? noIndexLine.slice(0, dobMatch.index).trim() : noIndexLine;
                 if (!cleanedFullName) return;
                 const baseShort = extractShortCallName(cleanedFullName);
                 dojoData.students.push({
@@ -6456,6 +6556,7 @@
                     fullName: cleanedFullName,
                     baseShortName: baseShort,
                     shortName: baseShort,
+                    dob: parsedDobIso,
                     points: 0,
                     creatureIdx: (dojoData.students.length + i) % DOJO_MONSTER_CREATURES.length
                 });
@@ -6522,6 +6623,93 @@
             scheduleDojoClassSave(activeDojoClassId);
             renderDojoHorizontalClasses();
             renderDojoWorkspace();
+        };
+
+        window.dojoUpdateStudentDob = function(studentId, newDobIso) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            const st = dojoData.students.find(s => s.id === studentId);
+            if (!st) return;
+            st.dob = newDobIso || "";
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+        };
+
+        window.exportDojoScoresToExcel = function() {
+            if (typeof XLSX === "undefined") {
+                showToast("Thư viện xuất Excel đang tải, thầy vui lòng thử lại sau giây lát!", "⚠️");
+                return;
+            }
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData || !Array.isArray(dojoData.students) || dojoData.students.length === 0) {
+                showToast("Danh sách lớp đang trống, chưa có dữ liệu để xuất Excel!", "⚠️");
+                return;
+            }
+
+            const activeCls = (coreState.classes || []).find(c => c.id === activeDojoClassId);
+            const centerName = ($id("dojoExportCenterInput")?.value || activeCls?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
+            const className = ($id("dojoExportClassInput")?.value || activeCls?.name || "Lop_Hoc").trim();
+            const hatchThreshold = dojoData.hatchThreshold || 10;
+            const adultThreshold = dojoData.adultThreshold || 20;
+
+            // Sắp xếp danh sách học sinh theo điểm từ cao xuống thấp
+            const sortedStudents = [...dojoData.students].sort((a, b) => (parseInt(b.points, 10) || 0) - (parseInt(a.points, 10) || 0));
+
+            const headerRows = [
+                [centerName.toUpperCase()],
+                [`BẢNG TỔNG HỢP ĐIỂM TÍCH LŨY - ${className.toUpperCase()}`],
+                [`Ngày xuất báo cáo: ${getTodayDisplayVi()}`],
+                [],
+                ["Xếp hạng", "Họ và tên", "Tên gọi trên lớp", "Ngày sinh", "Tuổi", "Điểm tích lũy", "Giai đoạn quái thú"]
+            ];
+
+            const studentRows = sortedStudents.map((st, idx) => {
+                const pts = parseInt(st.points, 10) || 0;
+                const { fullName, rawDob } = resolveStudentFullNameAndDob(st);
+                const dobFormatted = formatIsoDobToVN(rawDob);
+                const ageAuto = calculateAgeFromDob(rawDob);
+
+                let stageText = "Trứng";
+                if (pts >= adultThreshold) stageText = "Quái vật trưởng thành";
+                else if (pts >= hatchThreshold) stageText = "Quái vật nhỏ";
+
+                return [
+                    idx + 1,
+                    fullName,
+                    st.shortName || "",
+                    dobFormatted,
+                    ageAuto !== "" ? ageAuto : "",
+                    pts,
+                    stageText
+                ];
+            });
+
+            const worksheetData = [...headerRows, ...studentRows];
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(worksheetData);
+
+            // Gộp ô tiêu đề đầu trang cho cân đối
+            ws["!merges"] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } },
+                { s: { r: 2, c: 0 }, e: { r: 2, c: 6 } }
+            ];
+
+            // Căn chỉnh độ rộng từng cột
+            ws["!cols"] = [
+                { wch: 10 }, // Xếp hạng
+                { wch: 28 }, // Họ và tên
+                { wch: 18 }, // Tên gọi trên lớp
+                { wch: 15 }, // Ngày sinh
+                { wch: 8 },  // Tuổi
+                { wch: 16 }, // Điểm tích lũy
+                { wch: 24 }  // Giai đoạn quái thú
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "Bang_Diem_Lop");
+            const safeClassSlug = removeAccents(className).replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "Lop_Hoc";
+            XLSX.writeFile(wb, `Bang_Diem_${safeClassSlug}.xlsx`);
+            showToast(`Đã xuất file Excel bảng điểm lớp "${className}"!`, "📥");
         };
 
         // =========================================================================
