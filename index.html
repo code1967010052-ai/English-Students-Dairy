@@ -2693,12 +2693,14 @@
         const deletedTeacherIds = new Set();
         const deletedClassIds = new Set();
         const deletedStudentIds = new Set();
-
+        const deletedCenterNames = new Set();
+        
         function mergeCoreStatesSafely(cloudObj, localObj) {
             const cloud = ensureValidCoreState(JSON.parse(JSON.stringify(cloudObj)));
             const local = ensureValidCoreState(JSON.parse(JSON.stringify(localObj)));
 
             const centerSet = new Set([...(cloud.centers || []), ...(local.centers || [])]);
+            deletedCenterNames.forEach(delName => centerSet.delete(delName));
 
             const mergedTeachersMap = new Map();
             (cloud.teachers || []).forEach(t => {
@@ -3175,24 +3177,33 @@
         };
 
         window.deleteCenterItem = async function(centerNameToDelete) {
-            if (!isAdminOrDeptHead()) return;
-            const classCount = (coreState.classes || []).filter(c => c.centerName === centerNameToDelete).length;
-            if (classCount > 0) {
-                showToast("Không thể xóa Trung tâm đang có lớp học trực thuộc!", "⚠️");
-                return;
-            }
-            const snapBefore = createCoreSnapshot(coreState);
-            coreState.centers = getAllCentersList().filter(c => c !== centerNameToDelete);
-            (coreState.teachers || []).forEach(t => {
-                if (Array.isArray(t.assignedCenters)) {
-                    t.assignedCenters = t.assignedCenters.filter(cn => cn !== centerNameToDelete);
-                }
-            });
-            const logged = recordAuditLog(`Xóa Trung tâm trống "${centerNameToDelete}"`, snapBefore);
-            renderCenterManagerModal();
-            refreshActiveViews();
-            await persistAllSegments(true, `Đã xóa Trung tâm "${centerNameToDelete}".`, { syncMain: true, syncAudit: logged, syncRestore: false });
-        };
+    if (!isAdminOrDeptHead()) return;
+    const classCount = (coreState.classes || []).filter(c => c.centerName === centerNameToDelete).length;
+    if (classCount > 0) {
+        showToast("Không thể xóa Trung tâm đang có lớp học trực thuộc!", "⚠️");
+        return;
+    }
+    const remaining = getAllCentersList().filter(c => c !== centerNameToDelete);
+    if (remaining.length === 0) {
+        showToast("Hệ thống cần giữ lại ít nhất 1 Trung tâm!", "⚠️");
+        return;
+    }
+    const snapBefore = createCoreSnapshot(coreState);
+    deletedCenterNames.add(centerNameToDelete);
+    coreState.centers = remaining;
+    if (coreState.centerName === centerNameToDelete) {
+        coreState.centerName = remaining[0];
+    }
+    (coreState.teachers || []).forEach(t => {
+        if (Array.isArray(t.assignedCenters)) {
+            t.assignedCenters = t.assignedCenters.filter(cn => cn !== centerNameToDelete);
+        }
+    });
+    const logged = recordAuditLog(`Xóa Trung tâm trống "${centerNameToDelete}"`, snapBefore);
+    renderCenterManagerModal();
+    refreshActiveViews();
+    await persistAllSegments(true, `Đã xóa Trung tâm "${centerNameToDelete}".`, { syncMain: true, syncAudit: logged, syncRestore: false });
+};
 
         // =========================================================================
         // CHẾ ĐỘ PHỤ HUYNH
