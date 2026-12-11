@@ -2110,12 +2110,27 @@
                         </div>
                     </div>
 
-                    <div id="foreignTeacherModeBanner" class="hidden p-4 rounded-2xl bg-teal-50 border-2 border-teal-300 text-teal-950 text-xs sm:text-sm font-bold flex items-start gap-3">
-                        <span class="text-xl">🌍</span>
-                        <div>
-                            <div class="font-black">Foreign Teacher Grading Mode (Speaking Test Only)</div>
-                            <div class="text-xs font-semibold text-teal-800 mt-0.5">
-                                Other subject scores and Vietnamese reports are hidden so you can focus cleanly on grading Speaking and writing English comments.
+                    <div id="foreignTeacherModeBanner" class="hidden p-4 rounded-2xl bg-teal-50 border-2 border-teal-300 text-teal-950 text-xs sm:text-sm font-bold space-y-3">
+                        <div class="flex items-start gap-3">
+                            <span class="text-xl">🌍</span>
+                            <div>
+                                <div class="font-black">Foreign Teacher Grading Mode (Speaking Test Only)</div>
+                                <div class="text-xs font-semibold text-teal-800 mt-0.5">
+                                    Other subject scores and Vietnamese reports are hidden. You can set or update the student's English Name below to recognize them easily.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-teal-200/80">
+                            <div>
+                                <label class="block text-[11px] font-black uppercase text-slate-600 mb-1">🇻🇳 Vietnamese Full Name</label>
+                                <input type="text" id="ft-vietnameseNameReadonly" readonly
+                                    class="w-full min-h-[42px] px-3.5 py-1.5 rounded-xl border border-teal-200 bg-white/80 font-bold text-slate-700 cursor-default">
+                            </div>
+                            <div>
+                                <label for="ft-englishNameInput" class="block text-[11px] font-black uppercase text-teal-900 mb-1">🌍 Student English Name (Editable)</label>
+                                <input type="text" id="ft-englishNameInput" oninput="onForeignTeacherEnglishNameInput(this.value)"
+                                    placeholder="Enter English name (e.g., Leo, Anna, Max)..."
+                                    class="w-full min-h-[42px] px-3.5 py-1.5 rounded-xl border-2 border-teal-400 focus:border-teal-600 focus:outline-none bg-white font-black text-teal-950">
                             </div>
                         </div>
                     </div>
@@ -2911,6 +2926,12 @@
         }
 
         const deletedTeacherIds = new Set();
+        const recentlySavedTeacherIds = new Set();
+        function markTeacherRecentlySaved(teacherId) {
+            if (!teacherId) return;
+            recentlySavedTeacherIds.add(teacherId);
+            setTimeout(() => recentlySavedTeacherIds.delete(teacherId), 30000);
+        }
         const deletedClassIds = new Set();
         const deletedDojoOnlyClassIds = new Set();
         const deletedStudentIds = new Set();
@@ -2931,7 +2952,8 @@
                 if (mergedTeachersMap.has(t.id)) {
                     const isBeingEdited = (t.id === adminEditingTeacherId && !$id("teacherManagerView")?.classList.contains("hidden"));
                     const isSelfChanged = (t.id === loggedInTeacherId);
-                    if (isBeingEdited || isSelfChanged) {
+                    const isRecentlySaved = recentlySavedTeacherIds.has(t.id);
+                    if (isBeingEdited || isSelfChanged || isRecentlySaved) {
                         mergedTeachersMap.set(t.id, { ...mergedTeachersMap.get(t.id), ...t });
                     }
                 } else {
@@ -3218,9 +3240,10 @@
                             delete incoming.auditLogs;
                             delete incoming.restoreRequests;
                             lastKnownCloudHasRealData = hasRealAcademicData(incoming);
-                            if (hasUnsavedAutoChanges) {
+                            if (hasUnsavedAutoChanges || recentlySavedTeacherIds.size > 0) {
                                 coreState = mergeCoreStatesSafely(incoming, coreState);
-                                saveMainLocal(true);
+                                saveMainLocal(hasUnsavedAutoChanges);
+                                refreshActiveViews();
                             } else {
                                 coreState = ensureValidCoreState(incoming);
                                 saveMainLocal(false);
@@ -3711,11 +3734,17 @@
             const st = currentClass?.students.find(s => s.id === activeStaffStudentId);
             if (!currentClass || !st) return null;
 
-            if (!isForeignTeacher()) {
+            if (isForeignTeacher()) {
+                if ($id("ft-englishNameInput")) {
+                    st.englishName = $id("ft-englishNameInput").value.trim();
+                    if ($id("st-englishName")) $id("st-englishName").value = st.englishName;
+                }
+            } else {
                 const updatedName = $id("st-name")?.value.trim();
                 if (updatedName) st.name = updatedName;
 
                 st.englishName = $id("st-englishName")?.value.trim() || "";
+                if ($id("ft-englishNameInput")) $id("ft-englishNameInput").value = st.englishName;
                 st.dob = $id("st-dob")?.value.trim() || "01012018";
                 st.curriculum = $id("st-curriculum")?.value.trim() || "";
                 st.videoUrl = $id("st-video")?.value.trim() || "";
@@ -3856,6 +3885,11 @@
                 updateConcurrentEditLockBanner();
             }
         }, 5000);
+
+        window.onForeignTeacherEnglishNameInput = function(val) {
+            if ($id("st-englishName")) $id("st-englishName").value = val;
+            scheduleSmartAutoSave();
+        };
 
         window.scheduleSmartAutoSave = function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
@@ -4354,6 +4388,7 @@
             };
 
             coreState.teachers.push(newTeacher);
+            markTeacherRecentlySaved(newTeacher.id);
             currentSessionRole = "independent_teacher";
             loggedInTeacherId = newTeacher.id;
 
@@ -4382,10 +4417,10 @@
                 return;
             }
 
-            const lowerUser = rawUsername.toLowerCase();
+            const lowerUser = rawUsername.replace(/\s+/g, " ").toLowerCase();
             const teacher = (coreState.teachers || []).find(t =>
-                String(t.name || "").trim().toLowerCase() === lowerUser ||
-                (t.displayName && String(t.displayName).trim().toLowerCase() === lowerUser)
+                String(t.name || "").replace(/\s+/g, " ").trim().toLowerCase() === lowerUser ||
+                (t.displayName && String(t.displayName).replace(/\s+/g, " ").trim().toLowerCase() === lowerUser)
             );
 
             if (!teacher) {
@@ -4477,10 +4512,19 @@
             if (currentSessionRole === "admin") {
                 return coreState.classes || [];
             }
-            if (currentSessionRole === "dept_head" || currentSessionRole === "foreign_teacher") {
+            if (currentSessionRole === "dept_head") {
                 const teacher = (coreState.teachers || []).find(t => t.id === loggedInTeacherId);
                 const allowedCenters = new Set((teacher?.assignedCenters || []).map(c => c.trim()));
                 return (coreState.classes || []).filter(c => allowedCenters.has((c.centerName || coreState.centerName || "").trim()));
+            }
+            if (currentSessionRole === "foreign_teacher") {
+                const teacher = (coreState.teachers || []).find(t => t.id === loggedInTeacherId);
+                const allowedCenters = new Set((teacher?.assignedCenters || []).map(c => c.trim()));
+                const allowedClassIds = new Set(teacher?.assignedClassIds || []);
+                return (coreState.classes || []).filter(c =>
+                    allowedCenters.has((c.centerName || coreState.centerName || "").trim()) ||
+                    allowedClassIds.has(c.id)
+                );
             }
             if (currentSessionRole === "teacher") {
                 const teacher = (coreState.teachers || []).find(t => t.id === loggedInTeacherId);
@@ -4972,6 +5016,7 @@
 
             const snapBefore = createCoreSnapshot(coreState);
             teacher.displayName = newDisplayName;
+            markTeacherRecentlySaved(teacher.id);
             if (wantsPasswordChange) {
                 teacher.password = await sha256Hex(newPass);
             }
@@ -5024,6 +5069,8 @@
 
             $id("st-name").value = st.name;
             if ($id("st-englishName")) $id("st-englishName").value = st.englishName || "";
+            if ($id("ft-vietnameseNameReadonly")) $id("ft-vietnameseNameReadonly").value = st.name || "";
+            if ($id("ft-englishNameInput")) $id("ft-englishNameInput").value = st.englishName || "";
             $id("st-dob").value = st.dob || "01012018";
             $id("st-curriculum").value = st.curriculum || currentClass.curriculum || "";
             $id("st-video").value = st.videoUrl || "";
@@ -6420,6 +6467,7 @@
                     const snapBefore = createCoreSnapshot(coreState);
                     teacher.dob = dobVal;
                     teacher.password = await sha256Hex(normalizeDateDigits(dobVal) || dobVal);
+                    markTeacherRecentlySaved(teacher.id);
                     const logged = recordAuditLog(`Khôi phục mật khẩu của "${teacher.name}" về ngày sinh mặc định`, snapBefore);
                     await persistAllSegments(true, `Đã khôi phục mật khẩu của ${teacher.name} về ngày sinh (${dobVal})!`, {
                         syncMain: true, syncAudit: logged, syncRestore: false
@@ -6466,6 +6514,7 @@
             };
 
             coreState.teachers.push(newTeacher);
+            markTeacherRecentlySaved(newTeacher.id);
             tmSelectedCenterName = targetCenter;
             adminEditingTeacherId = newTeacher.id;
             $id("newTeacherNameInput").value = "";
@@ -6519,6 +6568,7 @@
             teacher.assignedClassIds = checkedClasses;
             teacher.assignedCenters = Array.from(finalCenters);
 
+            markTeacherRecentlySaved(teacher.id);
             const roleText = newRole === "dept_head" ? "Quản trị / Trưởng phòng" : (newRole === "foreign_teacher" ? "Giáo viên nước ngoài" : (newRole === "independent_teacher" ? "Giáo viên tự do" : "Giáo viên Việt Nam"));
             const logged = recordAuditLog(`Cập nhật phân quyền (${roleText}) cho "${name}"`, snapBefore);
             renderAdminTeachersModal();
@@ -8221,6 +8271,244 @@
             }
         };
 
+
+        const VI_TO_EN_EXACT_MAP = new Map([
+            ["Đang kết nối Đám mây Firebase...", "Connecting to Firebase Cloud..."],
+            ["Đang tải dữ liệu từ Firebase...", "Loading data from Firebase..."],
+            ["Đã đồng bộ Firebase • Khóa bảo vệ đang bật", "Synced with Firebase • Data protection active"],
+            ["Chế độ ngoại tuyến (Kiểm tra mạng hoặc Rules)", "Offline mode (Check network or Firebase Rules)"],
+            ["Đang chạy bộ nhớ đệm trên máy", "Running on local device cache"],
+            ["CỔNG THÔNG TIN & ĐÁNH GIÁ HỌC TẬP", "STUDENT LEARNING PORTAL & PROGRESS TRACKER"],
+            ["NHẬT KÝ HÀNH TRÌNH", "LEARNING JOURNEY DIARY"],
+            ["CHINH PHỤC TIẾNG ANH", "CONQUERING ENGLISH"],
+            ["Chinh Phục Tiếng Anh", "Conquering English"],
+            ["Đồng hành cùng sự tiến bộ mỗi ngày của con – Vui lòng chọn vai trò của bạn để tiếp tục", "Supporting your child's daily progress – Please select your role to continue"],
+            ["Tra cứu nhanh", "Quick Lookup"],
+            ["Bạn là Phụ huynh", "I am a Parent"],
+            ["Xem phiếu điểm chi tiết từng kỹ năng, nhận xét của thầy/cô và xem video bài thi nói của con.", "View detailed skill scores, teacher feedback, and watch your child's speaking test videos."],
+            ["Tra cứu kết quả của con", "Check my child's results"],
+            ["Khu vực Nội bộ", "Staff Portal"],
+            ["Bạn là Giáo viên", "I am a Teacher"],
+            ["Quản lý lớp học, điểm tích lũy giờ học, tự động lưu điểm & nhận xét tức thì và quản lý nhân sự.", "Manage classes, classroom points, auto-save scores & feedback, and manage staff."],
+            ["Đăng nhập chế độ Giáo viên", "Log in as Teacher"],
+            ["Hệ thống đồng bộ thời gian thực", "Real-time cloud synchronization"],
+            ["Phân tầng Trung tâm → Lớp học", "Center → Class hierarchy"],
+            ["Tích điểm độc lập & Nhập điểm chuyên sâu", "Standalone points & Final grading"],
+            ["Trang chủ", "Home"],
+            ["Chọn chức năng", "Select Mode"],
+            ["Thoát", "Log Out"],
+            ["Quay lại", "Back"],
+            ["Vui lòng chọn chức năng bạn muốn sử dụng.", "Please choose the workspace tool you want to use."],
+            ["KHÔNG GIAN LÀM VIỆC CỦA THẦY/CÔ", "TEACHER WORKSPACE"],
+            ["Chọn Chức Năng Quản Lý Lớp Học", "Select Classroom Management Mode"],
+            ["Chọn Trung tâm & Lớp học gọn gàng, dữ liệu đồng bộ thời gian thực trên Firebase", "Filter cleanly by Center & Class with real-time Firebase cloud sync"],
+            ["Tương tác trên lớp", "Live Classroom"],
+            ["Điểm Tích Lũy Giờ Học", "Classroom Reward Points"],
+            ["🥚 Điểm Tích Lũy Giờ Học", "🥚 Classroom Reward Points"],
+            ["Lọc theo Trung tâm → Lớp học, tạo lớp tích điểm riêng, điểm danh, cộng/trừ điểm trên trứng & nở nhân vật.", "Filter by Center → Class, create standalone point classes, take attendance, left-click (+1) / right-click (-1) on eggs."],
+            ["Mở bảng tích điểm lớp học", "Open Classroom Points Board"],
+            ["Phiếu kết quả", "Report Cards"],
+            ["Nhập Điểm Cuối Khóa", "Final Term Grading"],
+            ["Nhập điểm các kỹ năng, tên tiếng Anh học sinh, chấm Speaking cho GV Nước ngoài & xuất ảnh phiếu gửi phụ huynh.", "Enter skill scores, student English names, Speaking grading for Foreign Teachers & export report cards."],
+            ["Mở bảng nhập điểm cuối khóa", "Open Final Grading Dashboard"],
+            ["Chuyển sang Nhập điểm cuối khóa →", "Switch to Final Grading →"],
+            ["+ Tạo lớp tích điểm riêng", "+ Create Standalone Point Class"],
+            ["Không gian / Trung tâm giảng dạy", "Teaching Center / Workspace"],
+            ["Buổi học hôm nay:", "Today's session:"],
+            ["🏢 1. Chọn Trung tâm / Lớp riêng:", "🏢 1. Select Center / Standalone Class:"],
+            ["🔍 2. Gõ chữ cái / số đầu để lọc lớp (A → Z):", "🔍 2. Type first letter/number to filter class (A → Z):"],
+            ["Chọn", "Select"],
+            ["Tạo nhóm", "Groups"],
+            ["Chọn quái", "Choose Monster"],
+            ["Điểm danh", "Attendance"],
+            ["⇅ Sắp xếp:", "⇅ Sort:"],
+            ["Mặc định", "Default"],
+            ["Tên A → Z", "Name A → Z"],
+            ["Điểm cao → thấp", "Points High → Low"],
+            ["Điểm thấp → cao", "Points Low → High"],
+            ["Thiết lập lại điểm", "Reset points"],
+            ["🗑️ Xóa lớp riêng này", "🗑️ Delete this standalone class"],
+            ["Chọn tất cả có mặt", "Select all present"],
+            ["Bỏ chọn", "Clear selection"],
+            ["+1 điểm cho nhóm đã chọn", "+1 point for selected"],
+            ["-1 điểm cho nhóm đã chọn", "-1 point for selected"],
+            ["Xong điểm danh", "Done attendance"],
+            ["Xong chọn quái", "Done"],
+            ["Chia nhóm hoạt động trên lớp", "Divide class into activity groups"],
+            ["👥 Thiết Lập Chia Nhóm (Groups)", "👥 Group Setup (Groups)"],
+            ["✕ Đóng chế độ nhóm", "✕ Close group mode"],
+            ["Số Nhóm / Groups:", "Number of Groups:"],
+            ["Thành viên:", "Members per group:"],
+            ["✨ Tạo", "✨ Create"],
+            ["🎯 Bảng Chia Nhóm Đang Hoạt Động", "🎯 Active Groups Board"],
+            ["Bấm vào quả trứng hoặc quái vật bên dưới để vào Group 1", "Tap an egg or monster below to assign to Group 1"],
+            ["↺ Xếp lại thành viên", "↺ Reassign members"],
+            ["✕ Thoát nhóm", "✕ Exit groups"],
+            ["Thêm học sinh siêu tốc", "Quick-add students"],
+            ["Nhập Danh Sách Học Sinh", "Import Student List"],
+            ["+ Thêm Danh Sách Vào Lớp", "+ Add List to Class"],
+            ["Báo cáo tổng hợp", "Summary Report"],
+            ["Xuất Excel Bảng Điểm (Cao → Thấp)", "Export Points to Excel (High → Low)"],
+            ["Tên Trung tâm / Giáo viên", "Center / Teacher Name"],
+            ["Tên Lớp học", "Class Name"],
+            ["📥 Xuất File Excel Điểm Lớp (.xlsx)", "📥 Export Class Points (.xlsx)"],
+            ["Tùy chỉnh lớp học", "Class Customization"],
+            ["Cài Đặt Trứng Nở, Sửa Tên & Tên Tiếng Anh", "Hatch Milestones, Edit Names & English Names"],
+            ["🐣 Nở con nhỏ:", "🐣 Baby hatch:"],
+            ["🌟 Lớn lên:", "🌟 Adult grow:"],
+            ["Danh Sách Học Sinh", "Student List"],
+            ["Chưa có học sinh nào được chọn.", "No student selected yet."],
+            ["👤 THÔNG TIN HỌC SINH", "👤 STUDENT INFORMATION"],
+            ["Đánh Giá Kỹ Năng Nói (Speaking Test)", "Speaking Test Evaluation"],
+            ["Nhận xét Tiếng Việt (Vietnamese)", "Vietnamese Comment (Optional)"],
+            ["Mọi thay đổi tự động lưu lên Firebase sau 1,5 giây ngừng gõ.", "All changes auto-save to Firebase 1.5s after you stop typing."],
+            ["Lưu & Xuất Ảnh Phiếu", "Save & Export Report Card"],
+            ["Lưu Ngay & Ghi Mốc Lịch Sử", "Save Now & Record History"],
+            ["Đổi tên & mật khẩu", "Edit Name & Password"],
+            ["Quản lý Trung tâm", "Manage Centers"],
+            ["QL Giáo viên & Phân quyền", "Manage Teachers & Roles"],
+            ["Khu vực Nội bộ & Tích điểm", "Staff Portal & Points"],
+            ["Đăng Nhập Hệ Thống", "System Sign In"],
+            ["+ Tạo Nick GV", "+ Create Teacher ID"],
+            ["Giáo Viên", "Teacher"],
+            ["Quản Trị", "Manager / Admin"],
+            ["Tên đăng nhập (Nick tài khoản)", "Username (Teacher Account ID)"],
+            ["Mật khẩu (Mặc định là ngày sinh hoặc MK tự tạo)", "Password (Default is DOB or custom password)"],
+            ["Đăng Nhập Giáo Viên →", "Sign In as Teacher →"],
+            ["Mật khẩu Quản trị viên (Admin)", "Master Admin Password"],
+            ["Đăng Nhập Quản Trị Viên →", "Sign In as Admin →"],
+            ["Hủy", "Cancel"],
+            ["Hủy bỏ", "Cancel"],
+            ["Đồng ý", "Confirm"],
+            ["Đã hiểu", "Got it"],
+            ["Xác nhận thao tác", "Confirm Action"],
+            ["Gán loài quái cố định cho quả trứng", "Assign default monster species to egg"],
+            ["Chọn một quái vật trưởng thành bên dưới. Quả trứng của học sinh sẽ nở đúng thành trứng quái nhỏ và lớn lên thành quái vật này!", "Pick an adult monster below. The student's egg will hatch into its baby monster egg and grow into this monster!"],
+            ["Lưu độc lập theo lớp", "Saved independently per class"],
+            ["✅ Lưu độc lập theo lớp", "✅ Saved independently per class"]
+        ]);
+
+        const VI_PLACEHOLDERS_TO_EN = new Map([
+            ["Gõ chữ cái đầu (VD: K, E, 5...) để lọc ngay...", "Type first letter/number (e.g., K, E, 5...) to filter..."],
+            ["Chọn hoặc gõ chữ cái/số đầu của lớp...", "Select or type first letter/number of class..."],
+            ["Nhập tên đăng nhập (VD: Thầy Thịnh Việt Hoàng hoặc nick của bạn)...", "Enter username (e.g., mimi or your teacher ID)..."],
+            ["Nhập mật khẩu...", "Enter password..."],
+            ["Nhập mật khẩu Admin...", "Enter Admin password..."],
+            ["Ví dụ:
+Nguyễn Đăng Anh - Leo
+Trần Khánh Linh - Anna
+Lê Bảo Linh", "Example:
+Nguyen Dang Anh - Leo
+Tran Khanh Linh - Anna
+Le Bao Linh"]
+        ]);
+
+        const originalTextNodeCache = new WeakMap();
+        const originalPlaceholderCache = new WeakMap();
+        let isApplyingDomI18n = false;
+
+        function translateDynamicStringToEn(str) {
+            if (!str) return str;
+            const trimmed = str.trim();
+            if (VI_TO_EN_EXACT_MAP.has(trimmed)) {
+                return str.replace(trimmed, VI_TO_EN_EXACT_MAP.get(trimmed));
+            }
+            // Dynamic patterns
+            let out = str;
+            out = out.replace(/Có mặt:\s*(\d+)\/(\d+)\s*\(Vắng:\s*(\d+)\)/g, "Present: $1/$2 (Absent: $3)");
+            out = out.replace(/🐣 Nhỏ:\s*(\d+)\s*•\s*🌟 Lớn:\s*(\d+)\s*điểm/g, "🐣 Baby: $1 • 🌟 Adult: $2 pts");
+            out = out.replace(/\((\d+)\s*lớp\)/g, "($1 classes)");
+            out = out.replace(/(\d+)\s*tuổi/g, "$1 yrs");
+            out = out.replace(/--\s*tuổi/g, "-- yrs");
+            out = out.replace(/Chưa có học sinh nào trong danh sách tích điểm\./g, "No students in this class points list yet.");
+            out = out.replace(/Lớp chưa có học sinh\. Hãy dán danh sách họ tên ở khung bên dưới!/g, "No students in this class yet. Paste student names below!");
+            out = out.replace(/Chỉnh sửa trực tiếp tên hiển thị,\s*Tên Tiếng Anh \(English Name\),\s*ngày sinh hoặc điểm số:/g, "Edit display name, English Name, birthday, or points directly:");
+            out = out.replace(/Dán danh sách họ và tên \(có thể kèm\s*-\s*Tên Tiếng Anh,\s*mỗi bạn 1 dòng\)\. Hệ thống tự lấy tên gọi & tự đánh số nếu trùng\./g, "Paste full names (optionally with - English Name, one per line). Auto-extracts call names & numbers duplicates.");
+            out = out.replace(/Click chuột trái \(\+1 điểm\) • Click chuột phải \(-1 điểm\)/g, "Left-click (+1 pt) • Right-click (-1 pt)");
+            out = out.replace(/☁️ Đã lưu độc lập lúc /g, "☁️ Saved at ");
+            out = out.replace(/✅ Đã lưu trên máy/g, "✅ Saved locally");
+            out = out.replace(/⏳ Đang lưu điểm lớp\.\.\./g, "⏳ Saving class points...");
+            out = out.replace(/✓ Đang mở/g, "✓ Active");
+            out = out.replace(/⭐ Lớp riêng/g, "⭐ Standalone");
+            out = out.replace(/Chưa ghi chương trình/g, "No curriculum set");
+            out = out.replace(/👉 Lần bấm tiếp theo vào quả trứng\/quái vật sẽ xếp vào:\s*(.+?)\s*\((\d+)\/(\d+)\s*thành viên\)/g, "👉 Next tap on an egg/monster assigns to: $1 ($2/$3 members)");
+            out = out.replace(/✅ Tất cả các nhóm đã đủ số lượng thành viên tối đa!/g, "✅ All groups have reached maximum capacity!");
+            out = out.replace(/Chưa có thành viên\./g, "No members yet.");
+            out = out.replace(/🏁 Kết thúc \(Cập nhật điểm (Group \d+)\)/g, "🏁 Finish (Update $1 points)");
+            out = out.replace(/Đã chọn:\s*(\d+)\s*học sinh có mặt/g, "Selected: $1 present students");
+            out = out.replace(/🕒 Đang ở chế độ Điểm danh: Chạm vào thẻ học sinh để chuyển đổi giữa Có mặt và Vắng hôm nay\./g, "🕒 Attendance Mode: Tap a student card to toggle between Present and Absent today.");
+            out = out.replace(/💡 Khi ấn Tạo, các khung trắng Group 1, 2\.\.\. sẽ hiện ra\. Bấm vào quả trứng hoặc quái vật bên dưới để xếp lần lượt vào từng nhóm\./g, "💡 Click Create to open Group cards. Tap eggs/monsters below to assign students sequentially.");
+            return out;
+        }
+
+        function applyFullDomI18n(lang) {
+            if (isApplyingDomI18n) return;
+            isApplyingDomI18n = true;
+            try {
+                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+                let node;
+                while ((node = walker.nextNode())) {
+                    const parentTag = node.parentElement?.tagName;
+                    if (!parentTag || parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
+                    // Skip user data names inside student cards / dropdown items
+                    if (node.parentElement?.closest("#dojoSettingsStudentsTable") && !node.nodeValue.includes("tuổi") && !node.nodeValue.includes("Chưa có")) continue;
+
+                    const curVal = node.nodeValue;
+                    if (!curVal || !curVal.trim()) continue;
+
+                    if (lang === "en") {
+                        if (!originalTextNodeCache.has(node)) {
+                            originalTextNodeCache.set(node, curVal);
+                        }
+                        const orig = originalTextNodeCache.get(node);
+                        const translated = translateDynamicStringToEn(orig);
+                        if (translated !== curVal) {
+                            node.nodeValue = translated;
+                        }
+                    } else {
+                        if (originalTextNodeCache.has(node)) {
+                            const orig = originalTextNodeCache.get(node);
+                            if (orig && node.nodeValue !== orig) {
+                                node.nodeValue = orig;
+                            }
+                        }
+                    }
+                }
+
+                // Translate <option> elements
+                document.querySelectorAll("select option").forEach(opt => {
+                    if (lang === "en") {
+                        if (!originalTextNodeCache.has(opt)) originalTextNodeCache.set(opt, opt.textContent);
+                        opt.textContent = translateDynamicStringToEn(originalTextNodeCache.get(opt));
+                    } else if (originalTextNodeCache.has(opt)) {
+                        opt.textContent = originalTextNodeCache.get(opt);
+                    }
+                });
+
+                // Translate input/textarea placeholders
+                document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+                    if (lang === "en") {
+                        if (!originalPlaceholderCache.has(el)) originalPlaceholderCache.set(el, el.getAttribute("placeholder"));
+                        const origPh = originalPlaceholderCache.get(el);
+                        if (VI_PLACEHOLDERS_TO_EN.has(origPh)) {
+                            el.setAttribute("placeholder", VI_PLACEHOLDERS_TO_EN.get(origPh));
+                        }
+                    } else if (originalPlaceholderCache.has(el)) {
+                        el.setAttribute("placeholder", originalPlaceholderCache.get(el));
+                    }
+                });
+            } finally {
+                isApplyingDomI18n = false;
+            }
+        }
+
+        const domI18nObserver = new MutationObserver(() => {
+            if (currentAppLang === "en" && !isApplyingDomI18n) {
+                applyFullDomI18n("en");
+            }
+        });
+        domI18nObserver.observe(document.body, { childList: true, subtree: true });
+
         window.setAppLanguage = function(lang) {
             currentAppLang = (lang === "en") ? "en" : "vi";
             localStorage.setItem("ipro_app_lang_v1", currentAppLang);
@@ -8291,6 +8579,10 @@
                 renderDojoHorizontalClasses();
                 renderDojoWorkspace();
             }
+            if (!$id("staffDashboardView")?.classList.contains("hidden")) {
+                renderStaffDashboard();
+            }
+            applyFullDomI18n(currentAppLang);
         };
 
         // Khởi chạy ứng dụng
