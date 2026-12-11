@@ -4533,10 +4533,8 @@
             if (currentSessionRole === "foreign_teacher") {
                 const teacher = (coreState.teachers || []).find(t => t.id === loggedInTeacherId);
                 const allowedCenters = new Set((teacher?.assignedCenters || []).map(c => c.trim()));
-                const allowedClassIds = new Set(teacher?.assignedClassIds || []);
                 return (coreState.classes || []).filter(c =>
-                    allowedCenters.has((c.centerName || coreState.centerName || "").trim()) ||
-                    allowedClassIds.has(c.id)
+                    allowedCenters.has((c.centerName || coreState.centerName || "").trim())
                 );
             }
             if (currentSessionRole === "teacher") {
@@ -6578,7 +6576,7 @@
             teacher.role = newRole;
             teacher.canViewHistory = canViewHist;
             teacher.canDeleteStudents = canDelSt;
-            teacher.assignedClassIds = checkedClasses;
+            teacher.assignedClassIds = (newRole === "foreign_teacher" || newRole === "dept_head" || newRole === "independent_teacher") ? [] : checkedClasses;
             teacher.assignedCenters = Array.from(finalCenters);
 
             markTeacherRecentlySaved(teacher.id);
