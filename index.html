@@ -478,63 +478,13 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <!-- Cột trái (5 phần): Tìm chọn Trung tâm -> Danh sách giáo viên của Trung tâm đó -> Tạo tài khoản mới -->
+            <!-- Cột trái (5 phần): 1. Tạo tài khoản mới (TRÊN CÙNG) -> 2. Lọc Trung tâm -> 3. Danh sách toàn bộ Nick A-Z -->
             <div class="lg:col-span-5 space-y-4">
-                <!-- Bước 1 & 2: Tìm kiếm Trung tâm (A-Z) & Danh sách Giáo viên thuộc Trung tâm đó -->
-                <div class="bg-white/95 backdrop-blur-sm p-4 sm:p-5 rounded-[26px] border-2 border-amber-200 soft-shadow space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h4 class="text-xs font-black uppercase text-amber-900">🏢 1. Chọn Trung Tâm Quản Lý</h4>
-                        <span id="tmAccessibleCentersCount" class="text-[11px] font-bold text-slate-500"></span>
-                    </div>
-
-                    <!-- Trạng thái A: Ô tìm kiếm Trung tâm (hiện khi chưa chọn hoặc khi bấm đổi trung tâm) -->
-                    <div id="tmCenterSearchBox" class="relative">
-                        <div class="relative flex items-center">
-                            <span class="absolute left-3.5 text-amber-600 font-bold pointer-events-none">🔍</span>
-                            <input type="text" id="tmCenterSearchInput"
-                                onfocus="openTmCenterSearchDropdown()"
-                                oninput="renderTmCenterSearchDropdown()"
-                                autocomplete="off"
-                                placeholder="Gõ tên hoặc ký tự trong tên Trung tâm (để trống hiện A-Z)..."
-                                class="w-full min-h-[44px] pl-10 pr-8 py-2 rounded-xl border-2 border-amber-300 focus:border-amber-500 focus:outline-none bg-amber-50/40 focus:bg-white font-bold text-slate-900 text-xs sm:text-sm">
-                            <button type="button" onclick="openTmCenterSearchDropdown()" class="absolute right-2 w-7 h-7 rounded-lg text-amber-700 hover:bg-amber-100 font-black flex items-center justify-center">▾</button>
-                        </div>
-                        <div id="tmCenterSearchDropdown" class="hidden mt-1.5 bg-white rounded-2xl shadow-xl border-2 border-amber-300 max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
-                    </div>
-
-                    <!-- Trạng thái B: Khung hiển thị Trung tâm đã chọn (thay thế ô tìm kiếm, bấm vào để đổi trung tâm khác) -->
-                    <div id="tmSelectedCenterChip" class="hidden">
-                        <button type="button" onclick="switchBackToTmCenterSearch()"
-                            title="Bấm vào đây để tìm và đổi sang Trung tâm khác"
-                            class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md flex items-center justify-between gap-2 text-left transition-all">
-                            <div class="min-w-0">
-                                <span class="text-[10px] font-black uppercase text-amber-100 block">Trung tâm đang chọn (Bấm để đổi)</span>
-                                <span id="tmSelectedCenterNameText" class="text-sm font-black truncate block">TRUNG TÂM ANH NGỮ IPRO</span>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-xl bg-white/20 text-white text-[11px] font-extrabold shrink-0">Đổi ▾</span>
-                        </button>
-                    </div>
-
-                    <!-- Danh sách Giáo viên thuộc Trung tâm đã chọn -->
-                    <div id="tmCenterTeachersSection" class="hidden pt-2 border-t border-slate-100 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-xs font-black uppercase text-slate-700">👩‍🏫 2. Giáo viên thuộc Trung tâm này</h4>
-                        </div>
-                        <div class="relative">
-                            <input type="text" id="teacherSearchInput" oninput="onTeacherSearchInput()" autocomplete="off"
-                                placeholder="🔍 Lọc nhanh tên giáo viên trong trung tâm..."
-                                class="w-full min-h-[40px] pl-3.5 pr-8 py-1.5 rounded-xl border border-purple-200 focus:border-purple-500 focus:outline-none bg-slate-50 focus:bg-white font-bold text-slate-800 text-xs">
-                            <button type="button" id="clearTeacherSearchBtn" onclick="clearTeacherSearch()" class="hidden absolute right-2 top-1 w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 font-bold flex items-center justify-center">✕</button>
-                        </div>
-                        <div id="adminTeachersList" class="space-y-2 max-h-[44vh] overflow-y-auto pr-1"></div>
-                    </div>
-                </div>
-
-                <!-- Tạo tài khoản Giáo viên mới (gắn vào Trung tâm đang quản lý) -->
+                <!-- 1. Tạo tài khoản Giáo viên mới (Đặt lên trên cùng) -->
                 <div class="bg-white/95 backdrop-blur-sm p-4 sm:p-5 rounded-[26px] border-2 border-purple-200 soft-shadow space-y-3">
                     <h4 class="font-display text-sm sm:text-base font-extrabold text-purple-950">+ Tạo Tài Khoản Giáo Viên Mới</h4>
                     <div>
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1">Họ và tên Giáo viên</label>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">Tên Nick tài khoản Giáo viên</label>
                         <input type="text" id="newTeacherNameInput" placeholder="VD: Cô Nguyễn Thu Hà / Mr. John" class="w-full min-h-[42px] px-3.5 py-1.5 rounded-xl border border-purple-200 bg-[#FAF9FF] focus:bg-white font-bold text-sm">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -554,6 +504,56 @@
                     <button type="button" onclick="adminCreateNewTeacher()" class="w-full min-h-[44px] py-2 rounded-full cta-btn-purple text-white font-black text-xs sm:text-sm">
                         + Tạo Tài Khoản Giáo Viên
                     </button>
+                </div>
+
+                <!-- 2. Lọc theo Trung tâm (A-Z) & Danh sách toàn bộ Nick Giáo viên (A-Z) -->
+                <div class="bg-white/95 backdrop-blur-sm p-4 sm:p-5 rounded-[26px] border-2 border-amber-200 soft-shadow space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-black uppercase text-amber-900">🏢 Lọc Theo Trung Tâm (Không bắt buộc)</h4>
+                        <span id="tmAccessibleCentersCount" class="text-[11px] font-bold text-slate-500"></span>
+                    </div>
+
+                    <!-- Trạng thái A: Ô tìm kiếm Trung tâm (mặc định chưa chọn -> hiện toàn bộ danh sách nick A-Z bên dưới) -->
+                    <div id="tmCenterSearchBox" class="relative">
+                        <div class="relative flex items-center">
+                            <span class="absolute left-3.5 text-amber-600 font-bold pointer-events-none">🔍</span>
+                            <input type="text" id="tmCenterSearchInput"
+                                onfocus="openTmCenterSearchDropdown()"
+                                oninput="renderTmCenterSearchDropdown()"
+                                autocomplete="off"
+                                placeholder="Tìm Trung tâm để lọc (để trống hiện tất cả A-Z)..."
+                                class="w-full min-h-[42px] pl-10 pr-8 py-1.5 rounded-xl border-2 border-amber-300 focus:border-amber-500 focus:outline-none bg-amber-50/40 focus:bg-white font-bold text-slate-900 text-xs sm:text-sm">
+                            <button type="button" onclick="openTmCenterSearchDropdown()" class="absolute right-2 w-7 h-7 rounded-lg text-amber-700 hover:bg-amber-100 font-black flex items-center justify-center">▾</button>
+                        </div>
+                        <div id="tmCenterSearchDropdown" class="hidden mt-1.5 bg-white rounded-2xl shadow-xl border-2 border-amber-300 max-h-52 overflow-y-auto divide-y divide-slate-100"></div>
+                    </div>
+
+                    <!-- Trạng thái B: Khung hiển thị Trung tâm đang lọc (bấm vào để đổi hoặc bỏ lọc xem tất cả) -->
+                    <div id="tmSelectedCenterChip" class="hidden">
+                        <button type="button" onclick="switchBackToTmCenterSearch()"
+                            title="Bấm vào đây để đổi Trung tâm hoặc xem tất cả"
+                            class="w-full min-h-[46px] px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md flex items-center justify-between gap-2 text-left transition-all">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-black uppercase text-amber-100 block">Đang lọc theo Trung tâm (Bấm để đổi)</span>
+                                <span id="tmSelectedCenterNameText" class="text-xs sm:text-sm font-black truncate block">TRUNG TÂM ANH NGỮ IPRO</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl bg-white/20 text-white text-[11px] font-extrabold shrink-0">Đổi / Tất cả ▾</span>
+                        </button>
+                    </div>
+
+                    <!-- Danh sách toàn bộ Nick Giáo viên xếp theo A-Z (luôn hiển thị, tự động lọc nếu đã chọn Trung tâm) -->
+                    <div id="tmCenterTeachersSection" class="pt-2 border-t border-slate-100 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h4 id="tmTeachersListHeading" class="text-xs font-black uppercase text-slate-700">👩‍🏫 Danh Sách Nick Giáo Viên (A → Z)</h4>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="teacherSearchInput" oninput="onTeacherSearchInput()" autocomplete="off"
+                                placeholder="🔍 Gõ tên nick để lọc nhanh..."
+                                class="w-full min-h-[40px] pl-3.5 pr-8 py-1.5 rounded-xl border border-purple-200 focus:border-purple-500 focus:outline-none bg-slate-50 focus:bg-white font-bold text-slate-800 text-xs">
+                            <button type="button" id="clearTeacherSearchBtn" onclick="clearTeacherSearch()" class="hidden absolute right-2 top-1 w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 font-bold flex items-center justify-center">✕</button>
+                        </div>
+                        <div id="adminTeachersList" class="space-y-2 max-h-[46vh] overflow-y-auto pr-1"></div>
+                    </div>
                 </div>
             </div>
 
@@ -971,8 +971,10 @@
             <!-- Luồng 1: Giáo viên / Trưởng phòng / GV Nước Ngoài / GV Tự do -->
             <div id="loginFlowTeacher" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">Chọn tên Giáo viên</label>
-                    <select id="loginTeacherSelect" class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-extrabold text-slate-800 shadow-xs"></select>
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">Tên đăng nhập (Nick tài khoản)</label>
+                    <input type="text" id="loginTeacherUsernameInput" onkeydown="if(event.key==='Enter') verifyTeacherRoleLogin()" autocomplete="off"
+                        placeholder="Nhập tên đăng nhập (VD: Thầy Thịnh Việt Hoàng hoặc nick của bạn)..."
+                        class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-extrabold text-slate-800 shadow-xs">
                 </div>
                 <div>
                     <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">Mật khẩu (Mặc định là ngày sinh hoặc MK tự tạo)</label>
@@ -990,8 +992,8 @@
                     🥚 Dành cho thầy/cô dạy ngoài trung tâm muốn tạo tài khoản & mật khẩu riêng để dùng bảng <strong>Điểm Tích Lũy Giờ Học</strong>.
                 </div>
                 <div>
-                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1">Họ và tên Giáo viên (Hiển thị khi đăng nhập)</label>
-                    <input type="text" id="regTeacherNameInput" placeholder="VD: Cô Trần Minh Anh" class="w-full min-h-[46px] px-4 py-2 rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none bg-white font-bold text-slate-800">
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1">Tên đăng nhập (Nick dùng để đăng nhập)</label>
+                    <input type="text" id="regTeacherNameInput" placeholder="VD: Cô Trần Minh Anh (hoặc minhanh95)" class="w-full min-h-[46px] px-4 py-2 rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none bg-white font-bold text-slate-800">
                 </div>
                 <div>
                     <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1">Tạo Mật khẩu đăng nhập</label>
@@ -1024,31 +1026,42 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- MODAL ĐỔI MẬT KHẨU CÁ NHÂN (GIÁO VIÊN & TRƯỞNG PHÒNG)                     -->
+    <!-- MODAL TÀI KHOẢN CÁ NHÂN: ĐỔI TÊN HIỂN THỊ & ĐỔI MẬT KHẨU RIÊNG             -->
     <!-- ========================================================================= -->
     <div id="changeOwnPassModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-amber-200">
             <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-                <h3 class="text-lg font-black text-slate-900">🔑 Đổi Mật Khẩu Cá Nhân</h3>
+                <div>
+                    <span class="text-[10px] font-black uppercase text-amber-600">Bảo mật riêng tư cá nhân</span>
+                    <h3 class="text-lg font-black text-slate-900">👤 Đổi Tên & Mật Khẩu Cá Nhân</h3>
+                </div>
                 <button type="button" onclick="closeChangeOwnPassModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-bold">✕</button>
             </div>
             <div class="space-y-3.5">
-                <div>
-                    <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Mật khẩu hiện tại</label>
-                    <input type="password" id="ownOldPassInput" placeholder="Nhập mật khẩu hiện tại..." class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+                <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900 space-y-1">
+                    <div>🆔 <strong>Tên Nick đăng nhập gốc:</strong> <span id="ownAccountLoginNickLabel" class="font-mono font-black text-sky-800"></span></div>
+                    <div class="text-[11px] text-sky-700">Tên hiển thị bên dưới chỉ hiển thị với riêng bạn; Admin vẫn chỉ quản lý theo Tên Nick gốc.</div>
                 </div>
                 <div>
-                    <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Mật khẩu mới</label>
-                    <input type="password" id="ownNewPassInput" placeholder="Ít nhất 4 ký tự..." class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+                    <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Tên hiển thị cá nhân của bạn</label>
+                    <input type="text" id="ownDisplayNameInput" placeholder="Nhập tên hiển thị bạn muốn..." class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-sky-300 bg-sky-50/30 focus:bg-white font-bold text-slate-900">
+                </div>
+                <div class="pt-2 border-t border-slate-100">
+                    <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Mật khẩu hiện tại (Bắt buộc nếu đổi MK)</label>
+                    <input type="password" id="ownOldPassInput" placeholder="Nhập mật khẩu hiện tại..." class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Mật khẩu mới (Để trống nếu chỉ đổi tên)</label>
+                    <input type="password" id="ownNewPassInput" placeholder="Ít nhất 4 ký tự..." class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 font-bold">
                 </div>
                 <div>
                     <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Xác nhận mật khẩu mới</label>
-                    <input type="password" id="ownConfirmPassInput" placeholder="Nhập lại mật khẩu mới..." class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold">
+                    <input type="password" id="ownConfirmPassInput" placeholder="Nhập lại mật khẩu mới..." class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 font-bold">
                 </div>
                 <div id="ownPassErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
                 <div class="pt-2 flex gap-2">
                     <button type="button" onclick="closeChangeOwnPassModal()" class="flex-1 min-h-[46px] py-2.5 rounded-xl bg-slate-100 font-bold text-sm text-slate-700">Hủy</button>
-                    <button type="button" onclick="confirmChangeOwnPassword()" class="flex-1 min-h-[46px] py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shadow-sm">Lưu Mật Khẩu</button>
+                    <button type="button" onclick="confirmChangeOwnPassword()" class="flex-1 min-h-[46px] py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shadow-sm">💾 Lưu Thay Đổi</button>
                 </div>
             </div>
         </div>
@@ -1465,7 +1478,7 @@
                 <div class="flex flex-wrap items-center gap-2.5">
                     <button type="button" id="btnModeChoiceOwnPass" onclick="openChangeOwnPassModal()" class="hidden min-h-[42px] px-4 py-2 rounded-full bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border-[1.5px] border-[#FCD34D] font-extrabold text-xs sm:text-[13px] inline-flex items-center gap-1.5 shadow-xs transition-all whitespace-nowrap">
                         <span>🔑</span>
-                        <span>Đổi mật khẩu cá nhân</span>
+                        <span>Đổi tên & mật khẩu</span>
                     </button>
                     <button type="button" id="btnModeChoiceManageCenters" onclick="openCenterManagerModal()" class="hidden min-h-[42px] px-4 py-2 rounded-full cta-btn-amber text-white font-extrabold text-xs sm:text-[13px] inline-flex items-center gap-1.5 transition-all whitespace-nowrap">
                         <span>🏢</span>
@@ -1933,7 +1946,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="btnTeacherChangeOwnPass" onclick="openChangeOwnPassModal()" class="hidden min-h-[40px] px-3.5 py-1.5 rounded-full bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] font-extrabold text-xs inline-flex items-center gap-1.5 transition-all whitespace-nowrap">
                     <span>🔑</span>
-                    <span>Đổi mật khẩu cá nhân</span>
+                    <span>Đổi tên & mật khẩu</span>
                 </button>
                 <button type="button" id="btnDashManageCenters" onclick="openCenterManagerModal()" class="hidden min-h-[40px] px-3.5 py-1.5 rounded-full cta-btn-amber text-white font-extrabold text-xs inline-flex items-center gap-1.5 transition-all whitespace-nowrap">
                     <span>🏢 Quản lý Trung tâm</span>
@@ -2616,6 +2629,7 @@
                     return {
                         id: t.id || ("teacher-auto-" + idx),
                         name: t.name || ("Giáo viên " + (idx + 1)),
+                        displayName: t.displayName || "",
                         dob: t.dob || "01/01/1995",
                         password: t.password || normalizeDateDigits(t.dob || "01/01/1995") || "01011995",
                         role: normalizedRole,
@@ -2731,6 +2745,11 @@
             return (bytes / 1024).toFixed(1);
         }
 
+        function getTeacherSelfDisplayName(t) {
+            if (!t) return "Giáo viên";
+            return (t.displayName && String(t.displayName).trim()) ? String(t.displayName).trim() : t.name;
+        }
+
         function getCurrentActorInfo() {
             if (currentSessionRole === "admin") {
                 return { name: "Quản trị viên (Admin)", roleLabel: "Admin" };
@@ -2742,7 +2761,8 @@
                     ? "Giáo viên nước ngoài"
                     : (t?.role === "independent_teacher" ? "Giáo viên tự do" : "Giáo viên"));
             return {
-                name: t?.name || "Giáo viên",
+                name: getTeacherSelfDisplayName(t),
+                nickName: t?.name || "Giáo viên",
                 roleLabel: roleLabel
             };
         }
@@ -4251,23 +4271,7 @@
         // ĐĂNG NHẬP HỆ THỐNG, TỰ ĐĂNG KÝ NICK TÍCH ĐIỂM & PHÂN QUYỀN
         // =========================================================================
         window.openStaffLoginModal = function() {
-            const teacherSel = $id("loginTeacherSelect");
-            if (!coreState.teachers || coreState.teachers.length === 0) {
-                teacherSel.innerHTML = `<option value="">Chưa có giáo viên nào được tạo</option>`;
-            } else {
-                const sortedTeachers = [...coreState.teachers].sort((a, b) =>
-                    String(a.name || "").localeCompare(String(b.name || ""), "vi")
-                );
-                teacherSel.innerHTML = sortedTeachers.map(t => {
-                    const roleBadge = t.role === "foreign_teacher"
-                        ? " [Foreign Teacher]"
-                        : (t.role === "dept_head"
-                            ? " [Trưởng phòng]"
-                            : (t.role === "independent_teacher" ? " [Tích điểm]" : ""));
-                    return `<option value="${t.id}">${t.name}${roleBadge}</option>`;
-                }).join("");
-            }
-
+            if ($id("loginTeacherUsernameInput")) $id("loginTeacherUsernameInput").value = "";
             if ($id("loginTeacherPassInput")) $id("loginTeacherPassInput").value = "";
             if ($id("loginAdminPassInput")) $id("loginAdminPassInput").value = "";
             if ($id("regTeacherNameInput")) $id("regTeacherNameInput").value = "";
@@ -4279,6 +4283,7 @@
 
             switchStaffLoginTab("teacher");
             $id("staffLoginModal")?.classList.remove("hidden");
+            setTimeout(() => $id("loginTeacherUsernameInput")?.focus(), 80);
         };
 
         window.closeStaffLoginModal = function() {
@@ -4359,8 +4364,8 @@
         };
 
         window.verifyTeacherRoleLogin = async function() {
-            const teacherId = $id("loginTeacherSelect")?.value;
-            const passInput = $id("loginTeacherPassInput")?.value.trim();
+            const rawUsername = ($id("loginTeacherUsernameInput")?.value || "").trim();
+            const passInput = ($id("loginTeacherPassInput")?.value || "").trim();
             const errBox = $id("loginTeacherError");
             errBox?.classList.add("hidden");
 
@@ -4371,9 +4376,21 @@
                 return;
             }
 
-            const teacher = (coreState.teachers || []).find(t => t.id === teacherId);
+            if (!rawUsername) {
+                errBox.textContent = "⚠️ Vui lòng nhập tên đăng nhập (Nick tài khoản)!";
+                errBox?.classList.remove("hidden");
+                return;
+            }
+
+            const lowerUser = rawUsername.toLowerCase();
+            const teacher = (coreState.teachers || []).find(t =>
+                String(t.name || "").trim().toLowerCase() === lowerUser ||
+                (t.displayName && String(t.displayName).trim().toLowerCase() === lowerUser)
+            );
+
             if (!teacher) {
-                errBox.textContent = "⚠️ Vui lòng chọn tên Giáo viên!";
+                recordLoginAttemptResult("teacher", false);
+                errBox.textContent = checkRateLimit("teacher") || "⚠️ Tên đăng nhập hoặc mật khẩu chưa chính xác!";
                 errBox?.classList.remove("hidden");
                 return;
             }
@@ -4393,9 +4410,9 @@
                     window.setAppLanguage("en");
                 }
 
-                // Nếu là Giáo viên tự do (chỉ dùng tích điểm) -> mở thẳng màn hình Điểm tích lũy
+                const selfName = getTeacherSelfDisplayName(teacher);
                 if (currentSessionRole === "independent_teacher") {
-                    showToast(`Xin chào ${teacher.name}!`, "🥚");
+                    showToast(`Xin chào ${selfName}!`, "🥚");
                     openDojoClassPointsPortal();
                     return;
                 }
@@ -4404,10 +4421,10 @@
                 const roleTag = currentSessionRole === "dept_head"
                     ? "Trưởng phòng"
                     : (currentSessionRole === "foreign_teacher" ? "Foreign Teacher" : "Giáo viên");
-                showToast(`Welcome ${teacher.name} (${roleTag})!`, currentSessionRole === "foreign_teacher" ? "🌍" : "👩‍🏫");
+                showToast(`Welcome ${selfName} (${roleTag})!`, currentSessionRole === "foreign_teacher" ? "🌍" : "👩‍🏫");
             } else {
                 recordLoginAttemptResult("teacher", false);
-                errBox.textContent = checkRateLimit("teacher") || "⚠️ Mật khẩu Giáo viên chưa chính xác. Vui lòng kiểm tra lại!";
+                errBox.textContent = checkRateLimit("teacher") || "⚠️ Tên đăng nhập hoặc mật khẩu chưa chính xác!";
                 errBox?.classList.remove("hidden");
             }
         };
@@ -4524,7 +4541,7 @@
             const teacher = !isAdmin ? (coreState.teachers || []).find(t => t.id === loggedInTeacherId) : null;
 
             if ($id("modeChoiceUserNameDisplay")) {
-                $id("modeChoiceUserNameDisplay").textContent = isAdmin ? "Quản trị viên (Admin)" : (teacher?.name || "Giáo viên");
+                $id("modeChoiceUserNameDisplay").textContent = isAdmin ? "Quản trị viên (Admin)" : getTeacherSelfDisplayName(teacher);
             }
             const roleBadge = $id("modeChoiceRoleBadge");
             if (roleBadge) {
@@ -4580,7 +4597,7 @@
             const isForeign = isForeignTeacher();
             const teacher = !isAdmin ? (coreState.teachers || []).find(t => t.id === loggedInTeacherId) : null;
 
-            $id("dashboardUserNameDisplay").textContent = isAdmin ? "Quản trị viên (Admin)" : (teacher?.name || "Giáo viên");
+            $id("dashboardUserNameDisplay").textContent = isAdmin ? "Quản trị viên (Admin)" : getTeacherSelfDisplayName(teacher);
             const badge = $id("dashboardRoleBadge");
             if (isAdmin) {
                 badge.textContent = "Admin Toàn Quyền";
@@ -4745,6 +4762,9 @@
 
         // Đóng dropdown khi bấm ra ngoài
         document.addEventListener("click", (e) => {
+            const tmBox = $id("tmCenterSearchBox");
+            const tmDd = $id("tmCenterSearchDropdown");
+            if (tmBox && tmDd && !tmBox.contains(e.target)) tmDd.classList.add("hidden");
             const wrap = $id("staffSmartClassPickerWrapper");
             const dd = $id("staffSmartClassDropdown");
             if (wrap && dd && !wrap.contains(e.target)) {
@@ -4898,6 +4918,11 @@
 
         window.openChangeOwnPassModal = function() {
             if (currentSessionRole === "admin" || !loggedInTeacherId) return;
+            const teacher = (coreState.teachers || []).find(t => t.id === loggedInTeacherId);
+            if (!teacher) return;
+
+            if ($id("ownAccountLoginNickLabel")) $id("ownAccountLoginNickLabel").textContent = teacher.name;
+            if ($id("ownDisplayNameInput")) $id("ownDisplayNameInput").value = getTeacherSelfDisplayName(teacher);
             if ($id("ownOldPassInput")) $id("ownOldPassInput").value = "";
             if ($id("ownNewPassInput")) $id("ownNewPassInput").value = "";
             if ($id("ownConfirmPassInput")) $id("ownConfirmPassInput").value = "";
@@ -4913,33 +4938,57 @@
             const teacher = (coreState.teachers || []).find(t => t.id === loggedInTeacherId);
             if (!teacher) return;
 
-            const oldPass = $id("ownOldPassInput")?.value.trim();
-            const newPass = $id("ownNewPassInput")?.value.trim();
-            const confirmPass = $id("ownConfirmPassInput")?.value.trim();
+            const newDisplayName = ($id("ownDisplayNameInput")?.value || "").trim();
+            const oldPass = ($id("ownOldPassInput")?.value || "").trim();
+            const newPass = ($id("ownNewPassInput")?.value || "").trim();
+            const confirmPass = ($id("ownConfirmPassInput")?.value || "").trim();
             const errBox = $id("ownPassErrorBox");
             errBox?.classList.add("hidden");
 
-            if (!(await matchPasswordFlexible(oldPass, teacher.password || teacher.dob))) {
-                errBox.textContent = "⚠️ Mật khẩu hiện tại chưa chính xác!";
-                errBox?.classList.remove("hidden");
-                return;
-            }
-            if (!newPass || newPass.length < 4) {
-                errBox.textContent = "⚠️ Mật khẩu mới phải có ít nhất 4 ký tự!";
-                errBox?.classList.remove("hidden");
-                return;
-            }
-            if (newPass !== confirmPass) {
-                errBox.textContent = "⚠️ Xác nhận mật khẩu mới chưa trùng khớp!";
+            if (!newDisplayName || newDisplayName.length < 2) {
+                errBox.textContent = "⚠️ Tên hiển thị cá nhân không được để trống!";
                 errBox?.classList.remove("hidden");
                 return;
             }
 
+            const wantsPasswordChange = newPass.length > 0 || confirmPass.length > 0;
+            if (wantsPasswordChange) {
+                if (!(await matchPasswordFlexible(oldPass, teacher.password || teacher.dob))) {
+                    errBox.textContent = "⚠️ Mật khẩu hiện tại chưa chính xác!";
+                    errBox?.classList.remove("hidden");
+                    return;
+                }
+                if (newPass.length < 4) {
+                    errBox.textContent = "⚠️ Mật khẩu mới phải có ít nhất 4 ký tự!";
+                    errBox?.classList.remove("hidden");
+                    return;
+                }
+                if (newPass !== confirmPass) {
+                    errBox.textContent = "⚠️ Xác nhận mật khẩu mới chưa trùng khớp!";
+                    errBox?.classList.remove("hidden");
+                    return;
+                }
+            }
+
             const snapBefore = createCoreSnapshot(coreState);
-            teacher.password = await sha256Hex(newPass);
-            const logged = recordAuditLog(`Nhân sự "${teacher.name}" tự thay đổi mật khẩu cá nhân`, snapBefore);
+            teacher.displayName = newDisplayName;
+            if (wantsPasswordChange) {
+                teacher.password = await sha256Hex(newPass);
+            }
+
+            const logged = recordAuditLog(
+                wantsPasswordChange
+                    ? `Nhân sự "${teacher.name}" cập nhật thông tin & mật khẩu cá nhân`
+                    : `Nhân sự "${teacher.name}" cập nhật tên hiển thị cá nhân`,
+                snapBefore
+            );
             closeChangeOwnPassModal();
-            await persistAllSegments(true, "Đã cập nhật mật khẩu cá nhân mới!", { syncMain: true, syncAudit: logged, syncRestore: false });
+            openStaffModeChoiceScreen();
+            await persistAllSegments(
+                true,
+                wantsPasswordChange ? "Đã cập nhật tên hiển thị & mật khẩu cá nhân!" : "Đã cập nhật tên hiển thị cá nhân!",
+                { syncMain: true, syncAudit: logged, syncRestore: false }
+            );
         };
 
         window.selectStaffStudent = async function(studentId) {
@@ -5954,6 +6003,22 @@
             return (coreState.classes || []).some(c => classIds.has(c.id) && (c.centerName || "").trim() === target);
         }
 
+        function getAccessibleTeachersListAZ() {
+            const allTeachers = [...(coreState.teachers || [])].sort((a, b) =>
+                String(a.name || "").localeCompare(String(b.name || ""), "vi", { numeric: true, sensitivity: "base" })
+            );
+            if (currentSessionRole === "admin") return allTeachers;
+
+            const allowedCenters = getAccessibleCentersForCurrentUser();
+            if (allowedCenters.length === 0) {
+                return allTeachers.filter(t => t.id === loggedInTeacherId);
+            }
+            return allTeachers.filter(t =>
+                t.id === loggedInTeacherId ||
+                allowedCenters.some(cn => doesTeacherBelongToCenter(t, cn))
+            );
+        }
+
         window.openTeacherManagerView = async function() {
             if (!isStaffElevated()) return;
             await flushPendingAutoSaveAndCommitHistory();
@@ -5974,11 +6039,11 @@
 
             const banner = $id("teacherModalRoleBanner");
             if (currentSessionRole === "admin") {
-                banner.textContent = "Đặc quyền Admin (Toàn bộ Trung tâm & Nhân sự)";
+                banner.textContent = "Đặc quyền Admin (Toàn bộ Trung tâm & Nick Nhân sự)";
             } else if (currentSessionRole === "dept_head") {
-                banner.textContent = "Quyền Quản trị / Trưởng phòng (Chỉ trong Trung tâm được phân)";
+                banner.textContent = "Quyền Quản trị / Trưởng phòng (Trong Trung tâm được phân)";
             } else {
-                banner.textContent = "Quyền Giáo viên (Chỉ trong phạm vi Trung tâm được phân)";
+                banner.textContent = "Quyền Giáo viên (Trong phạm vi Trung tâm được phân)";
             }
 
             const allowedCenters = getAccessibleCentersForCurrentUser();
@@ -5986,13 +6051,8 @@
                 $id("tmAccessibleCentersCount").textContent = `${allowedCenters.length} Trung tâm`;
             }
 
-            // Nếu chỉ có 1 trung tâm được phân thì tự chọn sẵn; nếu nhiều hơn thì mở khung tìm kiếm trung tâm
-            if (allowedCenters.length === 1) {
-                tmSelectedCenterName = allowedCenters[0];
-            } else if (!tmSelectedCenterName || !allowedCenters.includes(tmSelectedCenterName)) {
-                tmSelectedCenterName = "";
-            }
-
+            // Mặc định mở ra ở trạng thái CHƯA chọn Trung tâm -> hiện toàn bộ danh sách nick A-Z bên dưới!
+            tmSelectedCenterName = "";
             renderTmCenterSelectorState();
             renderAdminTeachersModal();
 
@@ -6019,21 +6079,24 @@
         function renderTmCenterSelectorState() {
             const searchBox = $id("tmCenterSearchBox");
             const selectedChip = $id("tmSelectedCenterChip");
-            const teachersSec = $id("tmCenterTeachersSection");
+            const listHeading = $id("tmTeachersListHeading");
 
             if (tmSelectedCenterName) {
                 searchBox?.classList.add("hidden");
                 selectedChip?.classList.remove("hidden");
-                teachersSec?.classList.remove("hidden");
                 if ($id("tmSelectedCenterNameText")) {
                     $id("tmSelectedCenterNameText").textContent = tmSelectedCenterName;
+                }
+                if (listHeading) {
+                    listHeading.textContent = "👩‍🏫 Nick Giáo Viên Thuộc Trung Tâm Đang Lọc (A → Z)";
                 }
             } else {
                 searchBox?.classList.remove("hidden");
                 selectedChip?.classList.add("hidden");
-                teachersSec?.classList.add("hidden");
                 if ($id("tmCenterSearchInput")) $id("tmCenterSearchInput").value = "";
-                renderTmCenterSearchDropdown();
+                if (listHeading) {
+                    listHeading.textContent = "👩‍🏫 Toàn Bộ Nick Giáo Viên Đã Tạo (A → Z)";
+                }
             }
         }
 
@@ -6061,7 +6124,7 @@
 
             dd.innerHTML = matched.map(cn => {
                 const safeAttr = cn.replace(/"/g, "&quot;");
-                const teacherCnt = (coreState.teachers || []).filter(t => doesTeacherBelongToCenter(t, cn)).length;
+                const teacherCnt = getAccessibleTeachersListAZ().filter(t => doesTeacherBelongToCenter(t, cn)).length;
                 return `
                     <button type="button" onclick="selectTmCenter('${safeAttr}')"
                         class="w-full text-left px-4 py-2.5 hover:bg-amber-50 flex items-center justify-between gap-2 transition-colors">
@@ -6075,7 +6138,6 @@
         window.selectTmCenter = function(centerName) {
             tmSelectedCenterName = centerName;
             $id("tmCenterSearchDropdown")?.classList.add("hidden");
-            adminEditingTeacherId = "";
             teacherSearchKeyword = "";
             if ($id("teacherSearchInput")) $id("teacherSearchInput").value = "";
             renderTmCenterSelectorState();
@@ -6084,7 +6146,6 @@
 
         window.switchBackToTmCenterSearch = function() {
             tmSelectedCenterName = "";
-            adminEditingTeacherId = "";
             renderTmCenterSelectorState();
             renderAdminTeachersModal();
             setTimeout(() => {
@@ -6186,16 +6247,10 @@
             const totalBadge = $id("adminTeacherTotalBadge");
             if (!listEl) return;
 
-            if (!tmSelectedCenterName) {
-                if (totalBadge) totalBadge.textContent = "0";
-                listEl.innerHTML = "";
-                $id("adminNoTeacherSelected")?.classList.remove("hidden");
-                $id("adminTeacherDetailEditor")?.classList.add("hidden");
-                return;
-            }
-
-            // Chỉ lấy danh sách giáo viên thuộc Trung tâm đang chọn (ẩn hoàn toàn giáo viên của trung tâm khác)
-            const centerTeachers = (coreState.teachers || []).filter(t => doesTeacherBelongToCenter(t, tmSelectedCenterName));
+            const baseTeachers = getAccessibleTeachersListAZ();
+            const centerTeachers = tmSelectedCenterName
+                ? baseTeachers.filter(t => doesTeacherBelongToCenter(t, tmSelectedCenterName))
+                : baseTeachers;
 
             const normKw = removeAccents(teacherSearchKeyword);
             const filteredTeachers = normKw
