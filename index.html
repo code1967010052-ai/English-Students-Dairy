@@ -3137,8 +3137,15 @@
             if (ok) updateFirebaseSegmentStats();
         };
 
+        function withTimeoutPromise(promise, ms = 8000) {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error("FIREBASE_TIMEOUT")), ms))
+            ]);
+        }
+
         async function initRealtimeFirebase() {
-            updateCloudBadge("loading", "🔄 Đang tải dữ liệu từ Firebase...");
+            updateCloudBadge("loading", "🔄 Đang đồng bộ Firebase...");
             try {
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
@@ -3154,13 +3161,29 @@
                 restoreDocRef = doc(db, COLLECTION_NAME, "restore_requests_v1");
                 lockDocRef = doc(db, COLLECTION_NAME, "edit_lock_v1");
 
-                const [mainSnap, staffSnap, auditSnap, restoreSnap, lockSnap] = await Promise.all([
-                    getDoc(mainDocRef),
-                    getDoc(staffDocRef),
-                    getDoc(auditDocRef),
-                    getDoc(restoreDocRef),
-                    getDoc(lockDocRef)
-                ]);
+                // Ưu tiên tải dữ liệu chính trước với giới hạn 8 giây để không bao giờ treo màn hình
+                const [mainSnap, staffSnap] = await withTimeoutPromise(
+                    Promise.all([getDoc(mainDocRef), getDoc(staffDocRef)]),
+                    8000
+                );
+
+                // Các ngăn phụ (lịch sử, yêu cầu khôi phục, khóa) tải ngầm phía sau
+                Promise.all([getDoc(auditDocRef), getDoc(restoreDocRef), getDoc(lockDocRef)])
+                    .then(([auditSnap, restoreSnap, lockSnap]) => {
+                        if (auditSnap.exists() && auditSnap.data()?.payload) {
+                            auditLogs = enforceAuditLogsSizeGuard(JSON.parse(auditSnap.data().payload));
+                            saveAuditLocal(false);
+                        }
+                        if (restoreSnap.exists() && restoreSnap.data()?.payload) {
+                            restoreRequests = JSON.parse(restoreSnap.data().payload) || [];
+                            saveRestoreLocal(false);
+                            updatePendingRestoreBadge();
+                        }
+                        if (lockSnap.exists() && lockSnap.data()?.locks) {
+                            activeEditLocks = lockSnap.data().locks || {};
+                        }
+                    })
+                    .catch(() => {});
 
                 const cloudExists = mainSnap.exists() && !!mainSnap.data()?.payload;
                 let cloudParsed = null;
@@ -3203,11 +3226,6 @@
                     saveMainLocal(false);
                 }
 
-                if (auditSnap.exists() && auditSnap.data()?.payload) {
-                    auditLogs = enforceAuditLogsSizeGuard(JSON.parse(auditSnap.data().payload));
-                    saveAuditLocal(false);
-                }
-
                 if (staffSnap.exists() && staffSnap.data()?.payload) {
                     try {
                         const staffParsed = JSON.parse(staffSnap.data().payload);
@@ -3218,24 +3236,19 @@
                     } catch (e) {}
                 }
 
-                if (restoreSnap.exists() && restoreSnap.data()?.payload) {
-                    restoreRequests = JSON.parse(restoreSnap.data().payload) || [];
-                    saveRestoreLocal(false);
-                }
-
-                if (lockSnap.exists() && lockSnap.data()?.locks) {
-                    activeEditLocks = lockSnap.data().locks || {};
-                }
-
                 isInitialCloudSyncDone = true;
                 updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
                 refreshActiveViews();
 
+                let lastMainPayloadHash = "";
                 onSnapshot(mainDocRef, (snapshot) => {
                     isCloudConnected = true;
                     updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
                     if (snapshot.exists() && snapshot.data()?.payload) {
-                        const incoming = JSON.parse(snapshot.data().payload);
+                        const rawPayload = snapshot.data().payload;
+                        if (rawPayload === lastMainPayloadHash) return;
+                        lastMainPayloadHash = rawPayload;
+                        const incoming = JSON.parse(rawPayload);
                         if (incoming && Array.isArray(incoming.classes)) {
                             delete incoming.auditLogs;
                             delete incoming.restoreRequests;
@@ -8496,10 +8509,24 @@
             }
         }
 
-        const domI18nObserver = new MutationObserver(() => {
-            if (currentAppLang === "en" && !isApplyingDomI18n) {
-                applyFullDomI18n("en");
+        let domI18nDebounceTimer = null;
+        const domI18nObserver = new MutationObserver((mutations) => {
+            if (currentAppLang !== "en" || isApplyingDomI18n) return;
+            // Chỉ chạy khi có thêm node mới thực sự vào DOM, gom nhóm bằng requestAnimationFrame/debounce để chống đơ máy
+            let hasAddedElements = false;
+            for (let i = 0; i < mutations.length; i++) {
+                if (mutations[i].addedNodes && mutations[i].addedNodes.length > 0) {
+                    hasAddedElements = true;
+                    break;
+                }
             }
+            if (!hasAddedElements) return;
+            clearTimeout(domI18nDebounceTimer);
+            domI18nDebounceTimer = setTimeout(() => {
+                if (currentAppLang === "en" && !isApplyingDomI18n) {
+                    applyFullDomI18n("en");
+                }
+            }, 80);
         });
         domI18nObserver.observe(document.body, { childList: true, subtree: true });
 
