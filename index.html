@@ -70,7 +70,6 @@
         .soft-shadow {
             box-shadow: 0 14px 36px -8px rgba(37, 155, 255, 0.2), 0 6px 14px -4px rgba(15, 23, 42, 0.05);
         }
-        /* Sticker headline outline matching the brand lockup */
         .title-sticker {
             color: #0C2566;
             -webkit-text-stroke: 6px #FFFFFF;
@@ -99,7 +98,6 @@
             border: 2.5px solid #FFFFFF;
             box-shadow: 0 3px 0 rgba(217, 130, 0, 0.85), 0 8px 18px rgba(245, 158, 11, 0.25), inset 0 2px 2px rgba(255, 255, 255, 0.6);
         }
-        /* Glossy 3D role & workspace cards */
         .hero-card-blue {
             background: linear-gradient(180deg, #FFFFFF 0%, #F7FBFF 58%, #E1F2FF 100%);
             border: 2.5px solid #56AEFF;
@@ -127,7 +125,6 @@
             border-color: #10B981;
             box-shadow: 0 22px 44px -10px rgba(16, 185, 129, 0.34), 0 8px 18px rgba(15, 23, 42, 0.07);
         }
-        /* Glossy 3D CTA buttons */
         .cta-btn-blue {
             background: linear-gradient(180deg, #219BFF 0%, #0072F5 54%, #0053D6 100%);
             box-shadow: 0 8px 20px rgba(0, 102, 238, 0.34), 0 3px 0 #0042B0, inset 0 2px 2px rgba(255, 255, 255, 0.45);
@@ -259,6 +256,41 @@
                 Chọn một quái vật trưởng thành bên dưới. Quả trứng của học sinh sẽ nở đúng thành trứng quái nhỏ và lớn lên thành quái vật này!
             </p>
             <div id="dojoMonsterPickerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL TẠO LỚP TÍCH ĐIỂM RIÊNG (ĐỘC LẬP HOÀN TOÀN VỚI BẢNG NHẬP ĐIỂM)      -->
+    <!-- ========================================================================= -->
+    <div id="createDojoOnlyClassModal" class="fixed inset-0 z-[9940] hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-emerald-300 space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <div>
+                    <span class="text-[11px] font-black uppercase text-emerald-600">Không gian tích điểm độc lập</span>
+                    <h3 class="text-xl font-black text-slate-900">🥚 Tạo Lớp Tích Điểm Riêng</h3>
+                </div>
+                <button type="button" onclick="closeCreateDojoOnlyClassModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-bold">✕</button>
+            </div>
+            <p class="text-xs font-semibold text-slate-600 leading-relaxed">
+                Lớp này chỉ hiển thị trong mục <strong>Điểm Tích Lũy Giờ Học</strong> của riêng bạn, <strong>không liên quan</strong> đến danh sách lớp ở trang Nhập điểm cuối khóa.
+            </p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Tên lớp tích điểm *</label>
+                    <input type="text" id="newDojoOnlyClassName" placeholder="VD: Lớp Tiếng Anh Thứ 7 - Cô Lan"
+                        onkeydown="if(event.key==='Enter') confirmCreateDojoOnlyClass()"
+                        class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Ghi chú / Giáo trình (không bắt buộc)</label>
+                    <input type="text" id="newDojoOnlyClassNote" placeholder="VD: Lớp gia sư / Nhóm luyện nói"
+                        class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 font-bold">
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeCreateDojoOnlyClassModal()" class="flex-1 min-h-[46px] py-2.5 rounded-xl bg-slate-100 font-bold text-sm text-slate-700">Hủy</button>
+                    <button type="button" onclick="confirmCreateDojoOnlyClass()" class="flex-1 min-h-[46px] py-2.5 rounded-xl cta-btn-green text-white font-black text-sm">✨ Tạo Lớp Riêng</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -408,205 +440,221 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- MODAL QUẢN LÝ GIÁO VIÊN, TÌM KIẾM & PHÂN QUYỀN (ADMIN & TRƯỞNG PHÒNG)      -->
+    <!-- MÀN HÌNH TOÀN TRANG: QUẢN LÝ GIÁO VIÊN & PHÂN QUYỀN (CÓ NÚT QUAY LẠI)     -->
     <!-- ========================================================================= -->
-    <div id="teacherManagerModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border-2 border-purple-200 my-auto">
-            <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100">
+    <section id="teacherManagerView" class="hidden relative min-h-screen px-3 sm:px-6 pt-14 sm:pt-5 pb-10 max-w-[1260px] mx-auto space-y-5">
+        <!-- Thanh điều hướng cố định trên cùng có nút Quay lại rõ ràng -->
+        <div class="floating-topbar rounded-[26px] lg:rounded-full px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 sm:mr-28">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <button type="button" onclick="closeTeacherManagerView()" class="min-h-[42px] px-4 py-2 rounded-full bg-[#E8F3FF] hover:bg-[#D5EAFF] text-[#0B2259] border border-sky-200 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0">
+                    <span>←</span>
+                    <span>Quay lại</span>
+                </button>
                 <div>
-                    <span id="teacherModalRoleBanner" class="text-xs font-black uppercase text-purple-600">Đặc quyền Quản trị viên</span>
-                    <h3 class="text-xl sm:text-2xl font-black text-slate-900">👩‍🏫 Quản Lý Giáo Viên, Tìm Kiếm & Phân Quyền</h3>
+                    <span id="teacherModalRoleBanner" class="text-[11px] font-black uppercase text-purple-600 block">Đặc quyền Quản trị viên</span>
+                    <h2 class="font-display text-lg sm:text-2xl font-extrabold text-[#0B2259] leading-tight">👩‍🏫 Quản Lý Giáo Viên & Phân Quyền</h2>
                 </div>
-                <button type="button" onclick="closeTeacherManagerModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-black">
+                    Tổng nhân sự: <span id="adminTeacherTotalBadge">0</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Cột trái (5 phần): Tạo tài khoản mới + Tìm nhanh + Danh sách nhân sự -->
+            <div class="lg:col-span-5 space-y-4">
+                <div class="bg-white/95 backdrop-blur-sm p-4 sm:p-5 rounded-[26px] border-2 border-purple-200 soft-shadow space-y-3">
+                    <h4 class="font-display text-base font-extrabold text-purple-950">+ Tạo Tài Khoản Giáo Viên Mới</h4>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">Họ và tên Giáo viên</label>
+                        <input type="text" id="newTeacherNameInput" placeholder="VD: Cô Nguyễn Thu Hà / Mr. John" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-purple-200 bg-[#FAF9FF] focus:bg-white font-bold">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Ngày sinh / MK mặc định</label>
+                            <input type="text" id="newTeacherDobInput" placeholder="VD: 15/08/1996" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-purple-200 bg-[#FAF9FF] focus:bg-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Chức vụ ban đầu</label>
+                            <select id="newTeacherRoleSelect" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-purple-200 bg-[#FAF9FF] focus:bg-white font-bold">
+                                <option value="teacher">👩‍🏫 Giáo viên Việt Nam</option>
+                                <option value="foreign_teacher">🌍 Giáo viên nước ngoài</option>
+                                <option value="dept_head">🎖️ Trưởng phòng</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" onclick="adminCreateNewTeacher()" class="w-full min-h-[46px] py-2.5 rounded-full cta-btn-purple text-white font-black text-sm">
+                        + Tạo Tài Khoản Giáo Viên
+                    </button>
+                </div>
+
+                <div class="bg-white/95 backdrop-blur-sm p-4 sm:p-5 rounded-[26px] border-2 border-sky-200/80 soft-shadow space-y-3">
+                    <h4 class="text-xs font-black uppercase text-slate-700">Danh sách nhân sự (Chọn để phân quyền)</h4>
+                    <div class="relative">
+                        <input type="text" id="teacherSearchInput" oninput="onTeacherSearchInput()" onfocus="onTeacherSearchInput()" autocomplete="off"
+                            placeholder="🔍 Gõ tên giáo viên để tìm nhanh..."
+                            class="w-full min-h-[44px] pl-3.5 pr-9 py-2 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none bg-white font-bold text-slate-800 text-sm">
+                        <button type="button" id="clearTeacherSearchBtn" onclick="clearTeacherSearch()" class="hidden absolute right-2 top-1.5 w-8 h-8 rounded-lg text-slate-400 hover:text-rose-500 font-bold flex items-center justify-center">✕</button>
+                        <div id="teacherSearchSuggestions" class="hidden absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border-2 border-purple-200 max-h-48 overflow-y-auto z-20 divide-y divide-slate-100"></div>
+                    </div>
+
+                    <div id="adminTeachersList" class="space-y-2.5 max-h-[54vh] overflow-y-auto pr-1"></div>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Cột trái: Tạo tài khoản giáo viên mới + Tìm kiếm gợi ý + Danh sách giáo viên -->
-                <div class="lg:col-span-5 space-y-4">
-                    <div class="bg-purple-50/80 p-4 rounded-2xl border border-purple-200 space-y-3">
-                        <h4 class="text-sm font-black text-purple-950">+ Tạo Tài Khoản Giáo Viên Mới</h4>
-                        <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Họ và tên Giáo viên</label>
-                            <input type="text" id="newTeacherNameInput" placeholder="VD: Cô Nguyễn Thu Hà / Mr. John" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-purple-200 bg-white font-bold">
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div>
-                                <label class="block text-xs font-extrabold text-slate-700 mb-1">Ngày sinh / MK mặc định</label>
-                                <input type="text" id="newTeacherDobInput" placeholder="VD: 15/08/1996" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-purple-200 bg-white font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-extrabold text-slate-700 mb-1">Chức vụ ban đầu</label>
-                                <select id="newTeacherRoleSelect" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-purple-200 bg-white font-bold">
-                                    <option value="teacher">👩‍🏫 Giáo viên Việt Nam</option>
-                                    <option value="foreign_teacher">🌍 Giáo viên nước ngoài</option>
-                                    <option value="dept_head">🎖️ Trưởng phòng</option>
-                                </select>
-                            </div>
-                        </div>
-                        <button type="button" onclick="adminCreateNewTeacher()" class="w-full min-h-[46px] py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm shadow-sm">
-                            Tạo Tài Khoản Giáo Viên
-                        </button>
-                    </div>
-
-                    <div class="space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-xs font-black uppercase text-slate-700">Danh sách nhân sự (<span id="adminTeacherTotalBadge">0</span>)</h4>
-                        </div>
-
-                        <div class="relative">
-                            <input type="text" id="teacherSearchInput" oninput="onTeacherSearchInput()" onfocus="onTeacherSearchInput()" autocomplete="off"
-                                placeholder="🔍 Gõ tên giáo viên để tìm nhanh..."
-                                class="w-full min-h-[44px] pl-3.5 pr-9 py-2 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none bg-white font-bold text-slate-800 text-sm">
-                            <button type="button" id="clearTeacherSearchBtn" onclick="clearTeacherSearch()" class="hidden absolute right-2 top-1.5 w-8 h-8 rounded-lg text-slate-400 hover:text-rose-500 font-bold flex items-center justify-center">✕</button>
-                            <div id="teacherSearchSuggestions" class="hidden absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border-2 border-purple-200 max-h-48 overflow-y-auto z-20 divide-y divide-slate-100"></div>
-                        </div>
-
-                        <div id="adminTeachersList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
-                    </div>
+            <!-- Cột phải (7 phần): Chi tiết hồ sơ, Phân quyền & Gán Trung tâm / Lớp -->
+            <div class="lg:col-span-7 bg-white/95 backdrop-blur-sm p-4 sm:p-6 rounded-[28px] border-2 border-sky-200/80 soft-shadow">
+                <div id="adminNoTeacherSelected" class="text-center py-16 text-sm font-bold text-slate-500">
+                    Chọn một giáo viên ở danh sách bên trái để sửa thông tin, phân quyền và gán Trung tâm / Lớp phụ trách.
                 </div>
 
-                <!-- Cột phải: Chỉnh sửa thông tin, Phân quyền (Trưởng phòng / GV Việt Nam / GV Nước ngoài) & Phân Trung tâm / Lớp -->
-                <div class="lg:col-span-7 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200">
-                    <div id="adminNoTeacherSelected" class="text-center py-12 text-sm font-bold text-slate-500">
-                        Chọn một giáo viên ở danh sách bên trái để sửa thông tin, phân quyền và gán Trung tâm / Lớp phụ trách.
+                <div id="adminTeacherDetailEditor" class="hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                        <div>
+                            <span class="text-[11px] font-black uppercase text-purple-600">Chi tiết hồ sơ nhân sự</span>
+                            <h4 class="font-display text-xl font-extrabold text-[#0B2259]" id="editTeacherHeading">Giáo viên</h4>
+                        </div>
+                        <button type="button" id="btnDeleteTeacherInEditor" onclick="adminDeleteSelectedTeacher()" class="min-h-[40px] px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs">
+                            🗑️ Xóa giáo viên
+                        </button>
+                        <span id="teacherCannotDeleteStaffHint" class="hidden text-[11px] font-bold text-slate-500 bg-slate-200/80 px-3 py-1.5 rounded-full">
+                            🔒 Giáo viên không được xóa nhân sự
+                        </span>
                     </div>
 
-                    <div id="adminTeacherDetailEditor" class="hidden space-y-4">
-                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
-                            <div>
-                                <span class="text-[11px] font-black uppercase text-purple-600">Chi tiết hồ sơ nhân sự</span>
-                                <h4 class="text-lg font-black text-slate-900" id="editTeacherHeading">Giáo viên</h4>
-                            </div>
-                            <button type="button" id="btnDeleteTeacherInEditor" onclick="adminDeleteSelectedTeacher()" class="min-h-[42px] px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs">
-                                🗑️ Xóa giáo viên
-                            </button>
-                            <span id="teacherCannotDeleteStaffHint" class="hidden text-[11px] font-bold text-slate-500 bg-slate-200/80 px-3 py-1.5 rounded-xl">
-                                🔒 Giáo viên không được xóa nhân sự
-                            </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Họ và tên Giáo viên</label>
+                            <input type="text" id="editTeacherName" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Ngày sinh</label>
+                            <input type="text" id="editTeacherDob" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-bold">
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-extrabold text-slate-700 mb-1">Họ và tên Giáo viên</label>
-                                <input type="text" id="editTeacherName" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-extrabold text-slate-700 mb-1">Ngày sinh</label>
-                                <input type="text" id="editTeacherDob" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
-                            </div>
-
-                            <div id="adminOnlyPasswordBox" class="sm:col-span-2">
-                                <label class="block text-xs font-extrabold text-slate-700 mb-1">Mật khẩu đăng nhập hiện tại (Chỉ Admin có quyền đổi)</label>
-                                <input type="text" id="editTeacherPass" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/50 font-mono font-bold text-amber-950">
-                            </div>
-                            <div id="deptHeadPasswordLockedNotice" class="hidden sm:col-span-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
-                                🔒 Chức vụ Trưởng phòng & Giáo viên không được phép xem hoặc thay đổi mật khẩu của nhân viên khác.
-                            </div>
+                        <div id="adminOnlyPasswordBox" class="sm:col-span-2">
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Mật khẩu đăng nhập hiện tại (Chỉ Admin có quyền đổi)</label>
+                            <input type="text" id="editTeacherPass" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50/50 font-mono font-bold text-amber-950">
                         </div>
-
-                        <!-- MỤC PHÂN QUYỀN & CHỨC VỤ (3 VAI TRÒ RÕ RÀNG) -->
-                        <div class="bg-white p-4 rounded-2xl border-2 border-purple-200 space-y-3">
-                            <label class="block text-xs font-black uppercase text-purple-900">
-                                🛡️ Phân Quyền & Chức Vụ Nhân Sự:
-                            </label>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border-2 border-slate-200 cursor-pointer has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/60">
-                                    <input type="radio" name="teacherRoleRadio" value="teacher" onchange="onTeacherRoleRadioChange()" class="mt-1 w-4 h-4 text-sky-600">
-                                    <div>
-                                        <div class="text-xs sm:text-sm font-black text-slate-900">👩‍🏫 GV Việt Nam</div>
-                                        <div class="text-[11px] text-slate-500 font-semibold leading-snug">Quản lý lớp, điểm số, tên tiếng Anh học sinh & nhân sự.</div>
-                                    </div>
-                                </label>
-
-                                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border-2 border-slate-200 cursor-pointer has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/70">
-                                    <input type="radio" name="teacherRoleRadio" value="foreign_teacher" onchange="onTeacherRoleRadioChange()" class="mt-1 w-4 h-4 text-teal-600">
-                                    <div>
-                                        <div class="text-xs sm:text-sm font-black text-teal-900">🌍 GV Nước Ngoài</div>
-                                        <div class="text-[11px] text-slate-600 font-semibold leading-snug">Toàn quyền Điểm tích lũy tại Trung tâm được phân; chỉ chấm Speaking.</div>
-                                    </div>
-                                </label>
-
-                                <label id="deptHeadRoleOptionLabel" class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border-2 border-slate-200 cursor-pointer has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50/70">
-                                    <input type="radio" name="teacherRoleRadio" value="dept_head" id="radioRoleDeptHead" onchange="onTeacherRoleRadioChange()" class="mt-1 w-4 h-4 text-purple-600">
-                                    <div>
-                                        <div class="text-xs sm:text-sm font-black text-purple-900">🎖️ Trưởng phòng</div>
-                                        <div class="text-[11px] text-slate-600 font-semibold leading-snug">Tạo Trung tâm/Lớp, quản lý toàn bộ lớp & nhân sự.</div>
-                                    </div>
-                                </label>
-                            </div>
-
-                            <!-- Quyền phụ (ẩn khi chọn GV Nước Ngoài) -->
-                            <div id="standardTeacherSubPermsBox" class="space-y-2 pt-1">
-                                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
-                                    <input type="checkbox" id="chkCanViewHistory" class="mt-0.5 w-5 h-5 rounded text-amber-600">
-                                    <div>
-                                        <div class="text-xs sm:text-sm font-black text-amber-950">📜 Cấp quyền xem Nhật ký Lịch sử chỉnh sửa (canViewLogs)</div>
-                                        <div class="text-[11px] text-amber-800 font-semibold leading-snug">
-                                            Cho phép xem ai đã sửa gì vào lúc nào. Khi muốn khôi phục dữ liệu cũ sẽ gửi yêu cầu chờ Admin duyệt.
-                                        </div>
-                                    </div>
-                                </label>
-
-                                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50/60 border border-rose-200 cursor-pointer">
-                                    <input type="checkbox" id="chkCanDeleteStudents" class="mt-0.5 w-5 h-5 rounded text-rose-600">
-                                    <div>
-                                        <div class="text-xs sm:text-sm font-black text-rose-950">🗑️ Cho phép xóa hồ sơ học sinh trong lớp phụ trách</div>
-                                        <div class="text-[11px] text-rose-800 font-semibold leading-snug">
-                                            Mặc định chỉ Admin & Trưởng phòng được xóa học sinh; tích chọn nếu muốn cấp thêm quyền này cho Giáo viên.
-                                        </div>
-                                    </div>
-                                </label>
-                            </div>
+                        <div id="deptHeadPasswordLockedNotice" class="hidden sm:col-span-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
+                            🔒 Chức vụ Trưởng phòng & Giáo viên không được phép xem hoặc thay đổi mật khẩu của nhân viên khác.
                         </div>
+                    </div>
 
-                        <!-- MỤC PHÂN TRUNG TÂM PHỤ TRÁCH (DÀNH RIÊNG CHO GIÁO VIÊN NƯỚC NGOÀI) -->
-                        <div id="foreignTeacherCenterAssignBox" class="hidden bg-teal-50/70 p-4 rounded-2xl border-2 border-teal-300 space-y-2.5">
-                            <label class="block text-xs font-black uppercase text-teal-950">
-                                🏢 Phân Trung Tâm Giảng Dạy Cho Giáo Viên Nước Ngoài:
-                            </label>
-                            <p class="text-xs text-teal-800 font-semibold">
-                                Giáo viên nước ngoài sẽ được <strong>truy cập toàn bộ các lớp</strong> thuộc Trung tâm tích chọn bên dưới ở mục <strong>Điểm Tích Lũy Giờ Học</strong> và chỉ nhìn thấy khung <strong>Speaking Test</strong> ở mục Nhập điểm:
-                            </p>
-                            <div id="adminCenterAssignCheckboxes" class="space-y-2 max-h-44 overflow-y-auto"></div>
-                        </div>
+                    <!-- MỤC PHÂN QUYỀN & CHỨC VỤ -->
+                    <div class="bg-[#F8FAFF] p-4 rounded-2xl border-2 border-purple-200 space-y-3">
+                        <label class="block text-xs font-black uppercase text-purple-900">
+                            🛡️ Phân Quyền & Chức Vụ Nhân Sự:
+                        </label>
 
-                        <!-- MỤC PHÂN LỚP CHO GIÁO VIÊN VIỆT NAM (CÓ LỌC TRUNG TÂM + TÌM LỚP) -->
-                        <div id="standardTeacherClassAssignBox" class="bg-white p-4 rounded-2xl border-2 border-sky-200 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <label class="block text-xs font-black uppercase text-sky-900">
-                                    🏫 Phân lớp phụ trách cho nhân sự này:
-                                </label>
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" onclick="toggleSelectAllFilteredAssignClasses(true)" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-[11px]">Chọn tất cả</button>
-                                    <button type="button" onclick="toggleSelectAllFilteredAssignClasses(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Bỏ chọn</button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border-2 border-slate-200 cursor-pointer has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/60">
+                                <input type="radio" name="teacherRoleRadio" value="teacher" onchange="onTeacherRoleRadioChange()" class="mt-1 w-4 h-4 text-sky-600">
+                                <div>
+                                    <div class="text-xs sm:text-sm font-black text-slate-900">👩‍🏫 GV Việt Nam</div>
+                                    <div class="text-[11px] text-slate-500 font-semibold leading-snug">Quản lý lớp, điểm số, tên tiếng Anh học sinh & nhân sự.</div>
                                 </div>
-                            </div>
+                            </label>
 
-                            <!-- Bộ lọc 2 tầng: Chọn Trung tâm + Tìm tên lớp -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <select id="assignClassCenterFilter" onchange="renderAssignClassesFilteredList()"
-                                    class="min-h-[40px] px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50/70 font-bold text-xs text-slate-800">
-                                    <option value="ALL">🏢 Tất cả Trung tâm</option>
-                                </select>
-                                <input type="text" id="assignClassSearchInput" oninput="renderAssignClassesFilteredList()"
-                                    placeholder="🔍 Tìm nhanh tên lớp..."
-                                    class="min-h-[40px] px-3 py-1.5 rounded-xl border border-sky-200 bg-white font-bold text-xs text-slate-800">
-                            </div>
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border-2 border-slate-200 cursor-pointer has-[:checked]:border-teal-600 has-[:checked]:bg-teal-50/70">
+                                <input type="radio" name="teacherRoleRadio" value="foreign_teacher" onchange="onTeacherRoleRadioChange()" class="mt-1 w-4 h-4 text-teal-600">
+                                <div>
+                                    <div class="text-xs sm:text-sm font-black text-teal-900">🌍 GV Nước Ngoài</div>
+                                    <div class="text-[11px] text-slate-600 font-semibold leading-snug">Toàn quyền Điểm tích lũy tại Trung tâm được phân; chỉ chấm Speaking.</div>
+                                </div>
+                            </label>
 
-                            <div id="adminClassAssignCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1"></div>
+                            <label id="deptHeadRoleOptionLabel" class="flex items-start gap-2.5 p-3 rounded-xl bg-white border-2 border-slate-200 cursor-pointer has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50/70">
+                                <input type="radio" name="teacherRoleRadio" value="dept_head" id="radioRoleDeptHead" onchange="onTeacherRoleRadioChange()" class="mt-1 w-4 h-4 text-purple-600">
+                                <div>
+                                    <div class="text-xs sm:text-sm font-black text-purple-900">🎖️ Trưởng phòng</div>
+                                    <div class="text-[11px] text-slate-600 font-semibold leading-snug">Tạo Trung tâm/Lớp, quản lý toàn bộ lớp & nhân sự.</div>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border-2 border-slate-200 cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70">
+                                <input type="radio" name="teacherRoleRadio" value="independent_teacher" onchange="onTeacherRoleRadioChange()" class="mt-1 w-4 h-4 text-emerald-600">
+                                <div>
+                                    <div class="text-xs sm:text-sm font-black text-emerald-900">🥚 GV Tự Do (Chỉ Tích Điểm)</div>
+                                    <div class="text-[11px] text-slate-600 font-semibold leading-snug">Chỉ sử dụng trang Điểm tích lũy & tự tạo lớp riêng độc lập.</div>
+                                </div>
+                            </label>
                         </div>
 
-                        <div class="flex justify-end pt-1">
-                            <button type="button" onclick="adminSaveTeacherAssignments()" class="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow-sm">
-                                💾 Lưu Thông Tin, Phân Quyền & Phân Lớp
-                            </button>
+                        <!-- Quyền phụ -->
+                        <div id="standardTeacherSubPermsBox" class="space-y-2 pt-1">
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+                                <input type="checkbox" id="chkCanViewHistory" class="mt-0.5 w-5 h-5 rounded text-amber-600">
+                                <div>
+                                    <div class="text-xs sm:text-sm font-black text-amber-950">📜 Cấp quyền xem Nhật ký Lịch sử chỉnh sửa (canViewLogs)</div>
+                                    <div class="text-[11px] text-amber-800 font-semibold leading-snug">
+                                        Cho phép xem ai đã sửa gì vào lúc nào. Khi muốn khôi phục dữ liệu cũ sẽ gửi yêu cầu chờ Admin duyệt.
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50/60 border border-rose-200 cursor-pointer">
+                                <input type="checkbox" id="chkCanDeleteStudents" class="mt-0.5 w-5 h-5 rounded text-rose-600">
+                                <div>
+                                    <div class="text-xs sm:text-sm font-black text-rose-950">🗑️ Cho phép xóa hồ sơ học sinh trong lớp phụ trách</div>
+                                    <div class="text-[11px] text-rose-800 font-semibold leading-snug">
+                                        Mặc định chỉ Admin & Trưởng phòng được xóa học sinh; tích chọn nếu muốn cấp thêm quyền này cho Giáo viên.
+                                    </div>
+                                </div>
+                            </label>
                         </div>
+                    </div>
+
+                    <!-- MỤC PHÂN TRUNG TÂM PHỤ TRÁCH (DÀNH RIÊNG CHO GIÁO VIÊN NƯỚC NGOÀI) -->
+                    <div id="foreignTeacherCenterAssignBox" class="hidden bg-teal-50/70 p-4 rounded-2xl border-2 border-teal-300 space-y-2.5">
+                        <label class="block text-xs font-black uppercase text-teal-950">
+                            🏢 Phân Trung Tâm Giảng Dạy Cho Giáo Viên Nước Ngoài:
+                        </label>
+                        <p class="text-xs text-teal-800 font-semibold">
+                            Giáo viên nước ngoài sẽ được <strong>truy cập toàn bộ các lớp</strong> thuộc Trung tâm tích chọn bên dưới ở mục <strong>Điểm Tích Lũy Giờ Học</strong> và chỉ nhìn thấy khung <strong>Speaking Test</strong> ở mục Nhập điểm:
+                        </p>
+                        <div id="adminCenterAssignCheckboxes" class="space-y-2 max-h-48 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- MỤC PHÂN LỚP CHO GIÁO VIÊN VIỆT NAM -->
+                    <div id="standardTeacherClassAssignBox" class="bg-white p-4 rounded-2xl border-2 border-sky-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="block text-xs font-black uppercase text-sky-900">
+                                🏫 Phân lớp phụ trách cho nhân sự này:
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="toggleSelectAllFilteredAssignClasses(true)" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-[11px]">Chọn tất cả</button>
+                                <button type="button" onclick="toggleSelectAllFilteredAssignClasses(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Bỏ chọn</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <select id="assignClassCenterFilter" onchange="renderAssignClassesFilteredList()"
+                                class="min-h-[40px] px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50/70 font-bold text-xs text-slate-800">
+                                <option value="ALL">🏢 Tất cả Trung tâm</option>
+                            </select>
+                            <input type="text" id="assignClassSearchInput" oninput="renderAssignClassesFilteredList()"
+                                placeholder="🔍 Tìm nhanh tên lớp..."
+                                class="min-h-[40px] px-3 py-1.5 rounded-xl border border-sky-200 bg-white font-bold text-xs text-slate-800">
+                        </div>
+
+                        <div id="adminClassAssignCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 pt-2">
+                        <button type="button" onclick="closeTeacherManagerView()" class="min-h-[48px] px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+                            ← Quay lại
+                        </button>
+                        <button type="button" onclick="adminSaveTeacherAssignments()" class="min-h-[48px] px-6 py-2.5 rounded-full cta-btn-blue text-white font-black text-sm">
+                            💾 Lưu Thông Tin, Phân Quyền & Phân Lớp
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- ========================================================================= -->
     <!-- MODAL NHẬT KÝ LỊCH SỬ CHỈNH SỬA, DỌN TRÙNG LẶP & DUYỆT KHÔI PHỤC DỮ LIỆU  -->
@@ -703,7 +751,7 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- MODAL NHẬP NHANH DANH SÁCH HỌC SINH THEO DÒNG (HỌ TÊN + TÊN TIẾNG ANH + NGÀY SINH) -->
+    <!-- MODAL NHẬP NHANH DANH SÁCH HỌC SINH THEO DÒNG                             -->
     <!-- ========================================================================= -->
     <div id="batchAddStudentsModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border-2 border-sky-300 my-auto">
@@ -835,7 +883,7 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- MODAL ĐĂNG NHẬP GIÁO VIÊN / ADMIN                                         -->
+    <!-- MODAL ĐĂNG NHẬP GIÁO VIÊN / TỰ TẠO TÀI KHOẢN TÍCH ĐIỂM / ADMIN            -->
     <!-- ========================================================================= -->
     <div id="staffLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="hero-card-blue rounded-[30px] max-w-md w-full p-6 sm:p-7 shadow-2xl">
@@ -843,31 +891,34 @@
                 <div class="flex items-center gap-3">
                     <img src="./favicon.png?v=3" alt="" class="w-11 h-11 object-contain drop-shadow-sm shrink-0">
                     <div>
-                        <span class="text-[11px] font-black uppercase tracking-wide text-amber-700">Khu vực Nội bộ</span>
+                        <span class="text-[11px] font-black uppercase tracking-wide text-amber-700">Khu vực Nội bộ & Tích điểm</span>
                         <h3 class="font-display text-xl font-extrabold text-[#0B2259] leading-tight">Đăng Nhập Hệ Thống</h3>
                     </div>
                 </div>
                 <button type="button" onclick="closeStaffLoginModal()" class="w-9 h-9 rounded-full bg-white hover:bg-rose-50 border border-sky-200 text-slate-600 hover:text-rose-600 font-bold transition-colors">✕</button>
             </div>
 
-            <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-sky-100/80 border border-sky-200/70 mb-5">
-                <button type="button" id="tabLoginTeacher" onclick="switchStaffLoginTab('teacher')" class="min-h-[42px] py-2 px-3 rounded-full bg-white text-[#0B2259] font-black text-xs sm:text-sm shadow-sm transition-all">
-                    Giáo Viên / TP
+            <div class="grid grid-cols-3 gap-1 p-1.5 rounded-full bg-sky-100/80 border border-sky-200/70 mb-5">
+                <button type="button" id="tabLoginTeacher" onclick="switchStaffLoginTab('teacher')" class="min-h-[40px] py-1.5 px-2 rounded-full bg-white text-[#0B2259] font-black text-xs shadow-sm transition-all">
+                    Giáo Viên
                 </button>
-                <button type="button" id="tabLoginAdmin" onclick="switchStaffLoginTab('admin')" class="min-h-[42px] py-2 px-3 rounded-full text-slate-600 font-extrabold text-xs sm:text-sm transition-all">
-                    Quản Trị Viên
+                <button type="button" id="tabLoginRegister" onclick="switchStaffLoginTab('register')" class="min-h-[40px] py-1.5 px-2 rounded-full text-emerald-700 font-extrabold text-xs transition-all">
+                    + Tạo Nick GV
+                </button>
+                <button type="button" id="tabLoginAdmin" onclick="switchStaffLoginTab('admin')" class="min-h-[40px] py-1.5 px-2 rounded-full text-slate-600 font-extrabold text-xs transition-all">
+                    Quản Trị
                 </button>
             </div>
 
-            <!-- Luồng 1: Giáo viên / Trưởng phòng / GV Nước Ngoài -->
+            <!-- Luồng 1: Giáo viên / Trưởng phòng / GV Nước Ngoài / GV Tự do -->
             <div id="loginFlowTeacher" class="space-y-4">
                 <div>
                     <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">Chọn tên Giáo viên</label>
                     <select id="loginTeacherSelect" class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-extrabold text-slate-800 shadow-xs"></select>
                 </div>
                 <div>
-                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">Mật khẩu (Mặc định là ngày sinh)</label>
-                    <input type="password" id="loginTeacherPassInput" onkeydown="if(event.key==='Enter') verifyTeacherRoleLogin()" placeholder="Nhập mật khẩu hoặc ngày sinh..." class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-bold text-slate-800 shadow-xs">
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">Mật khẩu (Mặc định là ngày sinh hoặc MK tự tạo)</label>
+                    <input type="password" id="loginTeacherPassInput" onkeydown="if(event.key==='Enter') verifyTeacherRoleLogin()" placeholder="Nhập mật khẩu..." class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-bold text-slate-800 shadow-xs">
                 </div>
                 <div id="loginTeacherError" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
                 <button type="button" onclick="verifyTeacherRoleLogin()" class="w-full min-h-[50px] py-3 rounded-full cta-btn-amber text-white font-black text-sm sm:text-base transition-all">
@@ -875,7 +926,30 @@
                 </button>
             </div>
 
-            <!-- Luồng 2: Quản trị viên (Admin) -->
+            <!-- Luồng 2: Giáo viên tự tạo tài khoản riêng để dùng Điểm tích lũy -->
+            <div id="loginFlowRegister" class="hidden space-y-3.5">
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">
+                    🥚 Dành cho thầy/cô dạy ngoài trung tâm muốn tạo tài khoản & mật khẩu riêng để dùng bảng <strong>Điểm Tích Lũy Giờ Học</strong>.
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1">Họ và tên Giáo viên (Hiển thị khi đăng nhập)</label>
+                    <input type="text" id="regTeacherNameInput" placeholder="VD: Cô Trần Minh Anh" class="w-full min-h-[46px] px-4 py-2 rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none bg-white font-bold text-slate-800">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1">Tạo Mật khẩu đăng nhập</label>
+                    <input type="password" id="regTeacherPassInput" placeholder="Ít nhất 4 ký tự..." class="w-full min-h-[46px] px-4 py-2 rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none bg-white font-bold text-slate-800">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1">Nhập lại Mật khẩu</label>
+                    <input type="password" id="regTeacherPassConfirmInput" onkeydown="if(event.key==='Enter') registerIndependentTeacherAccount()" placeholder="Nhập lại mật khẩu..." class="w-full min-h-[46px] px-4 py-2 rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 focus:outline-none bg-white font-bold text-slate-800">
+                </div>
+                <div id="regTeacherError" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+                <button type="button" onclick="registerIndependentTeacherAccount()" class="w-full min-h-[50px] py-3 rounded-full cta-btn-green text-white font-black text-sm sm:text-base transition-all">
+                    ✨ Tạo Tài Khoản & Vào Tích Điểm →
+                </button>
+            </div>
+
+            <!-- Luồng 3: Quản trị viên (Admin) -->
             <div id="loginFlowAdmin" class="hidden space-y-4">
                 <div>
                     <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">Mật khẩu Quản trị viên (Admin)</label>
@@ -1056,7 +1130,7 @@
                                 Bạn là Giáo viên
                             </h2>
                             <p id="teacherCardDescText" class="text-[13.5px] sm:text-sm font-bold text-slate-700 leading-relaxed">
-                                Quản lý lớp học, tự động lưu điểm & nhận xét tức thì, gắn link video và quản lý nhân sự.
+                                Quản lý lớp học, điểm tích lũy giờ học, tự động lưu điểm & nhận xét tức thì và quản lý nhân sự.
                             </p>
                         </div>
                     </div>
@@ -1086,7 +1160,7 @@
                 <span aria-hidden="true" class="text-sky-600/70">•</span>
                 <span>Phân tầng Trung tâm → Lớp học</span>
                 <span aria-hidden="true" class="text-sky-600/70">•</span>
-                <span>Phân quyền Giáo viên Việt & Nước ngoài</span>
+                <span>Tích điểm độc lập & Nhập điểm chuyên sâu</span>
             </div>
         </footer>
     </main>
@@ -1339,7 +1413,7 @@
                         <span>🏢</span>
                         <span>Quản lý Trung tâm</span>
                     </button>
-                    <button type="button" id="btnModeChoiceManageTeachers" onclick="openTeacherManagerModal()" class="hidden min-h-[42px] px-4 py-2 rounded-full cta-btn-purple text-white font-extrabold text-xs sm:text-[13px] inline-flex items-center gap-2 transition-all whitespace-nowrap">
+                    <button type="button" id="btnModeChoiceManageTeachers" onclick="openTeacherManagerView()" class="hidden min-h-[42px] px-4 py-2 rounded-full cta-btn-purple text-white font-extrabold text-xs sm:text-[13px] inline-flex items-center gap-2 transition-all whitespace-nowrap">
                         <span>👥</span>
                         <span>Quản lý Giáo viên & Phân quyền</span>
                     </button>
@@ -1374,7 +1448,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+            <div id="modeCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
                 <button type="button" onclick="openDojoClassPointsPortal()" class="group relative overflow-hidden hero-card-green rounded-[30px] p-5 sm:p-6 lg:p-7 transition-all duration-300 hover:-translate-y-1.5 text-left flex flex-col justify-between gap-5">
                     <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-emerald-200/40 to-transparent rounded-b-[28px]"></div>
                     <div class="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
@@ -1392,7 +1466,7 @@
                                 Điểm Tích Lũy Giờ Học
                             </h3>
                             <p id="dojoCardDescText" class="text-[13.5px] sm:text-sm font-bold text-slate-700 leading-relaxed">
-                                Lọc theo Trung tâm → Lớp học, điểm danh, cộng/trừ điểm trên từng quả trứng, nở nhân vật & xếp hạng lớp.
+                                Lọc theo Trung tâm → Lớp học, tạo lớp tích điểm riêng, điểm danh, cộng/trừ điểm trên trứng & nở nhân vật.
                             </p>
                         </div>
                     </div>
@@ -1404,7 +1478,7 @@
                     </div>
                 </button>
 
-                <button type="button" onclick="openFinalGradingDashboard()" class="group relative overflow-hidden hero-card-blue rounded-[30px] p-5 sm:p-6 lg:p-7 transition-all duration-300 hover:-translate-y-1.5 text-left flex flex-col justify-between gap-5">
+                <button type="button" id="cardOpenFinalGradingBtn" onclick="openFinalGradingDashboard()" class="group relative overflow-hidden hero-card-blue rounded-[30px] p-5 sm:p-6 lg:p-7 transition-all duration-300 hover:-translate-y-1.5 text-left flex flex-col justify-between gap-5">
                     <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-sky-200/45 to-transparent rounded-b-[28px]"></div>
                     <div class="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
                         <div class="w-32 h-32 sm:w-36 sm:h-36 lg:w-40 lg:h-40 shrink-0 flex items-center justify-center">
@@ -1443,7 +1517,7 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!-- MÀN HÌNH 2C: ĐIỂM TÍCH LŨY GIỜ HỌC & ĐIỂM DANH (LỌC 2 TẦNG TRUNG TÂM -> LỚP) -->
+    <!-- MÀN HÌNH 2C: ĐIỂM TÍCH LŨY GIỜ HỌC & ĐIỂM DANH                            -->
     <!-- ========================================================================= -->
     <section id="dojoClassPointsView" class="hidden relative min-h-screen px-3 sm:px-6 pt-14 sm:pt-5 pb-10 max-w-[1260px] mx-auto space-y-5">
         <div class="floating-topbar rounded-[26px] lg:rounded-full px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 sm:mr-28">
@@ -1460,8 +1534,12 @@
                     <p id="dojoActorSubInfo" class="text-xs font-bold text-slate-600">Click chuột trái (+1 điểm) • Click chuột phải (-1 điểm)</p>
                 </div>
             </div>
+            <!-- Cụm nút bên phải: Tạo lớp tích điểm riêng + Chuyển sang Nhập điểm cuối khóa -->
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openFinalGradingDashboard()" class="min-h-[42px] px-5 py-2 rounded-full cta-btn-blue text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all whitespace-nowrap">
+                <button type="button" id="btnCreateDojoOnlyClass" onclick="openCreateDojoOnlyClassModal()" class="min-h-[42px] px-4 py-2 rounded-full cta-btn-green text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all whitespace-nowrap">
+                    <span>+ Tạo lớp tích điểm riêng</span>
+                </button>
+                <button type="button" id="btnDojoSwitchToGrading" onclick="openFinalGradingDashboard()" class="min-h-[42px] px-5 py-2 rounded-full cta-btn-blue text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-all whitespace-nowrap">
                     <span id="lblDojoSwitchGrading">Chuyển sang Nhập điểm cuối khóa →</span>
                 </button>
             </div>
@@ -1472,7 +1550,7 @@
             <div class="relative z-10">
                 <div class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-sky-100/95">
                     <span>🏢</span>
-                    <span id="lblDojoCenterBannerSub">Trung tâm giảng dạy</span>
+                    <span id="lblDojoCenterBannerSub">Không gian / Trung tâm giảng dạy</span>
                 </div>
                 <h3 id="dojoCenterBannerTitle" class="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-wide mt-0.5 leading-tight drop-shadow-xs">TRUNG TÂM ANH NGỮ IPRO</h3>
             </div>
@@ -1482,34 +1560,38 @@
             </div>
         </div>
 
-        <!-- BỘ LỌC 2 TẦNG GỌN GÀNG: 1. CHỌN TRUNG TÂM -> 2. TÌM & CHỌN LỚP -->
+        <!-- BỘ LỌC 2 TẦNG HỢP NHẤT: 1. CHỌN TRUNG TÂM / LỚP RIÊNG -> 2. TÌM & CHỌN LỚP (TỰ SẮP XẾP A-Z + GÕ CHỮ/SỐ ĐẦU) -->
         <div class="bg-white/95 backdrop-blur-sm rounded-[26px] p-4 sm:p-5 border-2 border-sky-200/80 soft-shadow space-y-3.5">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                 <div class="md:col-span-5">
-                    <label for="dojoCenterFilterSelect" id="lblDojoFilterCenter" class="block text-xs font-black uppercase text-[#0B2259] mb-1">🏢 1. Chọn Trung tâm / Cơ sở:</label>
+                    <label for="dojoCenterFilterSelect" id="lblDojoFilterCenter" class="block text-xs font-black uppercase text-[#0B2259] mb-1">🏢 1. Chọn Trung tâm / Lớp riêng:</label>
                     <select id="dojoCenterFilterSelect" onchange="onDojoCenterFilterChange()"
                         class="w-full min-h-[46px] px-4 py-2 rounded-2xl border-2 border-amber-300 bg-amber-50/60 focus:border-amber-500 focus:outline-none font-black text-[#0B2259] text-sm">
                     </select>
                 </div>
                 <div class="md:col-span-5">
-                    <label for="dojoClassSearchInput" id="lblDojoSearchClass" class="block text-xs font-black uppercase text-[#0B2259] mb-1">🔍 2. Tìm nhanh tên lớp / giáo trình:</label>
-                    <input type="text" id="dojoClassSearchInput" oninput="renderDojoHorizontalClasses()"
-                        placeholder="Gõ tên lớp để lọc nhanh (VD: 5B, Starter...)"
-                        class="w-full min-h-[46px] px-4 py-2 rounded-2xl border-2 border-sky-200 bg-[#F7FBFF] focus:bg-white focus:border-sky-500 focus:outline-none font-bold text-[#0B2259] text-sm">
+                    <label for="dojoClassSearchInput" id="lblDojoSearchClass" class="block text-xs font-black uppercase text-[#0B2259] mb-1">🔍 2. Gõ chữ cái / số đầu để lọc lớp (A → Z):</label>
+                    <div class="relative">
+                        <input type="text" id="dojoClassSearchInput" oninput="renderDojoHorizontalClasses()" autocomplete="off"
+                            placeholder="Gõ chữ cái đầu (VD: K, E, 5...) để lọc ngay..."
+                            class="w-full min-h-[46px] pl-4 pr-9 py-2 rounded-2xl border-2 border-sky-200 bg-[#F7FBFF] focus:bg-white focus:border-sky-500 focus:outline-none font-bold text-[#0B2259] text-sm">
+                        <button type="button" id="clearDojoClassSearchBtn" onclick="$id('dojoClassSearchInput').value=''; renderDojoHorizontalClasses();"
+                            class="hidden absolute right-2.5 top-2 w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 font-bold flex items-center justify-center">✕</button>
+                    </div>
                 </div>
                 <div class="md:col-span-2 flex items-center justify-between md:justify-end gap-2">
                     <span id="dojoClassCountHint" class="px-3.5 py-2.5 rounded-2xl text-xs font-black text-[#0B5ED7] bg-sky-50 border border-sky-200/80 whitespace-nowrap">0 lớp</span>
                 </div>
             </div>
 
-            <!-- Lưới thẻ lớp thu gọn (không còn dàn 1 hàng ngang dài khó nhìn) -->
+            <!-- Lưới thẻ lớp tự động sắp xếp A → Z -->
             <div id="dojoHorizontalClassesRow" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pt-1 max-h-64 overflow-y-auto pr-1"></div>
         </div>
 
         <div id="dojoNoClassNotice" class="hidden bg-white/95 rounded-[28px] p-8 border-2 border-amber-200 text-center space-y-3 soft-shadow">
             <div class="text-3xl">🏫</div>
-            <h4 class="font-display text-xl font-extrabold text-[#0B2259]">Chưa có lớp học phù hợp</h4>
-            <p class="text-sm font-bold text-slate-600">Không có lớp học nào thuộc Trung tâm/bộ lọc này hoặc thầy/cô chưa được phân công lớp.</p>
+            <h4 class="font-display text-xl font-extrabold text-[#0B2259]">Chưa có lớp học nào ở mục này</h4>
+            <p class="text-sm font-bold text-slate-600">Thầy/cô có thể bấm nút <strong>"+ Tạo lớp tích điểm riêng"</strong> ở thanh trên cùng để tạo lớp tích điểm ngay lập tức!</p>
         </div>
 
         <!-- Khu vực làm việc chính của lớp đang chọn -->
@@ -1528,11 +1610,27 @@
                         <span id="lblDojoBtnGroup">Tạo nhóm</span>
                     </button>
 
-                    <button type="button" id="btnDojoMonsterMode" onclick="toggleDojoMonsterMode()"
-                        class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-teal-200 bg-teal-50/80 hover:bg-teal-100 text-teal-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
-                        <span>👾</span>
-                        <span id="lblDojoBtnMonster">Chọn quái</span>
-                    </button>
+                    <div class="inline-flex items-center gap-1.5">
+                        <button type="button" id="btnDojoMonsterMode" onclick="toggleDojoMonsterMode()"
+                            class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-teal-200 bg-teal-50/80 hover:bg-teal-100 text-teal-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
+                            <span>👾</span>
+                            <span id="lblDojoBtnMonster">Chọn quái</span>
+                        </button>
+                        <div class="relative group/dice inline-flex items-center">
+                            <button type="button" id="btnDojoShuffleMonsters" onclick="shuffleDojoClassMonsters()"
+                                aria-label="Xáo quái ngẫu nhiên"
+                                class="w-10 h-10 rounded-full border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 active:scale-95 text-lg inline-flex items-center justify-center shadow-xs transition-all">
+                                🎲
+                            </button>
+                            <div role="tooltip"
+                                class="pointer-events-none opacity-0 group-hover/dice:opacity-100 group-focus-within/dice:opacity-100 transition-all duration-150 transform translate-y-1 group-hover/dice:translate-y-0 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 whitespace-nowrap">
+                                <div id="lblDojoShuffleTooltip" class="bg-slate-800/95 text-white text-xs font-extrabold px-3 py-1.5 rounded-2xl shadow-lg border border-slate-700">
+                                    🎲 Xáo quái ngẫu nhiên
+                                </div>
+                                <div class="w-2.5 h-2.5 bg-slate-800/95 border-r border-b border-slate-700 rotate-45 mx-auto -mt-1.5"></div>
+                            </div>
+                        </div>
+                    </div>
 
                     <button type="button" id="btnDojoAttendanceMode" onclick="toggleDojoAttendanceMode()"
                         class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-[#0B2259] font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
@@ -1554,6 +1652,11 @@
                         class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-rose-200 bg-rose-50/85 hover:bg-rose-100 text-rose-700 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
                         <span>↺</span>
                         <span id="lblDojoBtnReset">Thiết lập lại điểm</span>
+                    </button>
+
+                    <button type="button" id="btnDeleteDojoOnlyClass" onclick="confirmDeleteCurrentDojoOnlyClass()"
+                        class="hidden min-h-[40px] px-4 py-1.5 rounded-full border-2 border-rose-300 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
+                        <span>🗑️ Xóa lớp riêng này</span>
                     </button>
                 </div>
 
@@ -1680,7 +1783,7 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
-                                <label for="dojoExportCenterInput" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên Trung tâm</label>
+                                <label for="dojoExportCenterInput" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên Trung tâm / Giáo viên</label>
                                 <input type="text" id="dojoExportCenterInput" oninput="this.dataset.userEdited='1'" placeholder="TRUNG TÂM ANH NGỮ IPRO"
                                     class="w-full min-h-[42px] px-3.5 py-1.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] focus:bg-white font-bold text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none">
                             </div>
@@ -1781,7 +1884,7 @@
                     <span>🕒 Lịch sử sửa</span>
                     <span id="pendingRestoreBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">0</span>
                 </button>
-                <button type="button" id="btnAdminManageTeachers" onclick="openTeacherManagerModal()" class="hidden min-h-[40px] px-4 py-1.5 rounded-full cta-btn-purple text-white font-extrabold text-xs inline-flex items-center gap-1.5 transition-all whitespace-nowrap">
+                <button type="button" id="btnAdminManageTeachers" onclick="openTeacherManagerView()" class="hidden min-h-[40px] px-4 py-1.5 rounded-full cta-btn-purple text-white font-extrabold text-xs inline-flex items-center gap-1.5 transition-all whitespace-nowrap">
                     <span>👥 Quản lý Giáo viên & Phân quyền</span>
                 </button>
                 <button type="button" id="btnAdminSystemConfig" onclick="openAdminSystemModal()" class="hidden min-h-[40px] px-4 py-1.5 rounded-full bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs shadow-sm transition-all whitespace-nowrap">
@@ -1790,31 +1893,44 @@
             </div>
         </div>
 
-        <!-- Khối chọn lớp 2 tầng (1. Trung tâm -> 2. Tìm & Chọn Lớp) -->
+        <!-- Khối chọn lớp hợp nhất 2 tầng: 1. Trung tâm -> 2. Hộp chọn lớp thông minh (A-Z + Gõ chữ/số đầu) -->
         <div class="bg-white/95 backdrop-blur-sm rounded-[28px] p-4 sm:p-5 border-2 border-sky-200/80 soft-shadow space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="inline-flex items-center gap-2">
-                    <label id="lblDashClassMgmtTitle" class="font-display text-base sm:text-lg font-extrabold uppercase tracking-wide text-[#0B2259]">QUẢN LÝ LỚP HỌC (LỌC THEO TRUNG TÂM → LỚP)</label>
+                    <label id="lblDashClassMgmtTitle" class="font-display text-base sm:text-lg font-extrabold uppercase tracking-wide text-[#0B2259]">QUẢN LÝ LỚP HỌC (TRUNG TÂM → CHỌN LỚP A–Z)</label>
                 </div>
                 <span id="classAccessScopeHint" class="text-xs font-bold text-slate-500"></span>
             </div>
 
-            <!-- Hàng lọc 2 tầng: Chọn Trung tâm -> Tìm nhanh Lớp -> Dropdown Lớp -->
+            <!-- Hàng lọc hợp nhất: Chọn Trung tâm + Hộp chọn lớp thông minh (gõ chữ/số đầu hoặc bấm chọn từ danh sách A-Z) -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
                 <div class="md:col-span-4">
                     <select id="staffCenterFilterSelect" onchange="onStaffCenterFilterChange()"
                         class="w-full min-h-[48px] px-4 py-2 rounded-2xl border-2 border-amber-300 bg-amber-50/60 focus:border-amber-500 focus:outline-none font-black text-[#0B2259] text-sm shadow-xs">
                     </select>
                 </div>
-                <div class="md:col-span-3">
-                    <input type="text" id="staffClassSearchInput" oninput="onStaffClassSearchInput()"
-                        placeholder="🔍 Tìm tên lớp..."
-                        class="w-full min-h-[48px] px-4 py-2 rounded-2xl border-2 border-sky-200 bg-white focus:border-sky-500 focus:outline-none font-bold text-[#0B2259] text-sm shadow-xs">
+
+                <!-- Hộp chọn lớp hợp nhất (Unified Combobox: vừa tìm theo chữ cái/số đầu, vừa xổ danh sách A-Z) -->
+                <div class="md:col-span-5 relative" id="staffSmartClassPickerWrapper">
+                    <div class="relative flex items-center">
+                        <span class="absolute left-3.5 text-sky-600 font-bold pointer-events-none">🏫</span>
+                        <input type="text" id="staffSmartClassInput"
+                            onfocus="openStaffSmartClassDropdown(true)"
+                            oninput="onStaffSmartClassInput()"
+                            autocomplete="off"
+                            placeholder="Chọn hoặc gõ chữ cái/số đầu của lớp..."
+                            class="w-full min-h-[48px] pl-10 pr-10 py-2 rounded-2xl border-2 border-sky-300 focus:border-sky-600 focus:outline-none bg-[#F4F9FF] focus:bg-white font-black text-[#0B2259] text-sm shadow-xs">
+                        <button type="button" onclick="toggleStaffSmartClassDropdown()" class="absolute right-2.5 w-8 h-8 rounded-xl text-sky-700 hover:bg-sky-100 font-black flex items-center justify-center">
+                            ▾
+                        </button>
+                    </div>
+                    <!-- Danh sách thả xuống tự động sắp xếp A-Z -->
+                    <div id="staffSmartClassDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-2xl border-2 border-sky-300 max-h-72 overflow-y-auto z-30 divide-y divide-slate-100"></div>
                 </div>
-                <div class="md:col-span-5 flex flex-wrap items-center gap-2">
-                    <select id="staffClassSelect" onchange="onStaffClassChange()" class="flex-1 min-w-[200px] min-h-[48px] px-4 py-2 rounded-2xl border-2 border-sky-200/90 focus:border-sky-500 focus:outline-none bg-[#F4F9FF] font-black text-[#0B2259] shadow-xs"></select>
-                    <div id="adminClassControlBtns" class="flex items-center gap-2">
-                        <button type="button" onclick="openCreateClassModal()" class="min-h-[46px] px-3.5 py-2 rounded-2xl cta-btn-green text-white font-extrabold text-xs sm:text-sm whitespace-nowrap">
+
+                <div class="md:col-span-3 flex items-center justify-end gap-2">
+                    <div id="adminClassControlBtns" class="flex items-center gap-2 w-full sm:w-auto">
+                        <button type="button" onclick="openCreateClassModal()" class="flex-1 sm:flex-initial min-h-[46px] px-3.5 py-2 rounded-2xl cta-btn-green text-white font-extrabold text-xs sm:text-sm whitespace-nowrap">
                             + Tạo Lớp
                         </button>
                         <button type="button" onclick="deleteCurrentClass()" class="min-h-[46px] px-3.5 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs sm:text-sm whitespace-nowrap transition-colors">
@@ -1864,7 +1980,6 @@
 
         <!-- Khu vực danh sách học sinh & trình chỉnh sửa chi tiết -->
         <div id="studentWorkspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <!-- Cột trái: Danh sách học sinh -->
             <div class="lg:col-span-4 space-y-5">
                 <div class="bg-white/95 backdrop-blur-sm rounded-[28px] p-4 sm:p-5 border-2 border-sky-200/80 soft-shadow space-y-3.5">
                     <div class="flex items-start gap-2.5">
@@ -1893,14 +2008,12 @@
                 </div>
             </div>
 
-            <!-- Cột phải: Trình chỉnh sửa hồ sơ học sinh -->
             <div class="lg:col-span-8 bg-white/95 backdrop-blur-sm rounded-[28px] p-4 sm:p-6 border-2 border-sky-200/80 soft-shadow">
                 <div id="noStudentSelectedNotice" class="hidden text-center py-12 text-sm font-bold text-slate-500">
                     Chưa có học sinh nào được chọn.
                 </div>
 
                 <div id="staffStudentEditor" class="space-y-5">
-                    <!-- Thanh tiêu đề + Huy hiệu Tự động lưu thông minh -->
                     <div class="flex flex-wrap items-start justify-between gap-3 pb-3.5 border-b border-sky-100">
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
@@ -1926,7 +2039,6 @@
                         </div>
                     </div>
 
-                    <!-- Banner chỉ dẫn riêng cho Giáo viên Nước Ngoài -->
                     <div id="foreignTeacherModeBanner" class="hidden p-4 rounded-2xl bg-teal-50 border-2 border-teal-300 text-teal-950 text-xs sm:text-sm font-bold flex items-start gap-3">
                         <span class="text-xl">🌍</span>
                         <div>
@@ -1937,7 +2049,6 @@
                         </div>
                     </div>
 
-                    <!-- KHỐI THÔNG TIN CƠ BẢN CỦA GIÁO VIÊN VIỆT NAM (Ẩn hoàn toàn khi GVNN đăng nhập) -->
                     <div id="vnTeacherBasicInfoSection" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                         <div>
                             <label class="block text-xs font-extrabold text-[#163063] mb-1">👤 Họ và tên học sinh</label>
@@ -1966,7 +2077,6 @@
                         </div>
                     </div>
 
-                    <!-- KHỐI BẢNG ĐIỂM 5 KỸ NĂNG & NHẬN XÉT CHI TIẾT CỦA GIÁO VIÊN VIỆT NAM (Ẩn hoàn toàn khi GVNN đăng nhập) -->
                     <div id="vnTeacherScoresAndFeedbackSection" class="space-y-5">
                         <div class="bg-[#EFF7FF]/90 p-4 sm:p-5 rounded-[24px] border-2 border-sky-200/80 space-y-3.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2081,7 +2191,6 @@
                         </div>
                     </div>
 
-                    <!-- KHUNG SPEAKING TEST (LUÔN HIỂN THỊ CHO CẢ GV VIỆT NAM VÀ GIÁO VIÊN NƯỚC NGOÀI) -->
                     <div class="bg-[#FFFBEB] p-4 sm:p-5 rounded-[24px] border-2 border-[#FCD34D]/85 space-y-3.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="font-display text-sm sm:text-base font-extrabold uppercase text-[#78350F] inline-flex items-center gap-1.5">
@@ -2113,7 +2222,6 @@
                         </div>
                     </div>
 
-                    <!-- Nút Lưu chủ động & Xuất Ảnh Phiếu Kết Quả -->
                     <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
                         <span class="text-xs font-bold text-slate-600 inline-flex items-center gap-1.5">
                             <span class="w-5 h-5 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-[11px] font-black shrink-0">i</span>
@@ -2136,7 +2244,7 @@
     </section>
 
     <!-- ========================================================================= -->
-    <!-- LOGIC ỨNG DỤNG, LỌC 2 TẦNG TRUNG TÂM -> LỚP & PHÂN QUYỀN GV NƯỚC NGOÀI    -->
+    <!-- LOGIC ỨNG DỤNG HOÀN CHỈNH                                                  -->
     <!-- ========================================================================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -2180,14 +2288,15 @@
                     assignedCenters: []
                 }
             ],
-            classes: []
+            classes: [],
+            dojoOnlyClasses: []
         };
 
         let coreState = null;
         let auditLogs = [];
         let restoreRequests = [];
 
-        let currentSessionRole = null; // 'admin' | 'dept_head' | 'teacher' | 'foreign_teacher' | null
+        let currentSessionRole = null; // 'admin' | 'dept_head' | 'teacher' | 'foreign_teacher' | 'independent_teacher' | null
         let loggedInTeacherId = null;
 
         let selectedParentClassId = "";
@@ -2198,6 +2307,7 @@
         let activeStaffStudentId = "";
         let adminEditingTeacherId = "";
         let pendingRestoreTargetLogId = "";
+        let teacherManagerReturnView = "staffModeChoiceView";
 
         let autoSaveDebounceTimer = null;
         let autoSaveAuditIdleTimer = null;
@@ -2226,6 +2336,10 @@
 
         function isForeignTeacher() {
             return currentSessionRole === "foreign_teacher";
+        }
+
+        function isIndependentTeacher() {
+            return currentSessionRole === "independent_teacher";
         }
 
         function isSha256Hex(str) {
@@ -2307,6 +2421,12 @@
                 .trim();
         }
 
+        function sortClassesAZ(list) {
+            return [...list].sort((a, b) =>
+                String(a.name || "").localeCompare(String(b.name || ""), "vi", { numeric: true, sensitivity: "base" })
+            );
+        }
+
         async function matchPasswordFlexible(entered, expected) {
             const a = String(entered || "").trim();
             const b = String(expected || "").trim();
@@ -2369,6 +2489,7 @@
             $id("staffModeChoiceView")?.classList.add("hidden");
             $id("dojoClassPointsView")?.classList.add("hidden");
             $id("staffDashboardView")?.classList.add("hidden");
+            $id("teacherManagerView")?.classList.add("hidden");
             $id("homeView")?.classList.remove("hidden");
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
@@ -2379,16 +2500,16 @@
         function getAllCentersList() {
             const set = new Set();
             const defaultCenter = (coreState?.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
-            if (defaultCenter) set.add(defaultCenter);
+            if (defaultCenter && !deletedCenterNames.has(defaultCenter)) set.add(defaultCenter);
             if (Array.isArray(coreState?.centers)) {
                 coreState.centers.forEach(c => {
-                    if (c && String(c).trim()) set.add(String(c).trim());
+                    const cn = String(c || "").trim();
+                    if (cn && !deletedCenterNames.has(cn)) set.add(cn);
                 });
             }
             (coreState?.classes || []).forEach(cls => {
-                if (cls.centerName && String(cls.centerName).trim()) {
-                    set.add(String(cls.centerName).trim());
-                }
+                const cn = String(cls.centerName || "").trim();
+                if (cn && !deletedCenterNames.has(cn)) set.add(cn);
             });
             return Array.from(set);
         }
@@ -2408,12 +2529,22 @@
                     })) : []
                 }));
             }
-            // Đồng bộ danh sách centers từ các lớp hiện có
-            const centerSet = new Set([obj.centerName]);
-            if (Array.isArray(obj.centers)) {
-                obj.centers.forEach(cn => { if (cn && String(cn).trim()) centerSet.add(String(cn).trim()); });
+            if (!Array.isArray(obj.dojoOnlyClasses)) {
+                obj.dojoOnlyClasses = [];
             }
-            obj.classes.forEach(c => { if (c.centerName) centerSet.add(c.centerName); });
+
+            const centerSet = new Set();
+            if (!deletedCenterNames.has(obj.centerName)) centerSet.add(obj.centerName);
+            if (Array.isArray(obj.centers)) {
+                obj.centers.forEach(cn => {
+                    const trimmed = String(cn || "").trim();
+                    if (trimmed && !deletedCenterNames.has(trimmed)) centerSet.add(trimmed);
+                });
+            }
+            obj.classes.forEach(c => {
+                if (c.centerName && !deletedCenterNames.has(c.centerName)) centerSet.add(c.centerName);
+            });
+            if (centerSet.size === 0) centerSet.add("TRUNG TÂM ANH NGỮ IPRO");
             obj.centers = Array.from(centerSet);
 
             if (!Array.isArray(obj.teachers) || obj.teachers.length === 0) {
@@ -2423,6 +2554,7 @@
                     let normalizedRole = "teacher";
                     if (t.role === "dept_head" || t.role === "head") normalizedRole = "dept_head";
                     else if (t.role === "foreign_teacher") normalizedRole = "foreign_teacher";
+                    else if (t.role === "independent_teacher") normalizedRole = "independent_teacher";
                     return {
                         id: t.id || ("teacher-auto-" + idx),
                         name: t.name || ("Giáo viên " + (idx + 1)),
@@ -2442,8 +2574,9 @@
         function hasRealAcademicData(stateObj) {
             if (!stateObj || typeof stateObj !== "object") return false;
             const classes = Array.isArray(stateObj.classes) ? stateObj.classes : [];
+            const dojoOnly = Array.isArray(stateObj.dojoOnlyClasses) ? stateObj.dojoOnlyClasses : [];
             const totalStudents = classes.reduce((sum, c) => sum + (Array.isArray(c.students) ? c.students.length : 0), 0);
-            if (totalStudents > 0 || classes.length > 0) return true;
+            if (totalStudents > 0 || classes.length > 0 || dojoOnly.length > 0) return true;
             const teachers = Array.isArray(stateObj.teachers) ? stateObj.teachers : [];
             const hasCustomTeachers = teachers.some(t => t.id !== "teacher-default-1" && t.id !== "teacher-thinh-viet-hoang");
             return hasCustomTeachers;
@@ -2452,10 +2585,11 @@
         function isEmptyOrSkeletonOnlyState(stateObj) {
             if (!stateObj || typeof stateObj !== "object") return true;
             const classes = Array.isArray(stateObj.classes) ? stateObj.classes : [];
+            const dojoOnly = Array.isArray(stateObj.dojoOnlyClasses) ? stateObj.dojoOnlyClasses : [];
             const totalStudents = classes.reduce((sum, c) => sum + (Array.isArray(c.students) ? c.students.length : 0), 0);
             const teachers = Array.isArray(stateObj.teachers) ? stateObj.teachers : [];
             const onlyDefaultTeachers = teachers.every(t => t.id === "teacher-default-1" || t.id === "teacher-thinh-viet-hoang");
-            return classes.length === 0 && totalStudents === 0 && onlyDefaultTeachers;
+            return classes.length === 0 && dojoOnly.length === 0 && totalStudents === 0 && onlyDefaultTeachers;
         }
 
         function computeCoreSignature(stateObj) {
@@ -2501,6 +2635,12 @@
                         customNotes: s.customNotes || [],
                         speaking: s.speaking || {}
                     }))
+                })),
+                dojoOnlyClasses: (stateObj?.dojoOnlyClasses || []).map(dc => ({
+                    id: dc.id,
+                    name: dc.name,
+                    curriculum: dc.curriculum || "",
+                    ownerTeacherId: dc.ownerTeacherId || ""
                 }))
             };
             return JSON.stringify(clean);
@@ -2511,7 +2651,8 @@
                 centerName: stateObj.centerName,
                 centers: stateObj.centers || getAllCentersList(),
                 teachers: stateObj.teachers,
-                classes: stateObj.classes
+                classes: stateObj.classes,
+                dojoOnlyClasses: stateObj.dojoOnlyClasses || []
             });
         }
 
@@ -2539,7 +2680,9 @@
             const t = (coreState.teachers || []).find(item => item.id === loggedInTeacherId);
             const roleLabel = t?.role === "dept_head"
                 ? "Trưởng phòng"
-                : (t?.role === "foreign_teacher" ? "Giáo viên nước ngoài" : "Giáo viên");
+                : (t?.role === "foreign_teacher"
+                    ? "Giáo viên nước ngoài"
+                    : (t?.role === "independent_teacher" ? "Giáo viên tự do" : "Giáo viên"));
             return {
                 name: t?.name || "Giáo viên",
                 roleLabel: roleLabel
@@ -2582,7 +2725,6 @@
                 auditLogs = enforceAuditLogsSizeGuard(auditLogs);
                 return true;
             } catch (e) {
-                console.warn("Lỗi tạo bản ghi lịch sử:", e);
                 return false;
             }
         }
@@ -2692,15 +2834,15 @@
 
         const deletedTeacherIds = new Set();
         const deletedClassIds = new Set();
+        const deletedDojoOnlyClassIds = new Set();
         const deletedStudentIds = new Set();
         const deletedCenterNames = new Set();
-        
+
         function mergeCoreStatesSafely(cloudObj, localObj) {
             const cloud = ensureValidCoreState(JSON.parse(JSON.stringify(cloudObj)));
             const local = ensureValidCoreState(JSON.parse(JSON.stringify(localObj)));
 
-            const centerSet = new Set([...(cloud.centers || []), ...(local.centers || [])]);
-            deletedCenterNames.forEach(delName => centerSet.delete(delName));
+            const centerSet = new Set((local.centers || []).filter(cn => !deletedCenterNames.has(cn)));
 
             const mergedTeachersMap = new Map();
             (cloud.teachers || []).forEach(t => {
@@ -2709,7 +2851,7 @@
             (local.teachers || []).forEach(t => {
                 if (deletedTeacherIds.has(t.id)) return;
                 if (mergedTeachersMap.has(t.id)) {
-                    const isBeingEdited = (t.id === adminEditingTeacherId && !$id("teacherManagerModal")?.classList.contains("hidden"));
+                    const isBeingEdited = (t.id === adminEditingTeacherId && !$id("teacherManagerView")?.classList.contains("hidden"));
                     const isSelfChanged = (t.id === loggedInTeacherId);
                     if (isBeingEdited || isSelfChanged) {
                         mergedTeachersMap.set(t.id, { ...mergedTeachersMap.get(t.id), ...t });
@@ -2762,11 +2904,21 @@
                 mergedClassesMap.set(localCls.id, cloudCls);
             });
 
+            // Hợp nhất danh sách lớp tích điểm riêng (dojoOnlyClasses)
+            const mergedDojoOnlyMap = new Map();
+            (cloud.dojoOnlyClasses || []).forEach(dc => {
+                if (!deletedDojoOnlyClassIds.has(dc.id)) mergedDojoOnlyMap.set(dc.id, { ...dc });
+            });
+            (local.dojoOnlyClasses || []).forEach(dc => {
+                if (!deletedDojoOnlyClassIds.has(dc.id)) mergedDojoOnlyMap.set(dc.id, { ...dc });
+            });
+
             return ensureValidCoreState({
                 centerName: local.centerName || cloud.centerName || "TRUNG TÂM ANH NGỮ IPRO",
                 centers: Array.from(centerSet),
                 teachers: Array.from(mergedTeachersMap.values()),
-                classes: Array.from(mergedClassesMap.values())
+                classes: Array.from(mergedClassesMap.values()),
+                dojoOnlyClasses: Array.from(mergedDojoOnlyMap.values())
             });
         }
 
@@ -2804,7 +2956,8 @@
                 centerName: coreState.centerName,
                 centers: coreState.centers || getAllCentersList(),
                 teachers: coreState.teachers,
-                classes: coreState.classes
+                classes: coreState.classes,
+                dojoOnlyClasses: coreState.dojoOnlyClasses || []
             });
             await setDoc(mainDocRef, {
                 payload: cleanPayload,
@@ -2942,7 +3095,8 @@
                             centerName: coreState.centerName,
                             centers: coreState.centers || getAllCentersList(),
                             teachers: coreState.teachers,
-                            classes: coreState.classes
+                            classes: coreState.classes,
+                            dojoOnlyClasses: coreState.dojoOnlyClasses || []
                         }),
                         updatedAt: new Date().toISOString()
                     });
@@ -3076,7 +3230,7 @@
                 populateDojoCenterFilterSelect();
                 renderDojoHorizontalClasses();
             }
-            if (!$id("teacherManagerModal")?.classList.contains("hidden")) renderAdminTeachersModal();
+            if (!$id("teacherManagerView")?.classList.contains("hidden")) renderAdminTeachersModal();
             if (!$id("centerManagerModal")?.classList.contains("hidden")) renderCenterManagerModal();
             if (!$id("auditLogModal")?.classList.contains("hidden")) renderAuditHistoryModal();
         }
@@ -3145,6 +3299,7 @@
                 return;
             }
             const snapBefore = createCoreSnapshot(coreState);
+            deletedCenterNames.delete(rawName);
             coreState.centers = [...centers, rawName];
             $id("newCenterNameInput").value = "";
             const logged = recordAuditLog(`Tạo Trung tâm mới "${rawName}"`, snapBefore);
@@ -3159,6 +3314,8 @@
             if (!newName || newName === oldName) return;
 
             const snapBefore = createCoreSnapshot(coreState);
+            deletedCenterNames.add(oldName);
+            deletedCenterNames.delete(newName);
             const centers = getAllCentersList();
             coreState.centers = centers.map(c => c === oldName ? newName : c);
             if (coreState.centerName === oldName) coreState.centerName = newName;
@@ -3177,33 +3334,34 @@
         };
 
         window.deleteCenterItem = async function(centerNameToDelete) {
-    if (!isAdminOrDeptHead()) return;
-    const classCount = (coreState.classes || []).filter(c => c.centerName === centerNameToDelete).length;
-    if (classCount > 0) {
-        showToast("Không thể xóa Trung tâm đang có lớp học trực thuộc!", "⚠️");
-        return;
-    }
-    const remaining = getAllCentersList().filter(c => c !== centerNameToDelete);
-    if (remaining.length === 0) {
-        showToast("Hệ thống cần giữ lại ít nhất 1 Trung tâm!", "⚠️");
-        return;
-    }
-    const snapBefore = createCoreSnapshot(coreState);
-    deletedCenterNames.add(centerNameToDelete);
-    coreState.centers = remaining;
-    if (coreState.centerName === centerNameToDelete) {
-        coreState.centerName = remaining[0];
-    }
-    (coreState.teachers || []).forEach(t => {
-        if (Array.isArray(t.assignedCenters)) {
-            t.assignedCenters = t.assignedCenters.filter(cn => cn !== centerNameToDelete);
-        }
-    });
-    const logged = recordAuditLog(`Xóa Trung tâm trống "${centerNameToDelete}"`, snapBefore);
-    renderCenterManagerModal();
-    refreshActiveViews();
-    await persistAllSegments(true, `Đã xóa Trung tâm "${centerNameToDelete}".`, { syncMain: true, syncAudit: logged, syncRestore: false });
-};
+            if (!isAdminOrDeptHead()) return;
+            const targetNorm = String(centerNameToDelete || "").trim();
+            const classCount = (coreState.classes || []).filter(c => (c.centerName || "").trim() === targetNorm).length;
+            if (classCount > 0) {
+                showToast("Không thể xóa Trung tâm đang có lớp học trực thuộc!", "⚠️");
+                return;
+            }
+            const remaining = getAllCentersList().filter(c => c.trim() !== targetNorm);
+            if (remaining.length === 0) {
+                showToast("Hệ thống cần giữ lại ít nhất 1 Trung tâm!", "⚠️");
+                return;
+            }
+            const snapBefore = createCoreSnapshot(coreState);
+            deletedCenterNames.add(targetNorm);
+            coreState.centers = remaining;
+            if ((coreState.centerName || "").trim() === targetNorm) {
+                coreState.centerName = remaining[0];
+            }
+            (coreState.teachers || []).forEach(t => {
+                if (Array.isArray(t.assignedCenters)) {
+                    t.assignedCenters = t.assignedCenters.filter(cn => cn.trim() !== targetNorm);
+                }
+            });
+            const logged = recordAuditLog(`Xóa Trung tâm trống "${targetNorm}"`, snapBefore);
+            renderCenterManagerModal();
+            refreshActiveViews();
+            await persistAllSegments(true, `Đã xóa Trung tâm "${targetNorm}".`, { syncMain: true, syncAudit: logged, syncRestore: false });
+        };
 
         // =========================================================================
         // CHẾ ĐỘ PHỤ HUYNH
@@ -3420,7 +3578,7 @@
         };
 
         // =========================================================================
-        // TỰ ĐỘNG LƯU THÔNG MINH (HỖ TRỢ CẢ GV VIỆT NAM VÀ GIÁO VIÊN NƯỚC NGOÀI)
+        // TỰ ĐỘNG LƯU THÔNG MINH
         // =========================================================================
         function updateAutoSaveBadge(state, message) {
             const badge = $id("autoSaveStatusBadge");
@@ -3442,7 +3600,6 @@
             const st = currentClass?.students.find(s => s.id === activeStaffStudentId);
             if (!currentClass || !st) return null;
 
-            // Nếu KHÔNG phải Giáo viên nước ngoài thì mới cập nhật phần thông tin & điểm 5 kỹ năng của GV Việt Nam
             if (!isForeignTeacher()) {
                 const updatedName = $id("st-name")?.value.trim();
                 if (updatedName) st.name = updatedName;
@@ -3481,7 +3638,6 @@
                 st.customNotes = collectCustomNotesFromDom();
             }
 
-            // Cả GV Việt Nam và Giáo viên nước ngoài đều cập nhật phần Speaking Test
             st.speaking = {
                 score: $id("st-sp-score")?.value.trim() || "",
                 en: $id("st-sp-en")?.value.trim() || "",
@@ -3879,7 +4035,6 @@
             const centerDisplay = currentClass.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO";
             const activeCurriculum = (st.curriculum && st.curriculum.trim()) ? st.curriculum.trim() : currentClass.curriculum;
 
-            // Nếu là Giáo viên nước ngoài -> ẩn phiếu 5 kỹ năng, chỉ hiện phiếu Speaking Test
             const hideSkillsCard = isForeignTeacher();
             $id("staffExportCardSkills")?.classList.toggle("hidden", hideSkillsCard);
             $id("btnStaffExportSkillsImg")?.classList.toggle("hidden", hideSkillsCard);
@@ -4002,23 +4157,34 @@
         };
 
         // =========================================================================
-        // ĐĂNG NHẬP HỆ THỐNG & PHÂN QUYỀN 4 VAI TRÒ (ADMIN - TRƯỞNG PHÒNG - GV VN - GVNN)
+        // ĐĂNG NHẬP HỆ THỐNG, TỰ ĐĂNG KÝ NICK TÍCH ĐIỂM & PHÂN QUYỀN
         // =========================================================================
         window.openStaffLoginModal = function() {
             const teacherSel = $id("loginTeacherSelect");
             if (!coreState.teachers || coreState.teachers.length === 0) {
                 teacherSel.innerHTML = `<option value="">Chưa có giáo viên nào được tạo</option>`;
             } else {
-                teacherSel.innerHTML = coreState.teachers.map(t => {
-                    const roleBadge = t.role === "foreign_teacher" ? " [Foreign Teacher]" : (t.role === "dept_head" ? " [Trưởng phòng]" : "");
+                const sortedTeachers = [...coreState.teachers].sort((a, b) =>
+                    String(a.name || "").localeCompare(String(b.name || ""), "vi")
+                );
+                teacherSel.innerHTML = sortedTeachers.map(t => {
+                    const roleBadge = t.role === "foreign_teacher"
+                        ? " [Foreign Teacher]"
+                        : (t.role === "dept_head"
+                            ? " [Trưởng phòng]"
+                            : (t.role === "independent_teacher" ? " [Tích điểm]" : ""));
                     return `<option value="${t.id}">${t.name}${roleBadge}</option>`;
                 }).join("");
             }
 
             if ($id("loginTeacherPassInput")) $id("loginTeacherPassInput").value = "";
             if ($id("loginAdminPassInput")) $id("loginAdminPassInput").value = "";
+            if ($id("regTeacherNameInput")) $id("regTeacherNameInput").value = "";
+            if ($id("regTeacherPassInput")) $id("regTeacherPassInput").value = "";
+            if ($id("regTeacherPassConfirmInput")) $id("regTeacherPassConfirmInput").value = "";
             $id("loginTeacherError")?.classList.add("hidden");
             $id("loginAdminError")?.classList.add("hidden");
+            $id("regTeacherError")?.classList.add("hidden");
 
             switchStaffLoginTab("teacher");
             $id("staffLoginModal")?.classList.remove("hidden");
@@ -4030,22 +4196,75 @@
 
         window.switchStaffLoginTab = function(tab) {
             const tabT = $id("tabLoginTeacher");
+            const tabR = $id("tabLoginRegister");
             const tabA = $id("tabLoginAdmin");
             const flowT = $id("loginFlowTeacher");
+            const flowR = $id("loginFlowRegister");
             const flowA = $id("loginFlowAdmin");
 
-            if (tab === "teacher") {
-                tabT.className = "min-h-[42px] py-2 px-3 rounded-full bg-white text-[#0B2259] font-black text-xs sm:text-sm shadow-sm transition-all";
-                tabA.className = "min-h-[42px] py-2 px-3 rounded-full text-slate-600 font-extrabold text-xs sm:text-sm transition-all";
-                flowT?.classList.remove("hidden");
-                flowA?.classList.add("hidden");
-            } else {
-                tabA.className = "min-h-[42px] py-2 px-3 rounded-full bg-white text-purple-800 font-black text-xs sm:text-sm shadow-sm transition-all";
-                tabT.className = "min-h-[42px] py-2 px-3 rounded-full text-slate-600 font-extrabold text-xs sm:text-sm transition-all";
-                flowA?.classList.remove("hidden");
-                flowT?.classList.add("hidden");
-                setTimeout(() => $id("loginAdminPassInput")?.focus(), 80);
+            const activeCls = "min-h-[40px] py-1.5 px-2 rounded-full bg-white text-[#0B2259] font-black text-xs shadow-sm transition-all";
+            const idleCls = "min-h-[40px] py-1.5 px-2 rounded-full text-slate-600 font-extrabold text-xs transition-all";
+
+            tabT.className = tab === "teacher" ? activeCls : idleCls;
+            tabR.className = tab === "register" ? "min-h-[40px] py-1.5 px-2 rounded-full bg-white text-emerald-800 font-black text-xs shadow-sm transition-all" : "min-h-[40px] py-1.5 px-2 rounded-full text-emerald-700 font-extrabold text-xs transition-all";
+            tabA.className = tab === "admin" ? "min-h-[40px] py-1.5 px-2 rounded-full bg-white text-purple-800 font-black text-xs shadow-sm transition-all" : idleCls;
+
+            flowT?.classList.toggle("hidden", tab !== "teacher");
+            flowR?.classList.toggle("hidden", tab !== "register");
+            flowA?.classList.toggle("hidden", tab !== "admin");
+
+            if (tab === "admin") setTimeout(() => $id("loginAdminPassInput")?.focus(), 80);
+            if (tab === "register") setTimeout(() => $id("regTeacherNameInput")?.focus(), 80);
+        };
+
+        window.registerIndependentTeacherAccount = async function() {
+            const name = $id("regTeacherNameInput")?.value.trim();
+            const pass1 = $id("regTeacherPassInput")?.value.trim();
+            const pass2 = $id("regTeacherPassConfirmInput")?.value.trim();
+            const errBox = $id("regTeacherError");
+            errBox?.classList.add("hidden");
+
+            if (!name || name.length < 2) {
+                errBox.textContent = "⚠️ Vui lòng nhập họ và tên giáo viên!";
+                errBox?.classList.remove("hidden");
+                return;
             }
+            if ((coreState.teachers || []).some(t => t.name.toLowerCase() === name.toLowerCase())) {
+                errBox.textContent = "⚠️ Tên giáo viên này đã tồn tại trên hệ thống, vui lòng thêm ký hiệu phân biệt (VD: Cô Lan - TH)!";
+                errBox?.classList.remove("hidden");
+                return;
+            }
+            if (!pass1 || pass1.length < 4) {
+                errBox.textContent = "⚠️ Mật khẩu phải có ít nhất 4 ký tự!";
+                errBox?.classList.remove("hidden");
+                return;
+            }
+            if (pass1 !== pass2) {
+                errBox.textContent = "⚠️ Mật khẩu nhập lại chưa trùng khớp!";
+                errBox?.classList.remove("hidden");
+                return;
+            }
+
+            const newTeacher = {
+                id: "teacher-indep-" + Date.now(),
+                name: name,
+                dob: "",
+                password: await sha256Hex(pass1),
+                role: "independent_teacher",
+                canViewHistory: false,
+                canDeleteStudents: false,
+                assignedClassIds: [],
+                assignedCenters: []
+            };
+
+            coreState.teachers.push(newTeacher);
+            currentSessionRole = "independent_teacher";
+            loggedInTeacherId = newTeacher.id;
+
+            closeStaffLoginModal();
+            await persistAllSegments(false, "", { syncMain: true, syncAudit: false, syncRestore: false });
+            showToast(`Chào mừng ${name}! Đã tạo tài khoản Điểm tích lũy riêng.`, "🥚");
+            openDojoClassPointsPortal();
         };
 
         window.verifyTeacherRoleLogin = async function() {
@@ -4073,14 +4292,21 @@
                 recordLoginAttemptResult("teacher", true);
                 if (teacher.role === "dept_head") currentSessionRole = "dept_head";
                 else if (teacher.role === "foreign_teacher") currentSessionRole = "foreign_teacher";
+                else if (teacher.role === "independent_teacher") currentSessionRole = "independent_teacher";
                 else currentSessionRole = "teacher";
 
                 loggedInTeacherId = teacher.id;
                 closeStaffLoginModal();
 
-                // Nếu là Giáo viên nước ngoài -> tự động chuyển sang giao diện tiếng Anh cho thuận tiện
                 if (currentSessionRole === "foreign_teacher") {
                     window.setAppLanguage("en");
+                }
+
+                // Nếu là Giáo viên tự do (chỉ dùng tích điểm) -> mở thẳng màn hình Điểm tích lũy
+                if (currentSessionRole === "independent_teacher") {
+                    showToast(`Xin chào ${teacher.name}!`, "🥚");
+                    openDojoClassPointsPortal();
+                    return;
                 }
 
                 enterStaffDashboard();
@@ -4138,7 +4364,7 @@
             return isStaffElevated();
         }
 
-        // Lấy danh sách lớp được phép truy cập theo vai trò
+        // Lấy danh sách lớp dùng cho trang NHẬP ĐIỂM CUỐI KHÓA (không bao gồm lớp tích điểm riêng)
         function getAccessibleClasses() {
             if (currentSessionRole === "admin" || currentSessionRole === "dept_head") {
                 return coreState.classes || [];
@@ -4154,6 +4380,26 @@
                 return (coreState.classes || []).filter(c => allowedIds.has(c.id));
             }
             return [];
+        }
+
+        // Lấy danh sách lớp dùng cho trang ĐIỂM TÍCH LŨY GIỜ HỌC (bao gồm cả lớp trung tâm được phân + lớp tích điểm riêng của giáo viên đó)
+        function getAccessibleDojoClasses() {
+            const centerClasses = getAccessibleClasses().map(c => ({ ...c, isDojoOnly: false }));
+            const allDojoOnly = Array.isArray(coreState?.dojoOnlyClasses) ? coreState.dojoOnlyClasses : [];
+
+            const myDojoOnly = allDojoOnly
+                .filter(dc => currentSessionRole === "admin" || dc.ownerTeacherId === loggedInTeacherId)
+                .map(dc => ({
+                    id: dc.id,
+                    name: dc.name,
+                    curriculum: dc.curriculum || "Lớp tích điểm riêng",
+                    centerName: "⭐ LỚP TÍCH ĐIỂM RIÊNG CỦA TÔI",
+                    students: [],
+                    isDojoOnly: true,
+                    ownerTeacherId: dc.ownerTeacherId
+                }));
+
+            return [...centerClasses, ...myDojoOnly];
         }
 
         function updatePendingRestoreBadge() {
@@ -4177,11 +4423,13 @@
             $id("parentView")?.classList.add("hidden");
             $id("staffDashboardView")?.classList.add("hidden");
             $id("dojoClassPointsView")?.classList.add("hidden");
+            $id("teacherManagerView")?.classList.add("hidden");
             $id("staffModeChoiceView")?.classList.remove("hidden");
 
             const isAdmin = currentSessionRole === "admin";
             const isDeptHead = currentSessionRole === "dept_head";
             const isForeign = isForeignTeacher();
+            const isIndep = isIndependentTeacher();
             const teacher = !isAdmin ? (coreState.teachers || []).find(t => t.id === loggedInTeacherId) : null;
 
             if ($id("modeChoiceUserNameDisplay")) {
@@ -4198,6 +4446,9 @@
                 } else if (isForeign) {
                     roleBadge.textContent = "🌍 Foreign Teacher";
                     roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-teal-100 text-teal-800";
+                } else if (isIndep) {
+                    roleBadge.textContent = "🥚 GV Tự Do (Tích điểm)";
+                    roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-emerald-100 text-emerald-800";
                 } else {
                     roleBadge.textContent = "Giáo viên";
                     roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-sky-100 text-sky-800";
@@ -4206,6 +4457,7 @@
             $id("btnModeChoiceOwnPass")?.classList.toggle("hidden", isAdmin);
             $id("btnModeChoiceManageCenters")?.classList.toggle("hidden", !isAdminOrDeptHead());
             $id("btnModeChoiceManageTeachers")?.classList.toggle("hidden", !isStaffElevated());
+            $id("cardOpenFinalGradingBtn")?.classList.toggle("hidden", isIndep);
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
@@ -4216,13 +4468,21 @@
         };
 
         // =========================================================================
-        // BẢNG NHẬP ĐIỂM CUỐI KHÓA (LỌC 2 TẦNG TRUNG TÂM -> LỚP & CHẾ ĐỘ GV NƯỚC NGOÀI)
+        // BẢNG NHẬP ĐIỂM CUỐI KHÓA (HỘP CHỌN LỚP THÔNG MINH A-Z + GÕ CHỮ/SỐ ĐẦU)
         // =========================================================================
+        let staffSmartClassSearchQuery = "";
+
         window.openFinalGradingDashboard = function() {
+            if (isIndependentTeacher()) {
+                showToast("Tài khoản giáo viên tự do chỉ sử dụng mục Điểm tích lũy giờ học!", "🥚");
+                openDojoClassPointsPortal();
+                return;
+            }
             $id("homeView")?.classList.add("hidden");
             $id("parentView")?.classList.add("hidden");
             $id("staffModeChoiceView")?.classList.add("hidden");
             $id("dojoClassPointsView")?.classList.add("hidden");
+            $id("teacherManagerView")?.classList.add("hidden");
             $id("staffDashboardView")?.classList.remove("hidden");
 
             const isAdmin = currentSessionRole === "admin";
@@ -4236,7 +4496,7 @@
                 badge.textContent = "Admin Toàn Quyền";
                 badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-purple-100 text-purple-800";
                 $id("dashboardSubDesc").textContent = "Toàn quyền quản lý Trung tâm, Lớp học, Nhân sự & Phê duyệt khôi phục";
-                $id("classAccessScopeHint").textContent = "Bạn đang xem toàn bộ các Trung tâm & Lớp học";
+                $id("classAccessScopeHint").textContent = "Bạn đang xem toàn bộ các Trung tâm & Lớp học (Sắp xếp A–Z)";
             } else if (isDeptHead) {
                 badge.textContent = "Trưởng phòng";
                 badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-indigo-100 text-indigo-800";
@@ -4261,7 +4521,6 @@
             $id("btnAdminSystemConfig")?.classList.toggle("hidden", !isAdmin);
             $id("adminClassControlBtns")?.classList.toggle("hidden", !isStaffElevated());
 
-            // Ẩn/hiện các khu vực theo vai trò Giáo viên nước ngoài
             $id("foreignTeacherModeBanner")?.classList.toggle("hidden", !isForeign);
             $id("vnTeacherBasicInfoSection")?.classList.toggle("hidden", isForeign);
             $id("vnTeacherScoresAndFeedbackSection")?.classList.toggle("hidden", isForeign);
@@ -4274,8 +4533,8 @@
             updatePendingRestoreBadge();
 
             activeStaffCenterFilter = "ALL";
-            if ($id("staffClassSearchInput")) $id("staffClassSearchInput").value = "";
-            const accessible = getAccessibleClasses();
+            staffSmartClassSearchQuery = "";
+            const accessible = sortClassesAZ(getAccessibleClasses());
             activeStaffClassId = accessible[0]?.id || "";
             activeStaffStudentId = "";
             activeSessionSnapshotBeforeEdit = null;
@@ -4288,22 +4547,121 @@
             await flushPendingAutoSaveAndCommitHistory();
             await releaseClassEditLock(activeStaffClassId);
             activeStaffCenterFilter = $id("staffCenterFilterSelect")?.value || "ALL";
+            staffSmartClassSearchQuery = "";
             activeStaffClassId = "";
             activeStaffStudentId = "";
             renderStaffDashboard();
         };
 
-        window.onStaffClassSearchInput = function() {
-            renderStaffDashboard();
+        function getFilteredSortedStaffClasses() {
+            const accessible = sortClassesAZ(getAccessibleClasses());
+            return accessible.filter(c => {
+                const cCenter = (c.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
+                if (activeStaffCenterFilter !== "ALL" && cCenter !== activeStaffCenterFilter) return false;
+                return true;
+            });
+        }
+
+        function renderStaffSmartClassDropdownList(queryStr = "") {
+            const dropdown = $id("staffSmartClassDropdown");
+            if (!dropdown) return;
+
+            const baseList = getFilteredSortedStaffClasses();
+            const qNorm = removeAccents(queryStr);
+
+            let matched = baseList;
+            if (qNorm) {
+                // Ưu tiên khớp chữ cái/số đầu tiên trước, sau đó mới tới khớp bên trong tên lớp
+                const startsWithMatches = baseList.filter(c => removeAccents(c.name || "").startsWith(qNorm));
+                const containsMatches = baseList.filter(c => !removeAccents(c.name || "").startsWith(qNorm) && (removeAccents(c.name || "").includes(qNorm) || removeAccents(c.curriculum || "").includes(qNorm)));
+                matched = [...startsWithMatches, ...containsMatches];
+            }
+
+            if (matched.length === 0) {
+                dropdown.innerHTML = `<div class="px-4 py-3 text-xs font-bold text-slate-400 text-center">Không có lớp nào bắt đầu bằng "${queryStr}"</div>`;
+                return;
+            }
+
+            dropdown.innerHTML = matched.map(c => {
+                const isSel = c.id === activeStaffClassId;
+                return `
+                    <button type="button" onclick="pickStaffSmartClass('${c.id}')"
+                        class="w-full text-left px-4 py-2.5 flex items-center justify-between gap-2 transition-colors ${
+                            isSel ? "bg-sky-600 text-white" : "bg-white hover:bg-sky-50 text-[#0B2259]"
+                        }">
+                        <div class="min-w-0">
+                            <div class="text-sm font-black truncate">${c.name}</div>
+                            <div class="text-[11px] font-semibold truncate ${isSel ? "text-sky-100" : "text-slate-500"}">
+                                🏢 ${c.centerName || coreState.centerName} • 📘 ${c.curriculum || ""}
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black flex-shrink-0 ${
+                            isSel ? "bg-white/25 text-white" : "bg-sky-100 text-sky-800"
+                        }">${c.students.length} HS</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        window.openStaffSmartClassDropdown = function(selectAllText = false) {
+            const inp = $id("staffSmartClassInput");
+            const dd = $id("staffSmartClassDropdown");
+            if (!dd) return;
+            if (inp && selectAllText) {
+                inp.select();
+            }
+            renderStaffSmartClassDropdownList("");
+            dd.classList.remove("hidden");
         };
 
-        window.onStaffClassChange = async function() {
+        window.toggleStaffSmartClassDropdown = function() {
+            const dd = $id("staffSmartClassDropdown");
+            if (!dd) return;
+            if (dd.classList.contains("hidden")) {
+                openStaffSmartClassDropdown(true);
+            } else {
+                dd.classList.add("hidden");
+            }
+        };
+
+        window.onStaffSmartClassInput = function() {
+            const inp = $id("staffSmartClassInput");
+            const dd = $id("staffSmartClassDropdown");
+            if (!inp || !dd) return;
+            staffSmartClassSearchQuery = inp.value;
+            renderStaffSmartClassDropdownList(staffSmartClassSearchQuery);
+            dd.classList.remove("hidden");
+        };
+
+        window.pickStaffSmartClass = async function(classId) {
+            $id("staffSmartClassDropdown")?.classList.add("hidden");
+            if (classId === activeStaffClassId) {
+                syncStaffSmartClassInputLabel();
+                return;
+            }
             await flushPendingAutoSaveAndCommitHistory();
             await releaseClassEditLock(activeStaffClassId);
-            activeStaffClassId = $id("staffClassSelect")?.value || "";
+            activeStaffClassId = classId;
             activeStaffStudentId = "";
             renderStaffDashboard();
         };
+
+        function syncStaffSmartClassInputLabel() {
+            const inp = $id("staffSmartClassInput");
+            if (!inp) return;
+            const currentClass = (coreState.classes || []).find(c => c.id === activeStaffClassId);
+            inp.value = currentClass ? `${currentClass.name} (${currentClass.students.length} HS)` : "";
+        }
+
+        // Đóng dropdown khi bấm ra ngoài
+        document.addEventListener("click", (e) => {
+            const wrap = $id("staffSmartClassPickerWrapper");
+            const dd = $id("staffSmartClassDropdown");
+            if (wrap && dd && !wrap.contains(e.target)) {
+                dd.classList.add("hidden");
+                syncStaffSmartClassInputLabel();
+            }
+        });
 
         window.onCfgCenterSelectChange = function() {
             const selVal = $id("cfg-centerNameSelect")?.value;
@@ -4337,48 +4695,31 @@
         }
 
         function renderStaffClassAndListOnly() {
-            const accessible = getAccessibleClasses();
+            const accessible = sortClassesAZ(getAccessibleClasses());
             populateStaffCenterFilterDropdown(accessible);
 
             const noClassAlert = $id("teacherNoAssignedClassesAlert");
             const cfgWrapper = $id("classConfigFieldsWrapper");
             const workspaceGrid = $id("studentWorkspaceGrid");
 
-            const searchKw = removeAccents($id("staffClassSearchInput")?.value || "");
-            const filteredClasses = accessible.filter(c => {
-                const cCenter = (c.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
-                if (activeStaffCenterFilter !== "ALL" && cCenter !== activeStaffCenterFilter) return false;
-                if (searchKw) {
-                    const matchName = removeAccents(c.name || "").includes(searchKw);
-                    const matchCurr = removeAccents(c.curriculum || "").includes(searchKw);
-                    if (!matchName && !matchCurr) return false;
-                }
-                return true;
-            });
+            const filteredClasses = getFilteredSortedStaffClasses();
 
             if (filteredClasses.length === 0) {
                 noClassAlert?.classList.remove("hidden");
                 cfgWrapper?.classList.add("hidden");
                 workspaceGrid?.classList.add("hidden");
-                const classSelect = $id("staffClassSelect");
-                if (classSelect) classSelect.innerHTML = `<option value="">-- Không có lớp --</option>`;
+                if ($id("staffSmartClassInput")) $id("staffSmartClassInput").value = "";
                 return;
             }
 
             noClassAlert?.classList.add("hidden");
-            // Giáo viên nước ngoài không cần chỉnh sửa cấu hình vỏ lớp
             cfgWrapper?.classList.toggle("hidden", isForeignTeacher());
             workspaceGrid?.classList.remove("hidden");
-
-            const classSelect = $id("staffClassSelect");
-            classSelect.innerHTML = filteredClasses.map(c =>
-                `<option value="${c.id}">${c.name} (${c.students.length} HS)</option>`
-            ).join("");
 
             if (!activeStaffClassId || !filteredClasses.some(c => c.id === activeStaffClassId)) {
                 activeStaffClassId = filteredClasses[0].id;
             }
-            classSelect.value = activeStaffClassId;
+            syncStaffSmartClassInputLabel();
 
             const currentClass = filteredClasses.find(c => c.id === activeStaffClassId);
             if (!currentClass) return;
@@ -5277,6 +5618,28 @@
             if (currOverride && !currentClass.curriculum) currentClass.curriculum = currOverride;
             activeStaffStudentId = createdStudents[0].id;
 
+            // Đồng bộ và xáo ngẫu nhiên quái vật ngay cho danh sách học sinh vừa thêm
+            const dData = getOrInitDojoClassData(currentClass.id);
+            if (dData) {
+                createdStudents.forEach(cs => {
+                    if (!dData.students.some(item => item.id === cs.id)) {
+                        const baseShort = extractShortCallName(cs.name);
+                        dData.students.push({
+                            id: cs.id,
+                            fullName: cs.name,
+                            englishName: cs.englishName || "",
+                            baseShortName: baseShort,
+                            shortName: baseShort,
+                            dob: parseAnyDobToIso(cs.dob),
+                            points: 0,
+                            creatureIdx: pickRandomCreatureIdx(dData.students)
+                        });
+                    }
+                });
+                assignUniqueDisplayNames(dData.students);
+                scheduleDojoClassSave(currentClass.id);
+            }
+
             const logged = recordAuditLog(`Nhập nhanh ${createdStudents.length} học sinh vào lớp "${currentClass.name}"`, snapBefore);
             closeBatchAddStudentsModal();
             renderStaffDashboard();
@@ -5486,14 +5849,22 @@
         }
 
         // =========================================================================
-        // QUẢN LÝ NHÂN SỰ, PHÂN QUYỀN (GV VIỆT NAM / GV NƯỚC NGOÀI / TRƯỞNG PHÒNG) & LỌC LỚP 2 TẦNG
+        // TRANG TOÀN MÀN HÌNH: QUẢN LÝ GIÁO VIÊN & PHÂN QUYỀN (CÓ NÚT QUAY LẠI)
         // =========================================================================
         let teacherSearchKeyword = "";
 
-        window.openTeacherManagerModal = async function() {
+        window.openTeacherManagerView = async function() {
             if (!isStaffElevated()) return;
             await flushPendingAutoSaveAndCommitHistory();
             coreState = ensureValidCoreState(coreState);
+
+            // Ghi nhớ màn hình trước đó để bấm "Quay lại" quay về đúng chỗ
+            if (!$id("staffDashboardView")?.classList.contains("hidden")) {
+                teacherManagerReturnView = "staffDashboardView";
+            } else {
+                teacherManagerReturnView = "staffModeChoiceView";
+            }
+
             teacherSearchKeyword = "";
             if ($id("teacherSearchInput")) $id("teacherSearchInput").value = "";
             $id("clearTeacherSearchBtn")?.classList.add("hidden");
@@ -5515,11 +5886,25 @@
                 adminEditingTeacherId = coreState.teachers[0].id;
             }
             renderAdminTeachersModal();
-            $id("teacherManagerModal")?.classList.remove("hidden");
+
+            $id("homeView")?.classList.add("hidden");
+            $id("parentView")?.classList.add("hidden");
+            $id("staffModeChoiceView")?.classList.add("hidden");
+            $id("dojoClassPointsView")?.classList.add("hidden");
+            $id("staffDashboardView")?.classList.add("hidden");
+            $id("teacherManagerView")?.classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
-        window.closeTeacherManagerModal = function() {
-            $id("teacherManagerModal")?.classList.add("hidden");
+        window.closeTeacherManagerView = function() {
+            $id("teacherManagerView")?.classList.add("hidden");
+            if (teacherManagerReturnView === "staffDashboardView") {
+                $id("staffDashboardView")?.classList.remove("hidden");
+                renderStaffDashboard();
+            } else {
+                openStaffModeChoiceScreen();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
         window.onTeacherSearchInput = function() {
@@ -5543,7 +5928,11 @@
                 sugBox.innerHTML = `<div class="px-3.5 py-2.5 text-xs font-bold text-slate-400">Không tìm thấy giáo viên phù hợp</div>`;
             } else {
                 sugBox.innerHTML = matches.map(t => {
-                    const rLabel = t.role === "dept_head" ? "Trưởng phòng" : (t.role === "foreign_teacher" ? "GV Nước ngoài" : "GV Việt Nam");
+                    const rLabel = t.role === "dept_head"
+                        ? "Trưởng phòng"
+                        : (t.role === "foreign_teacher"
+                            ? "GV Nước ngoài"
+                            : (t.role === "independent_teacher" ? "GV Tự do" : "GV Việt Nam"));
                     return `
                         <button type="button" onclick="pickTeacherFromSuggestion('${t.id}')" class="w-full text-left px-3.5 py-2.5 hover:bg-purple-50 flex items-center justify-between text-xs">
                             <span class="font-extrabold text-slate-900">${t.name}</span>
@@ -5587,12 +5976,12 @@
             const selectedRadio = document.querySelector('input[name="teacherRoleRadio"]:checked');
             const val = selectedRadio ? selectedRadio.value : "teacher";
             const isForeign = val === "foreign_teacher";
+            const isIndep = val === "independent_teacher";
             $id("foreignTeacherCenterAssignBox")?.classList.toggle("hidden", !isForeign);
-            $id("standardTeacherClassAssignBox")?.classList.toggle("hidden", isForeign);
-            $id("standardTeacherSubPermsBox")?.classList.toggle("hidden", isForeign);
+            $id("standardTeacherClassAssignBox")?.classList.toggle("hidden", isForeign || isIndep);
+            $id("standardTeacherSubPermsBox")?.classList.toggle("hidden", isForeign || isIndep);
         };
 
-        // Lọc 2 tầng & chọn hàng loạt trong Modal Phân quyền Giáo viên
         let modalTempAssignedClassIds = new Set();
 
         window.toggleModalAssignClassCheckbox = function(classId, isChecked) {
@@ -5614,18 +6003,18 @@
             const centerFilter = $id("assignClassCenterFilter")?.value || "ALL";
             const kw = removeAccents($id("assignClassSearchInput")?.value || "");
 
-            const filtered = (coreState.classes || []).filter(c => {
+            const filtered = sortClassesAZ(coreState.classes || []).filter(c => {
                 const cCenter = (c.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
                 if (centerFilter !== "ALL" && cCenter !== centerFilter) return false;
                 if (kw && !removeAccents(c.name || "").includes(kw) && !removeAccents(c.curriculum || "").includes(kw)) return false;
                 return true;
             });
 
-            // Đưa các lớp đã chọn lên đầu cho dễ nhìn
             const sorted = [...filtered].sort((a, b) => {
                 const aSel = modalTempAssignedClassIds.has(a.id) ? 0 : 1;
                 const bSel = modalTempAssignedClassIds.has(b.id) ? 0 : 1;
-                return aSel - bSel;
+                if (aSel !== bSel) return aSel - bSel;
+                return String(a.name || "").localeCompare(String(b.name || ""), "vi", { numeric: true, sensitivity: "base" });
             });
 
             if (sorted.length === 0) {
@@ -5669,6 +6058,7 @@
                     const isSelected = t.id === adminEditingTeacherId;
                     const isDeptHead = t.role === "dept_head";
                     const isForeign = t.role === "foreign_teacher";
+                    const isIndep = t.role === "independent_teacher";
                     const assignedClasses = coreState.classes.filter(c => (t.assignedClassIds || []).includes(c.id));
 
                     let scopeText = "";
@@ -5677,14 +6067,19 @@
                     } else if (isForeign) {
                         const cList = t.assignedCenters || [];
                         scopeText = cList.length > 0 ? `🏢 Trung tâm: ${cList.join(", ")}` : "Chưa phân Trung tâm";
+                    } else if (isIndep) {
+                        const ownCount = (coreState.dojoOnlyClasses || []).filter(dc => dc.ownerTeacherId === t.id).length;
+                        scopeText = `🥚 Dùng riêng Điểm tích lũy (${ownCount} lớp riêng)`;
                     } else {
                         scopeText = assignedClasses.length > 0 ? `🏫 Lớp: ${assignedClasses.map(c => c.name).join(", ")}` : "Chưa phân lớp";
                     }
 
-                    const badgeText = isDeptHead ? "🎖️ Trưởng phòng" : (isForeign ? "🌍 GV Nước ngoài" : "👩‍🏫 GV Việt Nam");
+                    const badgeText = isDeptHead
+                        ? "🎖️ Trưởng phòng"
+                        : (isForeign ? "🌍 GV Nước ngoài" : (isIndep ? "🥚 GV Tự do" : "👩‍🏫 GV Việt Nam"));
                     const badgeCls = isSelected
                         ? "bg-white/20 text-white"
-                        : (isDeptHead ? "bg-indigo-100 text-indigo-800" : (isForeign ? "bg-teal-100 text-teal-800" : "bg-sky-100 text-sky-800"));
+                        : (isDeptHead ? "bg-indigo-100 text-indigo-800" : (isForeign ? "bg-teal-100 text-teal-800" : (isIndep ? "bg-emerald-100 text-emerald-800" : "bg-sky-100 text-sky-800")));
 
                     return `
                         <div class="p-3 rounded-2xl border transition-all ${
@@ -5750,7 +6145,7 @@
             $id("adminOnlyPasswordBox")?.classList.toggle("hidden", !isAdmin);
             $id("deptHeadPasswordLockedNotice")?.classList.toggle("hidden", isAdmin);
 
-            const roleVal = ["dept_head", "foreign_teacher"].includes(targetTeacher.role) ? targetTeacher.role : "teacher";
+            const roleVal = ["dept_head", "foreign_teacher", "independent_teacher"].includes(targetTeacher.role) ? targetTeacher.role : "teacher";
             document.querySelectorAll('input[name="teacherRoleRadio"]').forEach(r => {
                 r.checked = (r.value === roleVal);
             });
@@ -5759,7 +6154,6 @@
                 $id("chkCanDeleteStudents").checked = !!targetTeacher.canDeleteStudents;
             }
 
-            // Render danh sách Trung tâm để phân cho Giáo viên Nước Ngoài
             const centersBox = $id("adminCenterAssignCheckboxes");
             const assignedCenterSet = new Set(targetTeacher.assignedCenters || []);
             if (centersBox) {
@@ -5780,7 +6174,6 @@
                 }).join("");
             }
 
-            // Chuẩn bị bộ lọc 2 tầng & danh sách lớp cho Giáo viên Việt Nam
             modalTempAssignedClassIds = new Set(targetTeacher.assignedClassIds || []);
             const centerFilterSel = $id("assignClassCenterFilter");
             if (centerFilterSel) {
@@ -5803,7 +6196,7 @@
             const name = $id("newTeacherNameInput")?.value.trim();
             const dob = $id("newTeacherDobInput")?.value.trim();
             const rawRole = $id("newTeacherRoleSelect")?.value;
-            const initRole = ["dept_head", "foreign_teacher"].includes(rawRole) ? rawRole : "teacher";
+            const initRole = ["dept_head", "foreign_teacher", "independent_teacher"].includes(rawRole) ? rawRole : "teacher";
 
             if (!name) {
                 showToast("Vui lòng nhập họ tên Giáo viên!", "⚠️");
@@ -5881,7 +6274,7 @@
             teacher.assignedClassIds = checkedClasses;
             teacher.assignedCenters = checkedCenters;
 
-            const roleText = newRole === "dept_head" ? "Trưởng phòng" : (newRole === "foreign_teacher" ? "Giáo viên nước ngoài" : "Giáo viên Việt Nam");
+            const roleText = newRole === "dept_head" ? "Trưởng phòng" : (newRole === "foreign_teacher" ? "Giáo viên nước ngoài" : (newRole === "independent_teacher" ? "Giáo viên tự do" : "Giáo viên Việt Nam"));
             const logged = recordAuditLog(`Cập nhật phân quyền (${roleText}) cho "${name}"`, snapBefore);
             renderAdminTeachersModal();
             await persistAllSegments(true, `Đã lưu thông tin & phân quyền (${roleText}) cho ${name}!`, { syncMain: true, syncAudit: logged, syncRestore: false });
@@ -6123,7 +6516,7 @@
         });
 
         // =========================================================================
-        // HỆ THỐNG ĐIỂM TÍCH LŨY GIỜ HỌC (LỌC 2 TẦNG TRUNG TÂM -> LỚP + TÊN TIẾNG ANH)
+        // HỆ THỐNG ĐIỂM TÍCH LŨY GIỜ HỌC (LỌC A-Z + ÂM THANH CHỌN TẤT CẢ + LỚP RIÊNG)
         // =========================================================================
         const DOJO_LOCAL_PREFIX = "ipro_dojo_class_v1_";
         let dojoStoreByClass = {};
@@ -6191,6 +6584,41 @@
             return parts[parts.length - 1];
         }
 
+        function pickRandomCreatureIdx(existingList = []) {
+            const total = DOJO_MONSTER_CREATURES.length;
+            const usedCounts = new Array(total).fill(0);
+            existingList.forEach(s => {
+                if (typeof s.creatureIdx === "number" && s.creatureIdx >= 0) {
+                    usedCounts[s.creatureIdx % total]++;
+                }
+            });
+            const minUsed = Math.min(...usedCounts);
+            const candidates = [];
+            for (let i = 0; i < total; i++) {
+                if (usedCounts[i] === minUsed) candidates.push(i);
+            }
+            return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+
+        window.shuffleDojoClassMonsters = function() {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData || !Array.isArray(dojoData.students) || dojoData.students.length === 0) {
+                showToast(currentAppLang === "en" ? "No students in this class yet!" : "Lớp chưa có học sinh để xáo quái!", "⚠️");
+                return;
+            }
+            // Xáo ngẫu nhiên toàn bộ danh sách quái cho cả lớp (hạn chế trùng lặp tối đa)
+            const assignedTemp = [];
+            const shuffledOrder = [...dojoData.students].sort(() => Math.random() - 0.5);
+            shuffledOrder.forEach(st => {
+                const picked = pickRandomCreatureIdx(assignedTemp);
+                st.creatureIdx = picked;
+                assignedTemp.push({ creatureIdx: picked });
+            });
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+            showToast(currentAppLang === "en" ? "🎲 Randomly shuffled monsters for the whole class!" : "🎲 Đã xáo quái ngẫu nhiên cho cả lớp!", "🎲");
+        };
+
         function assignUniqueDisplayNames(studentList) {
             const counts = {};
             studentList.forEach(st => {
@@ -6211,7 +6639,6 @@
             });
         }
 
-        // Đồng bộ tên tiếng Anh từ bảng chính sang thẻ tích điểm Dojo nếu có
         function resolveStudentEnglishName(classId, st) {
             if (st.englishName && String(st.englishName).trim()) return String(st.englishName).trim();
             const cls = (coreState.classes || []).find(c => c.id === classId);
@@ -6240,15 +6667,18 @@
 
             if (!dojoStoreByClass[classId]) {
                 const cls = (coreState.classes || []).find(c => c.id === classId);
-                const seededStudents = (cls?.students || []).map((s, idx) => ({
-                    id: s.id || ("dojo-st-" + Date.now() + "-" + idx),
-                    fullName: s.name || ("Học sinh " + (idx + 1)),
-                    englishName: s.englishName || "",
-                    baseShortName: extractShortCallName(s.name || ("HS " + (idx + 1))),
-                    shortName: extractShortCallName(s.name || ("HS " + (idx + 1))),
-                    points: 0,
-                    creatureIdx: idx % DOJO_MONSTER_CREATURES.length
-                }));
+                const seededStudents = [];
+                (cls?.students || []).forEach((s, idx) => {
+                    seededStudents.push({
+                        id: s.id || ("dojo-st-" + Date.now() + "-" + idx),
+                        fullName: s.name || ("Học sinh " + (idx + 1)),
+                        englishName: s.englishName || "",
+                        baseShortName: extractShortCallName(s.name || ("HS " + (idx + 1))),
+                        shortName: extractShortCallName(s.name || ("HS " + (idx + 1))),
+                        points: 0,
+                        creatureIdx: pickRandomCreatureIdx(seededStudents)
+                    });
+                });
                 assignUniqueDisplayNames(seededStudents);
                 dojoStoreByClass[classId] = {
                     hatchThreshold: 10,
@@ -6364,16 +6794,79 @@
             });
         }
 
+        // Tạo lớp tích điểm riêng (độc lập hoàn toàn với bảng nhập điểm)
+        window.openCreateDojoOnlyClassModal = function() {
+            if ($id("newDojoOnlyClassName")) $id("newDojoOnlyClassName").value = "";
+            if ($id("newDojoOnlyClassNote")) $id("newDojoOnlyClassNote").value = "";
+            $id("createDojoOnlyClassModal")?.classList.remove("hidden");
+            setTimeout(() => $id("newDojoOnlyClassName")?.focus(), 80);
+        };
+
+        window.closeCreateDojoOnlyClassModal = function() {
+            $id("createDojoOnlyClassModal")?.classList.add("hidden");
+        };
+
+        window.confirmCreateDojoOnlyClass = async function() {
+            const name = $id("newDojoOnlyClassName")?.value.trim();
+            const note = $id("newDojoOnlyClassNote")?.value.trim();
+            if (!name) {
+                showToast("Vui lòng nhập tên lớp tích điểm!", "⚠️");
+                return;
+            }
+            if (!Array.isArray(coreState.dojoOnlyClasses)) coreState.dojoOnlyClasses = [];
+            const newDojoCls = {
+                id: "dojo-only-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                name: name,
+                curriculum: note || "Lớp tích điểm riêng",
+                ownerTeacherId: currentSessionRole === "admin" ? "admin" : (loggedInTeacherId || "guest")
+            };
+            coreState.dojoOnlyClasses.push(newDojoCls);
+            activeDojoCenterFilter = "ALL";
+            activeDojoClassId = newDojoCls.id;
+
+            closeCreateDojoOnlyClassModal();
+            populateDojoCenterFilterSelect();
+            renderDojoHorizontalClasses();
+            getOrInitDojoClassData(activeDojoClassId);
+            renderDojoWorkspace();
+
+            await persistAllSegments(false, "", { syncMain: true, syncAudit: false, syncRestore: false });
+            await pushDojoClassToFirebase(activeDojoClassId);
+            showToast(`Đã tạo lớp tích điểm riêng "${name}"!`, "🥚");
+        };
+
+        window.confirmDeleteCurrentDojoOnlyClass = function() {
+            const allDojo = getAccessibleDojoClasses();
+            const cur = allDojo.find(c => c.id === activeDojoClassId);
+            if (!cur || !cur.isDojoOnly) return;
+
+            openConfirmModal(
+                "Xóa lớp tích điểm riêng?",
+                `Bạn có chắc muốn xóa lớp tích điểm riêng "${cur.name}" không?`,
+                async () => {
+                    deletedDojoOnlyClassIds.add(cur.id);
+                    coreState.dojoOnlyClasses = (coreState.dojoOnlyClasses || []).filter(dc => dc.id !== cur.id);
+                    delete dojoStoreByClass[cur.id];
+                    try { localStorage.removeItem(DOJO_LOCAL_PREFIX + cur.id); } catch (e) {}
+                    activeDojoClassId = "";
+                    populateDojoCenterFilterSelect();
+                    renderDojoHorizontalClasses();
+                    renderDojoWorkspace();
+                    await persistAllSegments(true, `Đã xóa lớp tích điểm riêng "${cur.name}".`, { syncMain: true, syncAudit: false, syncRestore: false });
+                }
+            );
+        };
+
         function populateDojoCenterFilterSelect() {
             const sel = $id("dojoCenterFilterSelect");
             if (!sel) return;
-            const accessible = getAccessibleClasses();
+            const accessible = sortClassesAZ(getAccessibleDojoClasses());
             const centersSet = new Set();
             accessible.forEach(c => {
                 centersSet.add((c.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim());
             });
             const centerList = Array.from(centersSet);
-            const allText = currentAppLang === "en" ? "🏢 All Accessible Centers" : "🏢 Tất cả Trung tâm";
+            const allText = currentAppLang === "en" ? "🏢 All Accessible Centers & Classes" : "🏢 Tất cả Trung tâm & Lớp riêng";
             sel.innerHTML = `<option value="ALL">${allText} (${accessible.length} lớp)</option>` +
                 centerList.map(cn => {
                     const cnt = accessible.filter(c => (c.centerName || coreState.centerName) === cn).length;
@@ -6405,6 +6898,7 @@
             $id("parentView")?.classList.add("hidden");
             $id("staffDashboardView")?.classList.add("hidden");
             $id("staffModeChoiceView")?.classList.add("hidden");
+            $id("teacherManagerView")?.classList.add("hidden");
             $id("dojoClassPointsView")?.classList.remove("hidden");
 
             const actor = getCurrentActorInfo();
@@ -6414,6 +6908,9 @@
             if ($id("dojoTodayDateLabel")) {
                 $id("dojoTodayDateLabel").textContent = getTodayDisplayVi();
             }
+
+            // Ẩn nút chuyển sang Nhập điểm cuối khóa nếu là Giáo viên tự do
+            $id("btnDojoSwitchToGrading")?.classList.toggle("hidden", isIndependentTeacher());
 
             dojoMultiSelectMode = false;
             dojoAttendanceMode = false;
@@ -6428,7 +6925,7 @@
             if ($id("dojoClassSearchInput")) $id("dojoClassSearchInput").value = "";
             populateDojoCenterFilterSelect();
 
-            const accessible = getAccessibleClasses();
+            const accessible = sortClassesAZ(getAccessibleDojoClasses());
             if (!activeDojoClassId || !accessible.some(c => c.id === activeDojoClassId)) {
                 activeDojoClassId = accessible[0]?.id || "";
             }
@@ -6461,18 +6958,30 @@
         };
 
         function renderDojoHorizontalClasses() {
-            const accessible = getAccessibleClasses();
+            const accessible = sortClassesAZ(getAccessibleDojoClasses());
             const rowEl = $id("dojoHorizontalClassesRow");
             const countHint = $id("dojoClassCountHint");
+            const searchInp = $id("dojoClassSearchInput");
+            const clearSearchBtn = $id("clearDojoClassSearchBtn");
             if (!rowEl) return;
 
-            const kw = removeAccents($id("dojoClassSearchInput")?.value || "");
-            const filtered = accessible.filter(cls => {
+            const rawKw = searchInp?.value || "";
+            if (clearSearchBtn) clearSearchBtn.classList.toggle("hidden", rawKw.trim().length === 0);
+            const kw = removeAccents(rawKw);
+
+            const byCenter = accessible.filter(cls => {
                 const cCenter = (cls.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
                 if (activeDojoCenterFilter !== "ALL" && cCenter !== activeDojoCenterFilter) return false;
-                if (kw && !removeAccents(cls.name || "").includes(kw) && !removeAccents(cls.curriculum || "").includes(kw)) return false;
                 return true;
             });
+
+            let filtered = byCenter;
+            if (kw) {
+                // Ưu tiên lớp bắt đầu bằng chữ cái/số đầu vừa gõ lên trên cùng
+                const starts = byCenter.filter(c => removeAccents(c.name || "").startsWith(kw));
+                const contains = byCenter.filter(c => !removeAccents(c.name || "").startsWith(kw) && (removeAccents(c.name || "").includes(kw) || removeAccents(c.curriculum || "").includes(kw)));
+                filtered = [...starts, ...contains];
+            }
 
             if (countHint) countHint.textContent = `${filtered.length} ${currentAppLang === "en" ? "classes" : "lớp"}`;
 
@@ -6494,6 +7003,7 @@
             if ($id("dojoCenterBannerTitle")) {
                 $id("dojoCenterBannerTitle").textContent = activeCls?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO";
             }
+            $id("btnDeleteDojoOnlyClass")?.classList.toggle("hidden", !activeCls?.isDojoOnly);
 
             rowEl.innerHTML = filtered.map(cls => {
                 const isSelected = cls.id === activeDojoClassId;
@@ -6510,7 +7020,7 @@
                             <span class="px-2 py-0.5 rounded-full text-[10.5px] font-black ${
                                 isSelected ? "bg-white/20 text-white" : "bg-[#E3F7ED] text-emerald-800"
                             }">👥 ${stCount} HS</span>
-                            ${isSelected ? `<span class="text-[11px] font-black text-emerald-50">✓ Đang mở</span>` : ""}
+                            ${cls.isDojoOnly ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isSelected ? "bg-amber-300 text-slate-900" : "bg-amber-100 text-amber-900"}">⭐ Lớp riêng</span>` : (isSelected ? `<span class="text-[11px] font-black text-emerald-50">✓ Đang mở</span>` : "")}
                         </div>
                         <div class="font-display text-base sm:text-lg font-extrabold leading-snug truncate">${cls.name}</div>
                         <div class="text-[11px] font-bold truncate ${isSelected ? "text-emerald-100" : "text-slate-500"}">
@@ -6527,7 +7037,7 @@
         }
 
         function renderDojoWorkspace() {
-            const accessible = getAccessibleClasses();
+            const accessible = getAccessibleDojoClasses();
             if (!activeDojoClassId || accessible.length === 0) return;
 
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
@@ -6541,7 +7051,9 @@
 
             const activeClsObj = accessible.find(c => c.id === activeDojoClassId) || accessible[0];
             if ($id("dojoExportCenterInput") && !$id("dojoExportCenterInput").dataset.userEdited) {
-                $id("dojoExportCenterInput").value = activeClsObj?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO";
+                $id("dojoExportCenterInput").value = activeClsObj?.isDojoOnly
+                    ? (getCurrentActorInfo().name)
+                    : (activeClsObj?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO");
             }
             if ($id("dojoExportClassInput") && $id("dojoExportClassInput").dataset.lastClassId !== activeDojoClassId) {
                 $id("dojoExportClassInput").value = activeClsObj?.name || "";
@@ -6859,7 +7371,6 @@
             const cleaned = String(newEnRaw || "").trim();
             st.englishName = cleaned;
 
-            // Đồng bộ tên tiếng Anh sang hồ sơ lớp chính nếu tồn tại học sinh trùng ID
             const cls = (coreState.classes || []).find(c => c.id === activeDojoClassId);
             const mainSt = (cls?.students || []).find(s => s.id === studentId);
             if (mainSt) {
@@ -7099,13 +7610,26 @@
             }
             const netDelta = validPlus - validMinus;
             let countUpdated = 0;
+            let anyAdult = false;
+            let anyHatched = false;
+
             grp.memberIds.forEach(sid => {
                 const st = dojoData.students.find(s => s.id === sid);
                 if (st && !isStudentAbsentToday(dojoData, sid)) {
-                    st.points = (parseInt(st.points, 10) || 0) + netDelta;
+                    const prevPts = parseInt(st.points, 10) || 0;
+                    st.points = prevPts + netDelta;
+                    if (prevPts < dojoData.adultThreshold && st.points >= dojoData.adultThreshold) anyAdult = true;
+                    else if (prevPts < dojoData.hatchThreshold && st.points >= dojoData.hatchThreshold) anyHatched = true;
                     countUpdated++;
                 }
             });
+
+            if (countUpdated > 0) {
+                if (anyAdult) playDojoSound("adult");
+                else if (anyHatched) playDojoSound("hatch");
+                else playDojoSound(netDelta >= 0 ? "plus" : "minus");
+            }
+
             grp.plusVal = "";
             grp.minusVal = "";
             scheduleDojoClassSave(activeDojoClassId);
@@ -7163,12 +7687,25 @@
                 return;
             }
             let affected = 0;
+            let anyAdult = false;
+            let anyHatched = false;
+
             dojoData.students.forEach(st => {
                 if (dojoSelectedStudentIds.has(st.id) && !isStudentAbsentToday(dojoData, st.id)) {
-                    st.points = (parseInt(st.points, 10) || 0) + delta;
+                    const prevPts = parseInt(st.points, 10) || 0;
+                    st.points = prevPts + delta;
+                    if (prevPts < dojoData.adultThreshold && st.points >= dojoData.adultThreshold) anyAdult = true;
+                    else if (prevPts < dojoData.hatchThreshold && st.points >= dojoData.hatchThreshold) anyHatched = true;
                     affected++;
                 }
             });
+
+            if (affected > 0) {
+                if (anyAdult) playDojoSound("adult");
+                else if (anyHatched) playDojoSound("hatch");
+                else playDojoSound(delta >= 0 ? "plus" : "minus");
+            }
+
             scheduleDojoClassSave(activeDojoClassId);
             renderDojoWorkspace();
             showToast(`Đã ${delta > 0 ? "cộng +" + delta : "trừ " + delta} điểm cho ${affected} học sinh!`, "✨");
@@ -7182,7 +7719,7 @@
         window.confirmResetDojoClassPoints = function() {
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
-            const cls = (coreState.classes || []).find(c => c.id === activeDojoClassId);
+            const cls = getAccessibleDojoClasses().find(c => c.id === activeDojoClassId);
             openConfirmModal(
                 "Thiết lập lại điểm về 0?",
                 `Bạn có muốn đưa toàn bộ điểm tích lũy của lớp "${cls?.name || ""}" về 0 không?`,
@@ -7223,7 +7760,7 @@
                     shortName: baseShort,
                     dob: parsedDobIso,
                     points: 0,
-                    creatureIdx: (dojoData.students.length + i) % DOJO_MONSTER_CREATURES.length
+                    creatureIdx: pickRandomCreatureIdx(dojoData.students)
                 });
             });
 
@@ -7311,7 +7848,7 @@
                 return;
             }
 
-            const activeCls = (coreState.classes || []).find(c => c.id === activeDojoClassId);
+            const activeCls = getAccessibleDojoClasses().find(c => c.id === activeDojoClassId);
             const centerName = ($id("dojoExportCenterInput")?.value || activeCls?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
             const className = ($id("dojoExportClassInput")?.value || activeCls?.name || "Lop_Hoc").trim();
             const hatchThreshold = dojoData.hatchThreshold || 10;
@@ -7376,7 +7913,7 @@
                 parentCardCta: "Tra cứu kết quả của con",
                 teacherCardTag: "Khu vực Nội bộ",
                 teacherCardTitle: "Bạn là Giáo viên",
-                teacherCardDesc: "Quản lý lớp học, tự động lưu điểm & nhận xét tức thì, gắn link video và quản lý nhân sự.",
+                teacherCardDesc: "Quản lý lớp học, điểm tích lũy giờ học, tự động lưu điểm & nhận xét tức thì và quản lý nhân sự.",
                 teacherCardCta: "Đăng nhập chế độ Giáo viên",
                 modeBackHome: "Trang chủ",
                 modeUserHint: "Vui lòng chọn chức năng bạn muốn sử dụng.",
@@ -7385,7 +7922,7 @@
                 modeSubtitle: "Chọn Trung tâm & Lớp học gọn gàng, dữ liệu đồng bộ thời gian thực trên Firebase",
                 dojoCardTag: "Tương tác trên lớp",
                 dojoCardTitle: "Điểm Tích Lũy Giờ Học",
-                dojoCardDesc: "Lọc theo Trung tâm → Lớp học, điểm danh, cộng/trừ điểm trên từng quả trứng, nở nhân vật & xếp hạng lớp.",
+                dojoCardDesc: "Lọc theo Trung tâm → Lớp học, tạo lớp tích điểm riêng, điểm danh, cộng/trừ điểm trên trứng & nở nhân vật.",
                 dojoCardCta: "Mở bảng tích điểm lớp học",
                 gradeCardTag: "Phiếu kết quả",
                 gradeCardTitle: "Nhập Điểm Cuối Khóa",
@@ -7411,7 +7948,7 @@
                 parentCardCta: "Check my child's results",
                 teacherCardTag: "Staff Portal",
                 teacherCardTitle: "I am a Teacher",
-                teacherCardDesc: "Manage classes, auto-save scores & feedback, attach video links, and manage staff.",
+                teacherCardDesc: "Manage classes, classroom points, auto-save scores & feedback, and manage staff.",
                 teacherCardCta: "Log in as Teacher",
                 modeBackHome: "Home",
                 modeUserHint: "Please choose the workspace tool you want to use.",
@@ -7420,7 +7957,7 @@
                 modeSubtitle: "Filter cleanly by Center & Class with real-time Firebase cloud sync",
                 dojoCardTag: "Live Classroom",
                 dojoCardTitle: "Classroom Reward Points",
-                dojoCardDesc: "Filter by Center → Class, take attendance, left-click (+1) / right-click (-1) on eggs, hatch monsters & groups.",
+                dojoCardDesc: "Filter by Center → Class, create standalone point classes, take attendance, left-click (+1) / right-click (-1) on eggs.",
                 dojoCardCta: "Open Classroom Points Board",
                 gradeCardTag: "Report Cards",
                 gradeCardTitle: "Final Term Grading",
@@ -7462,6 +7999,7 @@
             if ($id("lblDojoBtnSelect")) $id("lblDojoBtnSelect").textContent = t.btnSelect;
             if ($id("lblDojoBtnGroup")) $id("lblDojoBtnGroup").textContent = t.btnGroup;
             if ($id("lblDojoBtnMonster")) $id("lblDojoBtnMonster").textContent = t.btnMonster;
+            if ($id("lblDojoShuffleTooltip")) $id("lblDojoShuffleTooltip").textContent = currentAppLang === "en" ? "🎲 Shuffle monsters randomly" : "🎲 Xáo quái ngẫu nhiên";
             if ($id("lblDojoBtnAttendance")) $id("lblDojoBtnAttendance").textContent = t.btnAttendance;
             if ($id("lblDojoSortPrefix")) $id("lblDojoSortPrefix").textContent = t.sortPrefix;
             if ($id("lblDojoBtnReset")) $id("lblDojoBtnReset").textContent = t.btnReset;
