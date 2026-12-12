@@ -2745,9 +2745,9 @@
 
         function enforceAuditLogsSizeGuard(logsArray) {
             if (!Array.isArray(logsArray)) return [];
-            let trimmed = logsArray.slice(0, 120);
+            let trimmed = logsArray.slice(0, 30);
             let serialized = JSON.stringify(trimmed);
-            while (trimmed.length > 1 && new TextEncoder().encode(serialized).length > 700 * 1024) {
+            while (trimmed.length > 1 && new TextEncoder().encode(serialized).length > 500 * 1024) {
                 trimmed.pop();
                 serialized = JSON.stringify(trimmed);
             }
@@ -3144,20 +3144,36 @@
             if (options.syncAudit) saveAuditLocal(true);
             if (options.syncRestore) saveRestoreLocal(true);
 
-            if (mainDocRef && auditDocRef && restoreDocRef) {
-                try {
-                    const tasks = [];
-                    if (options.syncMain) tasks.push(syncMainToCloud(true));
-                    if (options.syncAudit) tasks.push(syncAuditToCloud());
-                    if (options.syncRestore) tasks.push(syncRestoreToCloud());
-                    await Promise.all(tasks);
+            if (mainDocRef) {
+                let mainOk = !options.syncMain;
+                let mainErr = null;
+                if (options.syncMain) {
+                    try {
+                        mainOk = await syncMainToCloud(true);
+                    } catch (e) {
+                        mainErr = e;
+                        mainOk = false;
+                    }
+                }
 
+                const sideTasks = [];
+                if (options.syncAudit && auditDocRef) {
+                    sideTasks.push(syncAuditToCloud().catch(() => false));
+                }
+                if (options.syncRestore && restoreDocRef) {
+                    sideTasks.push(syncRestoreToCloud().catch(() => false));
+                }
+                if (sideTasks.length > 0) {
+                    await Promise.all(sideTasks);
+                }
+
+                if (mainOk) {
                     isCloudConnected = true;
                     updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
                     if (showSuccessToast) showToast(customMsg + " (Đã đồng bộ lên Firebase)", "☁️");
                     return true;
-                } catch (err) {
-                    console.error("Lỗi ghi Firestore:", err);
+                } else {
+                    if (mainErr) console.error("Lỗi ghi main_database_v1:", mainErr);
                     updateCloudBadge("error", "Chưa đẩy được lên Firebase (Kiểm tra mạng/Rules)");
                     if (showSuccessToast) showToast("Đã lưu tạm trên máy nhưng chưa đẩy được lên Firebase!", "⚠️");
                     return false;
@@ -3294,7 +3310,7 @@
                 updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
                 refreshActiveViews();
 
-                let lastMainPayloadHash = "";
+                let lastMainPayloadHash = (cloudExists && mainSnap.data()?.payload) ? mainSnap.data().payload : "";
                 onSnapshot(mainDocRef, (snapshot) => {
                     isCloudConnected = true;
                     updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
