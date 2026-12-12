@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nhật Ký Hành Trình Chinh Phục Tiếng Anh</title>
+    <title>[TEST] Nhật Ký Hành Trình Chinh Phục Tiếng Anh</title>
     <!-- Logo hiển thị trên tab trình duyệt -->
     <link rel="icon" type="image/png" href="./favicon.png?v=3">
     <link rel="shortcut icon" type="image/png" href="./favicon.png?v=3">
@@ -877,7 +877,7 @@
             <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100">
                 <div>
                     <h3 class="text-xl font-black text-slate-900">💾 Dữ Liệu, Sao Lưu & Tối Ưu Bộ Nhớ</h3>
-                    <p class="text-xs text-slate-500 font-semibold">Dự án Firebase: <strong class="text-sky-700">project-001-95a04</strong> (Kiến trúc 3 ngăn tách biệt)</p>
+                    <p class="text-xs text-slate-500 font-semibold">Dự án Firebase: <strong class="text-sky-700">test-b5a4c</strong> (Kiến trúc 3 ngăn tách biệt)</p>
                 </div>
                 <button type="button" onclick="closeAdminSystemModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-bold">✕</button>
             </div>
@@ -2397,12 +2397,12 @@
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyArZOM-89N9Uac_wF5482xWRkKnssDH5_U",
-            authDomain: "project-001-95a04.firebaseapp.com",
-            projectId: "project-001-95a04",
-            storageBucket: "project-001-95a04.firebasestorage.app",
-            messagingSenderId: "459741960386",
-            appId: "1:459741960386:web:d81750f91b117b1eed035b"
+            apiKey: "AIzaSyCVqo6yll6RZdJPMieD3sLSdK4qE7QywDk",
+            authDomain: "test-b5a4c.firebaseapp.com",
+            projectId: "test-b5a4c",
+            storageBucket: "test-b5a4c.firebasestorage.app",
+            messagingSenderId: "600894744066",
+            appId: "1:600894744066:web:fa533499c8b2675854a91b"
         };
 
         const ADMIN_MASTER_HASH = "6cf3639815a45ffdcb8af7d3143f3a9021efedd86c4869452c96d7a45cba40e0";
@@ -2410,10 +2410,10 @@
         const TAB_SESSION_ID = "tab-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
         const COLLECTION_NAME = "ipro_portal_records";
 
-        const LEGACY_STORAGE_KEY = "ipro_portal_cache_project_001";
-        const LOCAL_MAIN_KEY = "ipro_portal_local_v1";
-        const LOCAL_AUDIT_KEY = "ipro_audit_local_v1";
-        const LOCAL_RESTORE_KEY = "ipro_restore_local_v1";
+        const LEGACY_STORAGE_KEY = "ipro_TEST_b5a4c_legacy_cache";
+        const LOCAL_MAIN_KEY = "ipro_TEST_b5a4c_main_v1";
+        const LOCAL_AUDIT_KEY = "ipro_TEST_b5a4c_audit_v1";
+        const LOCAL_RESTORE_KEY = "ipro_TEST_b5a4c_restore_v1";
 
         const $id = (id) => document.getElementById(id);
 
@@ -6907,7 +6907,7 @@
         // =========================================================================
         // HỆ THỐNG ĐIỂM TÍCH LŨY GIỜ HỌC (LỌC A-Z + ÂM THANH CHỌN TẤT CẢ + LỚP RIÊNG)
         // =========================================================================
-        const DOJO_LOCAL_PREFIX = "ipro_dojo_class_v1_";
+        const DOJO_LOCAL_PREFIX = "ipro_TEST_b5a4c_dojo_class_v1_";
         let dojoStoreByClass = {};
         let activeDojoCenterFilter = "ALL";
         let activeDojoClassId = "";
@@ -8290,7 +8290,7 @@
         // =========================================================================
         // CHUYỂN ĐỔI NGÔN NGỮ TOÀN TRANG (TIẾNG VIỆT <-> TIẾNG ANH)
         // =========================================================================
-        let currentAppLang = localStorage.getItem("ipro_app_lang_v1") || "vi";
+        let currentAppLang = localStorage.getItem("ipro_TEST_b5a4c_app_lang_v1") || "vi";
 
         const APP_I18N_TEXTS = {
             vi: {
@@ -8613,7 +8613,7 @@
 
         window.setAppLanguage = function(lang) {
             currentAppLang = (lang === "en") ? "en" : "vi";
-            localStorage.setItem("ipro_app_lang_v1", currentAppLang);
+            localStorage.setItem("ipro_TEST_b5a4c_app_lang_v1", currentAppLang);
             document.documentElement.lang = currentAppLang;
 
             const btnVi = $id("btnLangVi");
