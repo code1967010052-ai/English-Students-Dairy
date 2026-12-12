@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <title>Nhật Ký Hành Trình Chinh Phục Tiếng Anh</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[App] Nhật Ký Hành Trình Chinh Phục Tiếng Anh</title>
     <!-- Logo hiển thị trên tab trình duyệt -->
     <link rel="icon" type="image/png" href="./favicon.png?v=3">
     <link rel="shortcut icon" type="image/png" href="./favicon.png?v=3">
@@ -2491,12 +2493,13 @@
 
         async function sha256Hex(text) {
             const raw = String(text || "").trim();
-            if (isSha256Hex(raw)) return raw.toLowerCase();
+            // SECURITY: never accept a pre-computed SHA-256 digest as a password.
+            // All user input must be hashed, including a 64-character hex string.
             if (window.crypto && window.crypto.subtle) {
                 const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
                 return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
             }
-            return raw;
+            throw new Error("Web Crypto API unavailable; cannot verify password safely.");
         }
 
         function checkRateLimit(bucketKey) {
@@ -2627,6 +2630,10 @@
         };
 
         window.goHome = function() {
+            // Bấm Trang chủ/Thoát là kết thúc phiên giao diện của tab này.
+            clearTabStaffSession();
+            currentSessionRole = null;
+            loggedInTeacherId = null;
             flushDojoSyncIfPending();
             $id("parentView")?.classList.add("hidden");
             $id("staffModeChoiceView")?.classList.add("hidden");
@@ -3155,7 +3162,9 @@
             return true;
         }
 
+        let pendingCoreSyncCount = 0;
         async function persistAllSegments(showSuccessToast = true, customMsg = "Đã lưu dữ liệu thành công!", options = { syncMain: true, syncAudit: true, syncRestore: false }) {
+            if (options.syncMain) pendingCoreSyncCount++;
             hasUserEditedData = true;
             if (options.syncMain) saveMainLocal(true);
             if (options.syncAudit) saveAuditLocal(true);
@@ -3170,18 +3179,21 @@
                     await Promise.all(tasks);
 
                     isCloudConnected = true;
-                    updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
+                    updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                     if (showSuccessToast) showToast(customMsg + " (Đã đồng bộ lên Firebase)", "☁️");
+                    if (options.syncMain) pendingCoreSyncCount = Math.max(0, pendingCoreSyncCount - 1);
                     return true;
                 } catch (err) {
                     console.error("Lỗi ghi Firestore:", err);
                     updateCloudBadge("error", "Chưa đẩy được lên Firebase (Kiểm tra mạng/Rules)");
                     if (showSuccessToast) showToast("Đã lưu tạm trên máy nhưng chưa đẩy được lên Firebase!", "⚠️");
+                    if (options.syncMain) pendingCoreSyncCount = Math.max(0, pendingCoreSyncCount - 1);
                     return false;
                 }
             }
 
             if (showSuccessToast) showToast(customMsg, "✅");
+            if (options.syncMain) pendingCoreSyncCount = Math.max(0, pendingCoreSyncCount - 1);
             return false;
         }
 
@@ -3207,10 +3219,17 @@
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
 
+                // Chờ Firebase Auth cấp UID trước khi truy cập các tài liệu Firestore.
+                const auth = getAuth(app);
+                let testUser;
                 try {
-                    const auth = getAuth(app);
-                    signInAnonymously(auth).catch(() => {});
-                } catch (authErr) {}
+                    testUser = auth.currentUser || (await withTimeoutPromise(signInAnonymously(auth), 12000)).user;
+                    if (!testUser?.uid) throw new Error("AUTH_NO_UID");
+                    console.info("[Firebase] Phiên đăng nhập Firebase đã được khởi tạo.");
+                } catch (authErr) {
+                    console.error("[Firebase] Đăng nhập ẩn danh thất bại:", authErr);
+                    throw new Error("AUTH: " + (authErr?.code || authErr?.message || "unknown"));
+                }
 
                 mainDocRef = doc(db, COLLECTION_NAME, "main_database_v1");
                 staffDocRef = doc(db, COLLECTION_NAME, "staff_accounts_v1");
@@ -3294,13 +3313,13 @@
                 }
 
                 isInitialCloudSyncDone = true;
-                updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
+                updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                 refreshActiveViews();
 
                 let lastMainPayloadHash = "";
                 onSnapshot(mainDocRef, (snapshot) => {
                     isCloudConnected = true;
-                    updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
+                    updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                     if (snapshot.exists() && snapshot.data()?.payload) {
                         const rawPayload = snapshot.data().payload;
                         if (rawPayload === lastMainPayloadHash) return;
@@ -3310,7 +3329,7 @@
                             delete incoming.auditLogs;
                             delete incoming.restoreRequests;
                             lastKnownCloudHasRealData = hasRealAcademicData(incoming);
-                            if (hasUnsavedAutoChanges || recentlySavedTeacherIds.size > 0) {
+                            if (pendingCoreSyncCount > 0 || hasUnsavedAutoChanges || recentlySavedTeacherIds.size > 0) {
                                 coreState = mergeCoreStatesSafely(incoming, coreState);
                                 saveMainLocal(hasUnsavedAutoChanges);
                                 refreshActiveViews();
@@ -3323,7 +3342,10 @@
                     }
                 }, (error) => {
                     isCloudConnected = false;
-                    updateCloudBadge("error", "Chế độ ngoại tuyến (Kiểm tra mạng hoặc Rules)");
+                    console.error("[Firebase] Lỗi theo dõi dữ liệu chính:", error);
+                    updateCloudBadge("error", error?.code === "permission-denied"
+                        ? "❌ Firebase Rules từ chối quyền"
+                        : "❌ Mất kết nối Firestore (xem Console)");
                 });
 
                 onSnapshot(auditDocRef, (snapshot) => {
@@ -3365,7 +3387,14 @@
 
             } catch (err) {
                 isCloudConnected = false;
-                updateCloudBadge("error", "Đang chạy bộ nhớ đệm trên máy");
+                const reason = String(err?.code || err?.message || "unknown");
+                console.error("[Firebase] Không thể đồng bộ:", err);
+                const label = reason.includes("permission-denied") ? "❌ Firebase Rules từ chối quyền"
+                    : reason.includes("AUTH:") ? "❌ Lỗi Firebase Authentication"
+                    : reason.includes("FIREBASE_TIMEOUT") ? "❌ Firebase phản hồi quá chậm"
+                    : reason.includes("not-found") ? "❌ Chưa tạo Firestore Database"
+                    : "❌ Firebase chưa kết nối (mở F12 → Console)";
+                updateCloudBadge("error", label);
             }
         }
 
@@ -4010,7 +4039,7 @@
                     const pushed = await syncMainToCloud(false);
                     if (pushed) {
                         isCloudConnected = true;
-                        updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
+                        updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                         updateAutoSaveBadge("saved", isForeignTeacher() ? `✅ Saved at ${formatTimeOnly(new Date())}` : `✅ Đã tự động lưu lên mây lúc ${formatTimeOnly(new Date())}`);
                     } else {
                         updateAutoSaveBadge("error", "🛡️ Đã chặn ghi đè rỗng — Dữ liệu an toàn");
@@ -4608,7 +4637,9 @@
             const allDojoOnly = Array.isArray(coreState?.dojoOnlyClasses) ? coreState.dojoOnlyClasses : [];
 
             const myDojoOnly = allDojoOnly
-                .filter(dc => currentSessionRole === "admin" || dc.ownerTeacherId === loggedInTeacherId)
+                .filter(dc => currentSessionRole === "admin" ||
+                    (loggedInTeacherId && (dc.ownerTeacherId === loggedInTeacherId ||
+                        ((coreState.teachers || []).find(t => t.id === loggedInTeacherId)?.assignedClassIds || []).includes(dc.id))))
                 .map(dc => ({
                     id: dc.id,
                     name: dc.name,
@@ -6294,7 +6325,8 @@
 
             // Cả GV Nước Ngoài và Quản trị/Trưởng phòng đều được phân Trung tâm quản lý/giảng dạy
             $id("foreignTeacherCenterAssignBox")?.classList.toggle("hidden", !(isForeign || isDeptHead));
-            $id("standardTeacherClassAssignBox")?.classList.toggle("hidden", isForeign || isDeptHead || isIndep);
+            // Giáo viên tự do vẫn phải thấy danh sách lớp tích điểm RIÊNG được Admin giao.
+            $id("standardTeacherClassAssignBox")?.classList.toggle("hidden", isForeign || isDeptHead);
             $id("standardTeacherSubPermsBox")?.classList.toggle("hidden", isForeign || isIndep);
         };
 
@@ -6320,7 +6352,7 @@
             const centerFilter = $id("assignClassCenterFilter")?.value || "ALL";
             const kw = removeAccents($id("assignClassSearchInput")?.value || "");
 
-            const filtered = sortClassesAZ(coreState.classes || []).filter(c => {
+            const filteredCenterClasses = sortClassesAZ(coreState.classes || []).filter(c => {
                 const cCenter = (c.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
                 if (!allowedCentersSet.has(cCenter)) return false;
                 if (centerFilter !== "ALL" && cCenter !== centerFilter) return false;
@@ -6328,6 +6360,14 @@
                 return true;
             });
 
+            // Lớp độc lập không nằm trong coreState.classes. Đưa vào danh sách phân quyền
+            // để Admin giao được cho giáo viên, không biến thành lớp nhập điểm cuối khóa.
+            const standaloneClasses = currentSessionRole === "admin" && (centerFilter === "ALL" || centerFilter === "DOJO_ONLY")
+                ? (coreState.dojoOnlyClasses || []).filter(c =>
+                    !kw || removeAccents(c.name || "").includes(kw) || removeAccents(c.curriculum || "").includes(kw)
+                  ).map(c => ({...c, centerName: "⭐ Lớp tích điểm riêng", students: [], isDojoOnly: true}))
+                : [];
+            const filtered = centerFilter === "DOJO_ONLY" ? standaloneClasses : [...filteredCenterClasses, ...standaloneClasses];
             const sorted = [...filtered].sort((a, b) => {
                 const aSel = modalTempAssignedClassIds.has(a.id) ? 0 : 1;
                 const bSel = modalTempAssignedClassIds.has(b.id) ? 0 : 1;
@@ -6502,8 +6542,9 @@
             modalTempAssignedClassIds = new Set(targetTeacher.assignedClassIds || []);
             const centerFilterSel = $id("assignClassCenterFilter");
             if (centerFilterSel) {
-                centerFilterSel.innerHTML = `<option value="ALL">🏢 Tất cả Trung tâm được phép</option>` +
-                    allowedCentersList.map(cn => `<option value="${cn.replace(/"/g, "&quot;")}">🏢 ${cn}</option>`).join("");
+                centerFilterSel.innerHTML = `<option value="ALL">🏢 Tất cả Trung tâm & lớp riêng</option>` +
+                    allowedCentersList.map(cn => `<option value="${cn.replace(/"/g, "&quot;")}">🏢 ${cn}</option>`).join("") +
+                    (currentSessionRole === "admin" ? `<option value="DOJO_ONLY">⭐ Chỉ lớp tích điểm riêng</option>` : "");
                 centerFilterSel.value = tmSelectedCenterName || "ALL";
             }
             if ($id("assignClassSearchInput")) $id("assignClassSearchInput").value = "";
@@ -6633,7 +6674,13 @@
             teacher.role = newRole;
             teacher.canViewHistory = canViewHist;
             teacher.canDeleteStudents = canDelSt;
-            teacher.assignedClassIds = (newRole === "foreign_teacher" || newRole === "dept_head" || newRole === "independent_teacher") ? [] : checkedClasses;
+            // Không xóa quyền lớp riêng khi chuyển sang Giáo viên tự do / role khác.
+            // Lớp riêng chỉ hiện trong trang tích điểm, không hiện trong bảng chấm điểm.
+            const allowedStandaloneIds = new Set((coreState.dojoOnlyClasses || []).map(c => c.id));
+            const privateAssignments = checkedClasses.filter(id => allowedStandaloneIds.has(id));
+            teacher.assignedClassIds = (newRole === "foreign_teacher" || newRole === "dept_head")
+                ? privateAssignments
+                : checkedClasses;
             teacher.assignedCenters = Array.from(finalCenters);
 
             markTeacherRecentlySaved(teacher.id);
@@ -8343,7 +8390,7 @@
         const VI_TO_EN_EXACT_MAP = new Map([
             ["Đang kết nối Đám mây Firebase...", "Connecting to Firebase Cloud..."],
             ["Đang tải dữ liệu từ Firebase...", "Loading data from Firebase..."],
-            ["Đã đồng bộ Firebase • Khóa bảo vệ đang bật", "Synced with Firebase • Data protection active"],
+            ["Đã kết nối Firebase • Cần kiểm tra phân quyền", "Connected to Firebase • Access rules require review"],
             ["Chế độ ngoại tuyến (Kiểm tra mạng hoặc Rules)", "Offline mode (Check network or Firebase Rules)"],
             ["Đang chạy bộ nhớ đệm trên máy", "Running on local device cache"],
             ["CỔNG THÔNG TIN & ĐÁNH GIÁ HỌC TẬP", "STUDENT LEARNING PORTAL & PROGRESS TRACKER"],
@@ -8661,10 +8708,121 @@
             applyFullDomI18n(currentAppLang);
         };
 
-        // Khởi chạy ứng dụng
+        // =====================================================================
+        // Khôi phục phiên giao diện khi F5/Ctrl+F5 (chỉ trong cùng tab).
+        // CẢNH BÁO: Phiên giao diện không xác thực người dùng với máy chủ.
+        // Chỉ triển khai lên main sau khi thay bằng Firebase Auth và Rules theo vai trò.
+        // =====================================================================
+        const TAB_STAFF_SESSION_KEY = "ipro_portal_staff_tab_session_v1";
+        const TAB_STAFF_SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 giờ
+        const STAFF_VIEW_IDS = ["staffModeChoiceView", "staffDashboardView", "teacherManagerView", "dojoClassPointsView"];
+
+        function clearTabStaffSession() {
+            try { sessionStorage.removeItem(TAB_STAFF_SESSION_KEY); } catch (_) {}
+        }
+
+        function getVisibleStaffViewId() {
+            return STAFF_VIEW_IDS.find(id => !$id(id)?.classList.contains("hidden")) || "";
+        }
+
+        function saveTabStaffSession() {
+            if (!currentSessionRole) return;
+            const view = getVisibleStaffViewId();
+            if (!view) return;
+            try {
+                sessionStorage.setItem(TAB_STAFF_SESSION_KEY, JSON.stringify({
+                    role: currentSessionRole,
+                    teacherId: loggedInTeacherId || null,
+                    view,
+                    staffClassId: activeStaffClassId,
+                    staffStudentId: activeStaffStudentId,
+                    staffCenterFilter: activeStaffCenterFilter,
+                    dojoClassId: activeDojoClassId,
+                    dojoCenterFilter: activeDojoCenterFilter,
+                    savedAt: Date.now()
+                }));
+            } catch (e) {
+                console.warn("[App] Trình duyệt không cho lưu trạng thái tab:", e);
+            }
+        }
+
+        async function restoreTabStaffSession() {
+            let remembered;
+            try {
+                const raw = sessionStorage.getItem(TAB_STAFF_SESSION_KEY);
+                if (!raw) return;
+                remembered = JSON.parse(raw);
+            } catch (_) {
+                clearTabStaffSession();
+                return;
+            }
+
+            if (!remembered || !STAFF_VIEW_IDS.includes(remembered.view)
+                    || !Number.isFinite(remembered.savedAt)
+                    || Date.now() - remembered.savedAt > TAB_STAFF_SESSION_TTL_MS
+                    || Date.now() < remembered.savedAt) {
+                clearTabStaffSession();
+                return;
+            }
+
+            // Chỉ khôi phục trạng thái của giáo viên còn tồn tại trong dữ liệu đã tải.
+            // Không dùng sessionStorage làm căn cứ cấp quyền Firebase.
+            if (remembered.role === "admin" && !remembered.teacherId) {
+                currentSessionRole = "admin";
+                loggedInTeacherId = null;
+            } else {
+                const teacher = (coreState.teachers || []).find(t => t.id === remembered.teacherId);
+                if (!teacher) { clearTabStaffSession(); return; }
+                const role = ["dept_head", "foreign_teacher", "independent_teacher"].includes(teacher.role)
+                    ? teacher.role : "teacher";
+                currentSessionRole = role;
+                loggedInTeacherId = teacher.id;
+            }
+
+            if (remembered.view === "dojoClassPointsView") {
+                activeDojoClassId = String(remembered.dojoClassId || "");
+                await openDojoClassPointsPortal();
+                const accessible = getAccessibleDojoClasses();
+                if (accessible.some(c => c.id === remembered.dojoClassId)) {
+                    activeDojoClassId = remembered.dojoClassId;
+                    activeDojoCenterFilter = String(remembered.dojoCenterFilter || "ALL");
+                    if ($id("dojoCenterFilterSelect")) $id("dojoCenterFilterSelect").value = activeDojoCenterFilter;
+                    renderDojoHorizontalClasses();
+                    renderDojoWorkspace();
+                    await loadAndSubscribeDojoClassFromCloud(activeDojoClassId);
+                }
+            } else if (remembered.view === "staffDashboardView") {
+                if (isIndependentTeacher()) {
+                    await openDojoClassPointsPortal();
+                } else {
+                    openFinalGradingDashboard();
+                    const available = getAccessibleClasses();
+                    if (available.some(c => c.id === remembered.staffClassId)) {
+                        activeStaffClassId = remembered.staffClassId;
+                        activeStaffCenterFilter = String(remembered.staffCenterFilter || "ALL");
+                        activeStaffStudentId = available.find(c => c.id === activeStaffClassId)?.students?.some(st => st.id === remembered.staffStudentId)
+                            ? remembered.staffStudentId : "";
+                        renderStaffDashboard();
+                    }
+                }
+            } else if (remembered.view === "teacherManagerView" && isStaffElevated()) {
+                openStaffModeChoiceScreen();
+                await openTeacherManagerView();
+            } else {
+                openStaffModeChoiceScreen();
+            }
+            saveTabStaffSession();
+        }
+
+        // pagehide ghi trước khi tải lại. Không lưu mật khẩu hoặc dữ liệu học sinh.
+        window.addEventListener("pagehide", saveTabStaffSession);
+
+        // Khởi chạy ứng dụng; chỉ khôi phục sau khi Firebase tải dữ liệu tài khoản.
         loadAllFromLocalCache();
         window.setAppLanguage(currentAppLang);
-        initRealtimeFirebase();
+        initRealtimeFirebase().then(restoreTabStaffSession).catch(err => {
+            console.error("[App] Không thể khôi phục phiên sau F5:", err);
+        });
     </script>
 </body>
 </html>
