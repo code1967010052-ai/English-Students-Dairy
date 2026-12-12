@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nhật Ký Hành Trình Chinh Phục Tiếng Anh</title>
     <!-- Logo hiển thị trên tab trình duyệt -->
     <link rel="icon" type="image/png" href="./favicon.png?v=3">
@@ -2491,12 +2493,13 @@
 
         async function sha256Hex(text) {
             const raw = String(text || "").trim();
-            if (isSha256Hex(raw)) return raw.toLowerCase();
+            // SECURITY: never accept a pre-computed SHA-256 digest as a password.
+            // All user input must be hashed, including a 64-character hex string.
             if (window.crypto && window.crypto.subtle) {
                 const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
                 return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
             }
-            return raw;
+            throw new Error("Web Crypto API unavailable; cannot verify password safely.");
         }
 
         function checkRateLimit(bucketKey) {
@@ -3155,7 +3158,9 @@
             return true;
         }
 
+        let pendingCoreSyncCount = 0;
         async function persistAllSegments(showSuccessToast = true, customMsg = "Đã lưu dữ liệu thành công!", options = { syncMain: true, syncAudit: true, syncRestore: false }) {
+            if (options.syncMain) pendingCoreSyncCount++;
             hasUserEditedData = true;
             if (options.syncMain) saveMainLocal(true);
             if (options.syncAudit) saveAuditLocal(true);
@@ -3170,18 +3175,21 @@
                     await Promise.all(tasks);
 
                     isCloudConnected = true;
-                    updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
+                    updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                     if (showSuccessToast) showToast(customMsg + " (Đã đồng bộ lên Firebase)", "☁️");
+                    if (options.syncMain) pendingCoreSyncCount = Math.max(0, pendingCoreSyncCount - 1);
                     return true;
                 } catch (err) {
                     console.error("Lỗi ghi Firestore:", err);
                     updateCloudBadge("error", "Chưa đẩy được lên Firebase (Kiểm tra mạng/Rules)");
                     if (showSuccessToast) showToast("Đã lưu tạm trên máy nhưng chưa đẩy được lên Firebase!", "⚠️");
+                    if (options.syncMain) pendingCoreSyncCount = Math.max(0, pendingCoreSyncCount - 1);
                     return false;
                 }
             }
 
             if (showSuccessToast) showToast(customMsg, "✅");
+            if (options.syncMain) pendingCoreSyncCount = Math.max(0, pendingCoreSyncCount - 1);
             return false;
         }
 
@@ -3294,13 +3302,13 @@
                 }
 
                 isInitialCloudSyncDone = true;
-                updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
+                updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                 refreshActiveViews();
 
                 let lastMainPayloadHash = "";
                 onSnapshot(mainDocRef, (snapshot) => {
                     isCloudConnected = true;
-                    updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
+                    updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                     if (snapshot.exists() && snapshot.data()?.payload) {
                         const rawPayload = snapshot.data().payload;
                         if (rawPayload === lastMainPayloadHash) return;
@@ -3310,7 +3318,7 @@
                             delete incoming.auditLogs;
                             delete incoming.restoreRequests;
                             lastKnownCloudHasRealData = hasRealAcademicData(incoming);
-                            if (hasUnsavedAutoChanges || recentlySavedTeacherIds.size > 0) {
+                            if (pendingCoreSyncCount > 0 || hasUnsavedAutoChanges || recentlySavedTeacherIds.size > 0) {
                                 coreState = mergeCoreStatesSafely(incoming, coreState);
                                 saveMainLocal(hasUnsavedAutoChanges);
                                 refreshActiveViews();
@@ -4010,7 +4018,7 @@
                     const pushed = await syncMainToCloud(false);
                     if (pushed) {
                         isCloudConnected = true;
-                        updateCloudBadge("online", "☁️ Đã đồng bộ Firebase • Khóa bảo vệ đang bật");
+                        updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                         updateAutoSaveBadge("saved", isForeignTeacher() ? `✅ Saved at ${formatTimeOnly(new Date())}` : `✅ Đã tự động lưu lên mây lúc ${formatTimeOnly(new Date())}`);
                     } else {
                         updateAutoSaveBadge("error", "🛡️ Đã chặn ghi đè rỗng — Dữ liệu an toàn");
@@ -4608,7 +4616,9 @@
             const allDojoOnly = Array.isArray(coreState?.dojoOnlyClasses) ? coreState.dojoOnlyClasses : [];
 
             const myDojoOnly = allDojoOnly
-                .filter(dc => currentSessionRole === "admin" || dc.ownerTeacherId === loggedInTeacherId)
+                .filter(dc => currentSessionRole === "admin" ||
+                    (loggedInTeacherId && (dc.ownerTeacherId === loggedInTeacherId ||
+                        ((coreState.teachers || []).find(t => t.id === loggedInTeacherId)?.assignedClassIds || []).includes(dc.id))))
                 .map(dc => ({
                     id: dc.id,
                     name: dc.name,
@@ -6294,7 +6304,8 @@
 
             // Cả GV Nước Ngoài và Quản trị/Trưởng phòng đều được phân Trung tâm quản lý/giảng dạy
             $id("foreignTeacherCenterAssignBox")?.classList.toggle("hidden", !(isForeign || isDeptHead));
-            $id("standardTeacherClassAssignBox")?.classList.toggle("hidden", isForeign || isDeptHead || isIndep);
+            // Giáo viên tự do vẫn phải thấy danh sách lớp tích điểm RIÊNG được Admin giao.
+            $id("standardTeacherClassAssignBox")?.classList.toggle("hidden", isForeign || isDeptHead);
             $id("standardTeacherSubPermsBox")?.classList.toggle("hidden", isForeign || isIndep);
         };
 
@@ -6320,7 +6331,7 @@
             const centerFilter = $id("assignClassCenterFilter")?.value || "ALL";
             const kw = removeAccents($id("assignClassSearchInput")?.value || "");
 
-            const filtered = sortClassesAZ(coreState.classes || []).filter(c => {
+            const filteredCenterClasses = sortClassesAZ(coreState.classes || []).filter(c => {
                 const cCenter = (c.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
                 if (!allowedCentersSet.has(cCenter)) return false;
                 if (centerFilter !== "ALL" && cCenter !== centerFilter) return false;
@@ -6328,6 +6339,14 @@
                 return true;
             });
 
+            // Lớp độc lập không nằm trong coreState.classes. Đưa vào danh sách phân quyền
+            // để Admin giao được cho giáo viên, không biến thành lớp nhập điểm cuối khóa.
+            const standaloneClasses = currentSessionRole === "admin" && (centerFilter === "ALL" || centerFilter === "DOJO_ONLY")
+                ? (coreState.dojoOnlyClasses || []).filter(c =>
+                    !kw || removeAccents(c.name || "").includes(kw) || removeAccents(c.curriculum || "").includes(kw)
+                  ).map(c => ({...c, centerName: "⭐ Lớp tích điểm riêng", students: [], isDojoOnly: true}))
+                : [];
+            const filtered = centerFilter === "DOJO_ONLY" ? standaloneClasses : [...filteredCenterClasses, ...standaloneClasses];
             const sorted = [...filtered].sort((a, b) => {
                 const aSel = modalTempAssignedClassIds.has(a.id) ? 0 : 1;
                 const bSel = modalTempAssignedClassIds.has(b.id) ? 0 : 1;
@@ -6502,8 +6521,9 @@
             modalTempAssignedClassIds = new Set(targetTeacher.assignedClassIds || []);
             const centerFilterSel = $id("assignClassCenterFilter");
             if (centerFilterSel) {
-                centerFilterSel.innerHTML = `<option value="ALL">🏢 Tất cả Trung tâm được phép</option>` +
-                    allowedCentersList.map(cn => `<option value="${cn.replace(/"/g, "&quot;")}">🏢 ${cn}</option>`).join("");
+                centerFilterSel.innerHTML = `<option value="ALL">🏢 Tất cả Trung tâm & lớp riêng</option>` +
+                    allowedCentersList.map(cn => `<option value="${cn.replace(/"/g, "&quot;")}">🏢 ${cn}</option>`).join("") +
+                    (currentSessionRole === "admin" ? `<option value="DOJO_ONLY">⭐ Chỉ lớp tích điểm riêng</option>` : "");
                 centerFilterSel.value = tmSelectedCenterName || "ALL";
             }
             if ($id("assignClassSearchInput")) $id("assignClassSearchInput").value = "";
@@ -6633,7 +6653,13 @@
             teacher.role = newRole;
             teacher.canViewHistory = canViewHist;
             teacher.canDeleteStudents = canDelSt;
-            teacher.assignedClassIds = (newRole === "foreign_teacher" || newRole === "dept_head" || newRole === "independent_teacher") ? [] : checkedClasses;
+            // Không xóa quyền lớp riêng khi chuyển sang Giáo viên tự do / role khác.
+            // Lớp riêng chỉ hiện trong trang tích điểm, không hiện trong bảng chấm điểm.
+            const allowedStandaloneIds = new Set((coreState.dojoOnlyClasses || []).map(c => c.id));
+            const privateAssignments = checkedClasses.filter(id => allowedStandaloneIds.has(id));
+            teacher.assignedClassIds = (newRole === "foreign_teacher" || newRole === "dept_head")
+                ? privateAssignments
+                : checkedClasses;
             teacher.assignedCenters = Array.from(finalCenters);
 
             markTeacherRecentlySaved(teacher.id);
@@ -8343,7 +8369,7 @@
         const VI_TO_EN_EXACT_MAP = new Map([
             ["Đang kết nối Đám mây Firebase...", "Connecting to Firebase Cloud..."],
             ["Đang tải dữ liệu từ Firebase...", "Loading data from Firebase..."],
-            ["Đã đồng bộ Firebase • Khóa bảo vệ đang bật", "Synced with Firebase • Data protection active"],
+            ["Đã kết nối Firebase • Cần kiểm tra phân quyền", "Connected to Firebase • Access rules require review"],
             ["Chế độ ngoại tuyến (Kiểm tra mạng hoặc Rules)", "Offline mode (Check network or Firebase Rules)"],
             ["Đang chạy bộ nhớ đệm trên máy", "Running on local device cache"],
             ["CỔNG THÔNG TIN & ĐÁNH GIÁ HỌC TẬP", "STUDENT LEARNING PORTAL & PROGRESS TRACKER"],
