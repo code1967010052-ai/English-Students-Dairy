@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[TEST] Nhật Ký Hành Trình Chinh Phục Tiếng Anh</title>
+    <title>[App] Nhật Ký Hành Trình Chinh Phục Tiếng Anh</title>
     <!-- Logo hiển thị trên tab trình duyệt -->
     <link rel="icon" type="image/png" href="./favicon.png?v=3">
     <link rel="shortcut icon" type="image/png" href="./favicon.png?v=3">
@@ -1258,27 +1258,32 @@
             <div class="text-center space-y-2">
                 <img src="./favicon.png?v=3" alt="Logo" class="w-16 h-16 object-contain mx-auto drop-shadow-md">
                 <h2 class="font-display text-2xl sm:text-[28px] font-extrabold text-[#0B2259] leading-tight">Tra Cứu Phiếu Đánh Giá Học Tập</h2>
-                <p class="text-xs sm:text-sm font-bold text-slate-600">Ba/mẹ nhập ngày sinh của con, hệ thống sẽ tự tìm trên toàn bộ danh sách để ba/mẹ chọn tên con</p>
+                <p class="text-xs sm:text-sm font-bold text-slate-600">Ba/mẹ nhập tên con, chọn đúng trung tâm và lớp, sau đó nhập mật khẩu là ngày sinh để xem kết quả.</p>
             </div>
 
             <div class="space-y-4">
                 <div class="relative">
-                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">1. Nhập ngày tháng năm sinh của con (8 chữ số)</label>
-                    <input type="text" id="parentDobInput" oninput="onParentDobInput()" onkeydown="if(event.key==='Enter') verifyParentAccess()" autocomplete="off"
-                        placeholder="VD: 01/01/2018 hoặc 01012018"
-                        class="w-full min-h-[50px] pl-4 pr-10 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-black text-slate-900 tracking-wide shadow-xs">
+                    <label class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">1. Nhập họ và tên học sinh</label>
+                    <input type="text" id="parentDobInput" oninput="onParentDobInput()" autocomplete="off"
+                        placeholder="VD: Nguyễn Minh Anh" maxlength="100"
+                        class="w-full min-h-[50px] pl-4 pr-10 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-black text-slate-900 shadow-xs">
                     <button type="button" id="clearParentDobBtn" onclick="clearParentDobAndSelection()" class="hidden absolute right-2.5 top-8 w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 font-bold flex items-center justify-center">✕</button>
-                    <p id="parentDobHintText" class="mt-1.5 text-[11px] font-bold text-slate-500">
-                        💡 Nhập đủ 8 chữ số ngày sinh (VD: 01012018) để tự động tìm toàn bộ học sinh trùng ngày sinh trên hệ thống.
-                    </p>
+                    <p id="parentDobHintText" class="mt-1.5 text-[11px] font-bold text-slate-500">💡 Nhập ít nhất 2 ký tự; danh sách tên trùng sẽ hiện kèm trung tâm và lớp.</p>
                 </div>
-
                 <div id="parentDobMatchedSection" class="hidden space-y-2">
                     <div class="flex items-center justify-between">
-                        <label class="block text-xs font-extrabold uppercase text-sky-900">2. Chọn tên của con trong danh sách trùng ngày sinh:</label>
-                        <span id="parentDobMatchedCountBadge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-black">0 học sinh</span>
+                        <label class="block text-xs font-extrabold uppercase text-sky-900">2. Chọn đúng học sinh / trung tâm / lớp</label>
+                        <span id="parentDobMatchedCountBadge" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-black">0 kết quả</span>
                     </div>
-                    <div id="parentDobMatchedList" class="bg-white rounded-2xl border-2 border-sky-200 divide-y divide-slate-200 max-h-60 overflow-y-auto shadow-inner"></div>
+                    <div id="parentDobMatchedList" class="bg-white rounded-2xl border-2 border-sky-200 divide-y divide-slate-200 max-h-64 overflow-y-auto shadow-inner"></div>
+                </div>
+                <div>
+                    <label for="parentPasswordInput" class="block text-xs font-extrabold uppercase text-[#163063] mb-1.5">3. Mật khẩu: ngày sinh học sinh (7 hoặc 8 chữ số)</label>
+                    <input type="password" id="parentPasswordInput" inputmode="numeric" maxlength="10" autocomplete="off"
+                        onkeydown="if(event.key==='Enter') verifyParentAccess()"
+                        placeholder="VD: 01012018 hoặc 1012018"
+                        class="w-full min-h-[50px] px-4 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none bg-white font-black text-slate-900 tracking-wider">
+                    <p class="text-[11px] text-slate-500 font-semibold mt-1">Ngày/tháng có thể viết không có số 0 ở đầu. Không hiển thị ngày sinh trong danh sách tìm kiếm.</p>
                 </div>
 
                 <div id="parentSelectedInfoCard" class="hidden bg-gradient-to-br from-emerald-50 to-sky-50 p-4 rounded-2xl border-2 border-emerald-300 space-y-2 shadow-sm">
@@ -2233,6 +2238,10 @@
                                     <button type="button" onclick="applySkillVisibilityToAllStudents()" class="min-h-[34px] px-3 py-1 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-200 font-extrabold text-[11px] transition-colors">
                                         👁️ Áp dụng ẩn/hiện này cho cả lớp
                                     </button>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer bg-amber-50 px-3 py-1 rounded-full border border-amber-300">
+                                        <input type="checkbox" id="st-testMode" onchange="toggleUnitTestMode()" class="w-4 h-4 rounded text-amber-600">
+                                        <span>📝 Điểm Test</span>
+                                    </label>
                                     <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-3 py-1 rounded-full border border-sky-200">
                                         <input type="checkbox" id="st-hideAvg" onchange="onSkillVisibilityOrScoreChange(false)" class="w-4 h-4 rounded text-sky-600">
                                         <span>Ẩn điểm TB</span>
@@ -2240,7 +2249,13 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                            <div id="unitTestEditorBox" class="hidden p-4 rounded-2xl border-2 border-amber-300 bg-amber-50 space-y-2">
+                                <label class="block text-sm font-black text-amber-900" for="st-testScore">📝 Điểm Unit Test (thang 10)</label>
+                                <input type="number" id="st-testScore" min="0" max="10" step="0.1" placeholder="VD: 8.5"
+                                    oninput="scheduleSmartAutoSave()" class="w-full max-w-xs min-h-[44px] px-4 rounded-xl border border-amber-300 font-black text-lg text-amber-950">
+                                <p class="text-xs text-slate-600">Phiếu phụ huynh và phiếu xuất ảnh chỉ hiển thị một điểm Test; điểm kỹ năng cũ được giữ nguyên.</p>
+                            </div>
+                            <div id="multiSkillEditorBox" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                                 <div id="skill-box-vocab" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
                                     <div class="flex items-center justify-between gap-1 mb-1.5">
                                         <label class="text-[11px] font-extrabold text-[#0B2259]">Từ vựng</label>
@@ -2312,6 +2327,9 @@
                                 <div class="flex flex-wrap items-center gap-2">
                                     <button type="button" onclick="autoGenerateFeedbackFromScores()" class="min-h-[38px] px-4 py-1.5 rounded-full cta-btn-green text-white font-extrabold text-xs transition-all">
                                         ✨ Tự động viết nhận xét theo điểm
+                                    </button>
+                                    <button type="button" onclick="openAiReviewModal()" class="min-h-[38px] px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold text-xs shadow transition-all">
+                                        🤖 AI nhận xét theo đề
                                     </button>
                                     <button type="button" onclick="addCustomNoteBlock()" class="min-h-[38px] px-4 py-1.5 rounded-full bg-[#E8F4FF] hover:bg-[#D6ECFF] text-[#0B2259] border border-sky-200 font-extrabold text-xs transition-colors">
                                         + Thêm mục nhận xét mới
@@ -2410,10 +2428,10 @@
         const TAB_SESSION_ID = "tab-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
         const COLLECTION_NAME = "ipro_portal_records";
 
-        const LEGACY_STORAGE_KEY = "ipro_TEST_b5a4c_legacy_cache";
-        const LOCAL_MAIN_KEY = "ipro_TEST_b5a4c_main_v1";
-        const LOCAL_AUDIT_KEY = "ipro_TEST_b5a4c_audit_v1";
-        const LOCAL_RESTORE_KEY = "ipro_TEST_b5a4c_restore_v1";
+        const LEGACY_STORAGE_KEY = "ipro_portal_cache_project_001";
+        const LOCAL_MAIN_KEY = "ipro_portal_local_v1";
+        const LOCAL_AUDIT_KEY = "ipro_audit_local_v1";
+        const LOCAL_RESTORE_KEY = "ipro_restore_local_v1";
 
         const $id = (id) => document.getElementById(id);
 
@@ -2777,6 +2795,8 @@
                         hideReading: !!s.hideReading,
                         hideWriting: !!s.hideWriting,
                         hideAvg: !!s.hideAvg,
+                        testMode: !!s.testMode,
+                        testScore: s.testScore ?? "",
                         avgScore: s.avgScore || "",
                         overallBadge: s.overallBadge || "",
                         scores: s.scores || {},
@@ -3219,15 +3239,15 @@
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
 
-                // Chờ Firebase Auth cấp UID trước khi đọc tài liệu có Rules giới hạn UID.
+                // Chờ Firebase Auth cấp UID trước khi truy cập các tài liệu Firestore.
                 const auth = getAuth(app);
                 let testUser;
                 try {
                     testUser = auth.currentUser || (await withTimeoutPromise(signInAnonymously(auth), 12000)).user;
                     if (!testUser?.uid) throw new Error("AUTH_NO_UID");
-                    console.info("[TEST Firebase] Đã xác thực UID:", testUser.uid);
+                    console.info("[Firebase] Phiên đăng nhập Firebase đã được khởi tạo.");
                 } catch (authErr) {
-                    console.error("[TEST Firebase] Đăng nhập ẩn danh thất bại:", authErr);
+                    console.error("[Firebase] Đăng nhập ẩn danh thất bại:", authErr);
                     throw new Error("AUTH: " + (authErr?.code || authErr?.message || "unknown"));
                 }
 
@@ -3342,7 +3362,7 @@
                     }
                 }, (error) => {
                     isCloudConnected = false;
-                    console.error("[TEST Firebase] Lỗi theo dõi dữ liệu chính:", error);
+                    console.error("[Firebase] Lỗi theo dõi dữ liệu chính:", error);
                     updateCloudBadge("error", error?.code === "permission-denied"
                         ? "❌ Firebase Rules từ chối quyền"
                         : "❌ Mất kết nối Firestore (xem Console)");
@@ -3388,7 +3408,7 @@
             } catch (err) {
                 isCloudConnected = false;
                 const reason = String(err?.code || err?.message || "unknown");
-                console.error("[TEST Firebase] Không thể đồng bộ:", err);
+                console.error("[Firebase] Không thể đồng bộ:", err);
                 const label = reason.includes("permission-denied") ? "❌ Firebase Rules từ chối quyền"
                     : reason.includes("AUTH:") ? "❌ Lỗi Firebase Authentication"
                     : reason.includes("FIREBASE_TIMEOUT") ? "❌ Firebase phản hồi quá chậm"
@@ -3607,207 +3627,136 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
-        function findAllStudentsMatchingDobAcrossWeb(dobDigits) {
-            const matches = [];
-            if (!dobDigits || dobDigits.length < 6) return matches;
-
-            (coreState.classes || []).forEach(cls => {
-                (cls.students || []).forEach(st => {
-                    const stDobDigits = normalizeDateDigits(st.dob || "01012018");
-                    if (stDobDigits && stDobDigits === dobDigits) {
-                        matches.push({
-                            classId: cls.id,
-                            className: cls.name,
-                            curriculum: (st.curriculum && st.curriculum.trim()) ? st.curriculum.trim() : (cls.curriculum || ""),
-                            studentId: st.id,
-                            studentName: st.name,
-                            dob: st.dob || "01012018"
-                        });
-                    }
-                });
-            });
-            return matches;
+        // Tra cứu tên không phân biệt dấu. Chỉ cấp quyền xem sau bước xác minh mật khẩu.
+        function findParentStudentsByName(searchText) {
+            const term = removeAccents(searchText).replace(/\s+/g, " ").trim();
+            if (term.length < 2) return [];
+            const results = [];
+            (coreState.classes || []).forEach(cls => (cls.students || []).forEach(st => {
+                const searchable = removeAccents(`${st.name || ""} ${st.englishName || ""}`);
+                if (searchable.includes(term)) results.push({classId:cls.id,studentId:st.id,studentName:st.name,
+                    className:cls.name,centerName:cls.centerName || coreState.centerName || "Trung tâm"});
+            }));
+            return results.sort((a,b)=>a.studentName.localeCompare(b.studentName,"vi")).slice(0,60);
         }
-
-        window.onParentDobInput = function() {
-            const dobInput = $id("parentDobInput");
-            const clearBtn = $id("clearParentDobBtn");
-            const hintText = $id("parentDobHintText");
-            const matchedSection = $id("parentDobMatchedSection");
-            const matchedListEl = $id("parentDobMatchedList");
-            const countBadge = $id("parentDobMatchedCountBadge");
-            const errBox = $id("parentLoginError");
-            if (!dobInput) return;
-
-            const rawVal = dobInput.value.trim();
-            clearBtn?.classList.toggle("hidden", rawVal.length === 0);
-            errBox?.classList.add("hidden");
-
-            const digits = normalizeDateDigits(rawVal);
-            if (digits.length < 8) {
-                selectedParentClassId = "";
-                selectedParentStudentId = "";
-                $id("parentSelectedInfoCard")?.classList.add("hidden");
-                matchedSection?.classList.add("hidden");
-                if (hintText) {
-                    hintText.textContent = digits.length > 0
-                        ? `⏳ Đã nhập ${digits.length}/8 chữ số ngày sinh...`
-                        : "💡 Nhập đủ 8 chữ số ngày sinh (VD: 01012018) để tự động tìm toàn bộ học sinh trùng ngày sinh trên hệ thống.";
+        function parentDobPasswordMatches(input, stored) {
+            const entered = String(input || "").replace(/\D/g, "");
+            if (![7,8].includes(entered.length)) return false;
+            const normalized = normalizeDateDigits(stored);
+            if (entered === normalized) return true;
+            // Hỗ trợ ngày/tháng 1 chữ số khi bỏ số 0 đầu (ddmmyyyy, dmmyyyy, ddmyyyy).
+            const candidates = new Set();
+            const raw = String(stored || "").trim();
+            const parts = raw.split(/[\/\-.\s]+/).filter(Boolean);
+            if (parts.length === 3) {
+                const d = Number(parts[0]), m = Number(parts[1]);
+                const y = parts[2].length === 2 ? "20"+parts[2] : parts[2];
+                if (d>=1 && d<=31 && m>=1 && m<=12 && /^\d{4}$/.test(y)) {
+                    for (const day of [String(d),String(d).padStart(2,"0")])
+                      for (const month of [String(m),String(m).padStart(2,"0")]) candidates.add(day+month+y);
                 }
-                return;
+            } else if (normalized.length === 8) {
+                const d=Number(normalized.slice(0,2)),m=Number(normalized.slice(2,4)),y=normalized.slice(4);
+                if(d>=1&&d<=31&&m>=1&&m<=12) {
+                    for (const day of [String(d),String(d).padStart(2,"0")])
+                      for (const month of [String(m),String(m).padStart(2,"0")]) candidates.add(day+month+y);
+                }
+            } else if (normalized.length === 7) {
+                // Cũ có thể lưu 7 số không có dấu; dùng chính chuỗi đã lưu.
+                candidates.add(normalized);
             }
-
-            if (hintText) {
-                hintText.textContent = "✅ Đã nhận đủ 8 chữ số ngày sinh, đang hiển thị danh sách học sinh trùng khớp bên dưới:";
-            }
-
-            const matches = findAllStudentsMatchingDobAcrossWeb(digits);
-            matchedSection?.classList.remove("hidden");
-            if (countBadge) countBadge.textContent = `${matches.length} học sinh`;
-
-            if (matches.length === 0) {
-                selectedParentClassId = "";
-                selectedParentStudentId = "";
+            return candidates.has(entered);
+        }
+        function parentSafeText(value) {
+            return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+        }
+        window.onParentDobInput = function() {
+            const query = $id("parentDobInput")?.value.trim() || "";
+            $id("clearParentDobBtn")?.classList.toggle("hidden", query.length === 0);
+            $id("parentLoginError")?.classList.add("hidden");
+            const matches = findParentStudentsByName(query);
+            const panel = $id("parentDobMatchedSection"), list=$id("parentDobMatchedList");
+            if (query.length < 2) {
+                panel?.classList.add("hidden");
+                selectedParentClassId=""; selectedParentStudentId="";
                 $id("parentSelectedInfoCard")?.classList.add("hidden");
-                matchedListEl.innerHTML = `<div class="px-4 py-4 text-center text-xs font-bold text-rose-700 bg-rose-50/70">Không tìm thấy học sinh nào có ngày sinh trùng khớp trên hệ thống. Ba/mẹ vui lòng kiểm tra lại ngày tháng năm sinh nhé!</div>`;
+                $id("parentDobHintText").textContent="💡 Nhập ít nhất 2 ký tự tên học sinh để tìm kiếm.";
                 return;
             }
-
-            if (matches.length === 1) {
-                selectedParentClassId = matches[0].classId;
-                selectedParentStudentId = matches[0].studentId;
-            } else if (!matches.some(m => m.classId === selectedParentClassId && m.studentId === selectedParentStudentId)) {
-                selectedParentClassId = "";
-                selectedParentStudentId = "";
+            panel?.classList.remove("hidden");
+            $id("parentDobMatchedCountBadge").textContent=`${matches.length}${matches.length===60?"+":""} kết quả`;
+            $id("parentDobHintText").textContent = matches.length ? "✅ Chọn đúng tên, trung tâm và lớp bên dưới." : "Chưa tìm được học sinh phù hợp.";
+            if (!matches.some(m=>m.classId===selectedParentClassId&&m.studentId===selectedParentStudentId)) {
+                selectedParentClassId=""; selectedParentStudentId="";
             }
-
-            matchedListEl.innerHTML = matches.map((m, idx) => {
-                const isSelected = (m.classId === selectedParentClassId && m.studentId === selectedParentStudentId);
-                return `
-                    <button type="button" onclick="selectParentMatchedStudent('${m.classId}', '${m.studentId}')"
-                        class="w-full min-h-[52px] text-left px-4 py-3 transition-colors flex items-center justify-between gap-2 ${
-                            isSelected ? "bg-sky-600 text-white" : "bg-white hover:bg-sky-50 text-slate-800"
-                        }">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center flex-shrink-0 ${
-                                isSelected ? "bg-white/25 text-white" : "bg-sky-100 text-sky-700"
-                            }">${idx + 1}</span>
-                            <span class="font-black text-sm truncate">${m.studentName}</span>
-                        </div>
-                        <span class="text-xs font-extrabold flex-shrink-0 ${isSelected ? "text-white" : "text-sky-600"}">
-                            ${isSelected ? "✓ Đã chọn" : "Chọn con →"}
-                        </span>
-                    </button>
-                `;
-            }).join("");
-
-            if (selectedParentClassId && selectedParentStudentId) {
-                updateParentConfirmedInfoCard();
+            if (!matches.length) {
+                list.innerHTML='<p class="px-4 py-4 text-sm text-rose-700">Không tìm thấy tên này. Hãy nhập lại hoặc thử một phần họ tên.</p>';
             } else {
-                $id("parentSelectedInfoCard")?.classList.add("hidden");
+                list.innerHTML=matches.map((m,i)=>{
+                    const selected=m.classId===selectedParentClassId&&m.studentId===selectedParentStudentId;
+                    return `<button type="button" onclick="selectParentMatchedStudent(${JSON.stringify(m.classId).replace(/"/g,'&quot;')},${JSON.stringify(m.studentId).replace(/"/g,'&quot;')})" class="block w-full text-left px-4 py-3 hover:bg-sky-50 border-b border-sky-100 ${selected?'bg-sky-100 ring-2 ring-inset ring-sky-400':''}">
+                        <div class="font-black text-sm text-[#0B2259]">${i+1}. ${parentSafeText(m.studentName)} ${selected?'✅':''}</div>
+                        <div class="text-xs font-bold text-amber-800 mt-1">🏢 ${parentSafeText(m.centerName)}</div>
+                        <div class="text-xs font-semibold text-sky-700">🏫 Lớp: ${parentSafeText(m.className)}</div>
+                    </button>`;
+                }).join("");
             }
+            if (selectedParentStudentId) updateParentConfirmedInfoCard();
+            else $id("parentSelectedInfoCard")?.classList.add("hidden");
         };
-
-        window.selectParentMatchedStudent = function(classId, studentId) {
-            selectedParentClassId = classId;
-            selectedParentStudentId = studentId;
+        window.selectParentMatchedStudent = function(classId,studentId) {
+            selectedParentClassId=classId; selectedParentStudentId=studentId;
             $id("parentLoginError")?.classList.add("hidden");
             onParentDobInput();
         };
-
-        window.clearParentSelectedStudentOnly = function() {
-            selectedParentClassId = "";
-            selectedParentStudentId = "";
-            $id("parentSelectedInfoCard")?.classList.add("hidden");
-            onParentDobInput();
-        };
-
+        window.clearParentSelectedStudentOnly = function(){selectedParentClassId="";selectedParentStudentId="";onParentDobInput();};
         function updateParentConfirmedInfoCard() {
-            const cls = (coreState.classes || []).find(c => c.id === selectedParentClassId);
-            const st = cls?.students.find(s => s.id === selectedParentStudentId);
-            const card = $id("parentSelectedInfoCard");
-            if (!cls || !st || !card) {
-                card?.classList.add("hidden");
-                return;
-            }
-
-            const activeCurr = (st.curriculum && st.curriculum.trim()) ? st.curriculum.trim() : (cls.curriculum || "");
-            $id("parentConfirmedStudentName").textContent = st.englishName ? `${st.name} (${st.englishName})` : st.name;
-            $id("parentConfirmedClassName").textContent = activeCurr ? `${cls.name} (${activeCurr})` : cls.name;
-            $id("parentConfirmedCenterName").textContent = cls.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO";
-            card.classList.remove("hidden");
+            const cls=(coreState.classes||[]).find(c=>c.id===selectedParentClassId);
+            const st=cls?.students.find(s=>s.id===selectedParentStudentId);
+            const card=$id("parentSelectedInfoCard");
+            if(!st||!cls){card?.classList.add("hidden");return;}
+            $id("parentConfirmedStudentName").textContent=st.englishName?`${st.name} (${st.englishName})`:st.name;
+            $id("parentConfirmedClassName").textContent=cls.name;
+            $id("parentConfirmedCenterName").textContent=cls.centerName||coreState.centerName||"Trung tâm";
+            card?.classList.remove("hidden");
         }
-
         window.clearParentDobAndSelection = function() {
-            selectedParentClassId = "";
-            selectedParentStudentId = "";
-            if ($id("parentDobInput")) $id("parentDobInput").value = "";
+            selectedParentClassId="";selectedParentStudentId="";
+            if($id("parentDobInput"))$id("parentDobInput").value="";
+            if($id("parentPasswordInput"))$id("parentPasswordInput").value="";
             $id("clearParentDobBtn")?.classList.add("hidden");
             $id("parentDobMatchedSection")?.classList.add("hidden");
             $id("parentSelectedInfoCard")?.classList.add("hidden");
             $id("parentLoginError")?.classList.add("hidden");
-            if ($id("parentDobHintText")) {
-                $id("parentDobHintText").textContent = "💡 Nhập đủ 8 chữ số ngày sinh (VD: 01012018) để tự động tìm toàn bộ học sinh trùng ngày sinh trên hệ thống.";
-            }
+            if($id("parentDobHintText"))$id("parentDobHintText").textContent="💡 Nhập ít nhất 2 ký tự tên học sinh để tìm kiếm.";
         };
-
         window.verifyParentAccess = function() {
-            const errBox = $id("parentLoginError");
-            const errText = $id("parentLoginErrorText");
-            errBox?.classList.add("hidden");
-
-            const lockMsg = checkRateLimit("parent");
-            if (lockMsg) {
-                errText.textContent = lockMsg;
-                errBox?.classList.remove("hidden");
-                return;
+            const err=$id("parentLoginError"),errText=$id("parentLoginErrorText");
+            err?.classList.add("hidden");
+            const lockMsg=checkRateLimit("parent");
+            if(lockMsg){errText.textContent=lockMsg;err?.classList.remove("hidden");return;}
+            const entered=$id("parentPasswordInput")?.value.trim()||"";
+            if(!selectedParentClassId||!selectedParentStudentId){errText.textContent="Hãy chọn đúng tên học sinh, trung tâm và lớp.";err?.classList.remove("hidden");return;}
+            if(!/^\d{7,8}$/.test(entered)){errText.textContent="Mật khẩu phải là ngày sinh gồm 7 hoặc 8 chữ số.";err?.classList.remove("hidden");return;}
+            const cls=(coreState.classes||[]).find(c=>c.id===selectedParentClassId);
+            const st=cls?.students.find(s=>s.id===selectedParentStudentId);
+            if(!st||!parentDobPasswordMatches(entered,st.dob)){
+                recordLoginAttemptResult("parent",false);
+                errText.textContent="Mật khẩu ngày sinh chưa chính xác. Vui lòng kiểm tra lại.";
+                err?.classList.remove("hidden");return;
             }
-
-            const enteredDob = normalizeDateDigits($id("parentDobInput")?.value);
-            if (!enteredDob || enteredDob.length < 8) {
-                errText.textContent = "Ba/mẹ vui lòng nhập đầy đủ 8 chữ số ngày tháng năm sinh của con (VD: 01/01/2018 hoặc 01012018).";
-                errBox?.classList.remove("hidden");
-                return;
-            }
-
-            const matches = findAllStudentsMatchingDobAcrossWeb(enteredDob);
-            if (matches.length === 0) {
-                recordLoginAttemptResult("parent", false);
-                errText.textContent = "Không tìm thấy học sinh nào trùng ngày sinh này trên hệ thống. Ba/mẹ vui lòng kiểm tra lại nhé!";
-                errBox?.classList.remove("hidden");
-                return;
-            }
-
-            if (!selectedParentClassId || !selectedParentStudentId) {
-                errText.textContent = "Ba/mẹ vui lòng chạm chọn tên của con trong danh sách trùng ngày sinh phía trên trước khi xem kết quả!";
-                errBox?.classList.remove("hidden");
-                return;
-            }
-
-            const currentClass = coreState.classes.find(c => c.id === selectedParentClassId);
-            const student = currentClass?.students.find(s => s.id === selectedParentStudentId);
-            const expectedDob = normalizeDateDigits(student?.dob || "01012018");
-
-            if (!student || enteredDob !== expectedDob) {
-                errText.textContent = "Thông tin ngày sinh và học sinh chưa trùng khớp. Ba/mẹ vui lòng chọn lại nhé!";
-                errBox?.classList.remove("hidden");
-                return;
-            }
-
-            recordLoginAttemptResult("parent", true);
+            recordLoginAttemptResult("parent",true);
+            $id("parentPasswordInput").value="";
             $id("parentLoginBox")?.classList.add("hidden");
             $id("parentReportResult")?.classList.remove("hidden");
             $id("parentResetLookupBtn")?.classList.remove("hidden");
-            renderParentReportCard();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            renderParentReportCard();window.scrollTo({top:0,behavior:"smooth"});
         };
-
         window.resetParentLookup = function() {
             $id("parentLoginBox")?.classList.remove("hidden");
             $id("parentReportResult")?.classList.add("hidden");
             $id("parentResetLookupBtn")?.classList.add("hidden");
-            clearParentDobAndSelection();
-            setTimeout(() => $id("parentDobInput")?.focus(), 80);
+            clearParentDobAndSelection();setTimeout(()=>$id("parentDobInput")?.focus(),80);
         };
 
         // =========================================================================
@@ -3854,6 +3803,10 @@
                 st.hideReading = !!$id("st-hideReading")?.checked;
                 st.hideWriting = !!$id("st-hideWriting")?.checked;
                 st.hideAvg = !!$id("st-hideAvg")?.checked;
+                st.testMode = !!$id("st-testMode")?.checked;
+                const rawTestScore = $id("st-testScore")?.value.trim() || "";
+                const testNumber = rawTestScore === "" ? "" : Number(rawTestScore);
+                st.testScore = testNumber === "" || !Number.isFinite(testNumber) || testNumber < 0 || testNumber > 10 ? "" : testNumber;
 
                 const parseSkillVal = (elId) => {
                     const raw = $id(elId)?.value;
@@ -4136,6 +4089,13 @@
                     <span class="text-sm sm:text-base font-black text-slate-900 mt-1">${st.scores[sk.key]} / 10</span>
                 </div>
             `).join("");
+            if (st.testMode) {
+                const testValue=st.testScore;
+                $id("card1-skills-heading").textContent="📝 Kết quả Unit Test";
+                $id("card1-skills-grid").innerHTML = `<div class="min-w-[170px] min-h-[140px] rounded-3xl border-4 border-amber-300 bg-amber-50 flex flex-col items-center justify-center text-center p-4 shadow-sm"><span class="text-2xl">📝</span><span class="font-black text-amber-900">Điểm Test</span><span class="text-3xl font-black text-[#0B2259]">${testValue !== "" && testValue !== null && testValue !== undefined ? parentSafeText(testValue) : "—"} / 10</span></div>`;
+                avgWrap?.classList.add("hidden");
+            }
+
 
             $id("card1-fb-attitude").textContent = st.fbAttitude;
             $id("card1-fb-skills").textContent = st.fbSkills;
@@ -4325,6 +4285,13 @@
                     <span class="text-sm sm:text-base font-black text-slate-900 mt-1">${st.scores[sk.key]} / 10</span>
                 </div>
             `).join("");
+            if (st.testMode) {
+                const testValue=st.testScore;
+                $id("st-exp-card1-skills-heading").textContent="📝 Kết quả Unit Test";
+                $id("st-exp-card1-skills-grid").innerHTML = `<div class="min-w-[170px] min-h-[140px] rounded-3xl border-4 border-amber-300 bg-amber-50 flex flex-col items-center justify-center text-center p-4 shadow-sm"><span class="text-2xl">📝</span><span class="font-black text-amber-900">Điểm Test</span><span class="text-3xl font-black text-[#0B2259]">${testValue !== "" && testValue !== null && testValue !== undefined ? parentSafeText(testValue) : "—"} / 10</span></div>`;
+                avgWrap?.classList.add("hidden");
+            }
+
 
             $id("st-exp-card1-attitude").textContent = st.fbAttitude || "";
             $id("st-exp-card1-skills").textContent = st.fbSkills || "";
@@ -5017,9 +4984,36 @@
                 const subLine = isForeign
                     ? (s.englishName ? `🇻🇳 ${s.name}` : `🎂 ${s.dob || ""}`)
                     : `${s.englishName ? `🌍 ${s.englishName} • ` : ""}🎂 ${s.dob || "01012018"}`;
+                // Chỉ hiển thị nhãn điểm khi đã thực sự nhập điểm; 0 vẫn là điểm hợp lệ.
+                const hasSavedScore = value => value !== "" && value !== null && value !== undefined
+                    && String(value).trim() !== "" && Number.isFinite(Number(value));
+                const speakingScoreText = hasSavedScore(s.speaking?.score) ? String(s.speaking.score) : null;
+                const testScoreText = hasSavedScore(s.testScore) ? String(s.testScore) : null;
+                const avgScoreText = !s.hideAvg && hasSavedScore(s.avgScore) ? String(s.avgScore) : null;
+                // Chỉ tạo liên kết http/https; nội dung do giáo viên nhập phải được escape trước khi đưa vào HTML.
+                const escapeListHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+                    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+                })[ch]);
+                const rawVideoLink = String(s.videoUrl || "").trim();
+                let verifiedVideoLink = "";
+                if (rawVideoLink) {
+                    try {
+                        const candidate = new URL(/^https?:\/\//i.test(rawVideoLink) ? rawVideoLink : `https://${rawVideoLink}`);
+                        if (candidate.protocol === "https:" || candidate.protocol === "http:") verifiedVideoLink = candidate.href;
+                    } catch (_) { /* Link chưa hợp lệ: chỉ hiển thị thông báo */ }
+                }
+                const videoLine = verifiedVideoLink
+                    ? `<a href="${escapeListHtml(verifiedVideoLink)}" target="_blank" rel="noopener noreferrer"
+                          onclick="event.stopPropagation()" onkeydown="event.stopPropagation()"
+                          class="inline-flex items-center gap-1 max-w-full text-[11px] font-bold underline underline-offset-2 ${isSelected ? "text-white hover:text-amber-100" : "text-blue-700 hover:text-blue-900"}"
+                          title="${escapeListHtml(verifiedVideoLink)}">
+                          <span class="flex-shrink-0">🔗</span><span class="truncate">${escapeListHtml(rawVideoLink)}</span>
+                       </a>`
+                    : `<span class="text-[11px] font-semibold ${isSelected ? "text-white/80" : "text-slate-400"}">🔗 Chưa có link video</span>`;
 
                 return `
-                    <button type="button" onclick="selectStaffStudent('${s.id}')"
+                    <div role="button" tabindex="0" onclick="selectStaffStudent('${s.id}')"
+                        onkeydown="if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); selectStaffStudent('${s.id}'); }"
                         class="w-full min-h-[54px] text-left px-3 py-2.5 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
                             isSelected
                                 ? "bg-gradient-to-r from-[#219BFF] to-[#006FE6] text-white border-[#0062CC] shadow-[0_8px_18px_rgba(0,111,230,0.28)]"
@@ -5030,22 +5024,32 @@
                                 isSelected ? "bg-white/25 text-white" : "bg-[#DCEEFF] text-[#0A5AD6]"
                             }">${idx + 1}</span>
                             <div class="min-w-0">
-                                <div class="text-sm font-black truncate">${primaryName}</div>
+                                <div class="text-sm font-black truncate">${escapeListHtml(primaryName)}</div>
                                 <div class="text-[11px] font-bold truncate ${isSelected ? "text-sky-100" : "text-slate-500"}">
-                                    ${subLine}
+                                    ${escapeListHtml(subLine)}
                                 </div>
+                                <div class="mt-0.5 max-w-[160px] sm:max-w-[230px]">${videoLine}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
-                            <span class="text-xs font-black px-2.5 py-0.5 rounded-full tabular-nums ${
-                                isSelected ? "bg-white text-[#0A5AD6]" : "bg-[#FEF3C7] text-[#92400E]"
-                            }">${s.speaking?.score || "-"}/10</span>
+                            ${(speakingScoreText !== null || testScoreText !== null || avgScoreText !== null) ? `
+                            <div class="flex flex-col items-end gap-1 tabular-nums" aria-label="Các điểm đã nhập">
+                                ${speakingScoreText !== null ? `<span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${
+                                    isSelected ? "bg-white text-[#0A5AD6]" : "bg-[#E0F2FE] text-[#075985]"
+                                }" title="Điểm Speaking (Nói)">Nói: ${speakingScoreText}/10</span>` : ""}
+                                ${testScoreText !== null ? `<span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${
+                                    isSelected ? "bg-amber-100 text-amber-900" : "bg-[#FEF3C7] text-[#92400E]"
+                                }" title="Điểm Unit Test">Test: ${testScoreText}/10</span>` : ""}
+                                ${avgScoreText !== null ? `<span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${
+                                    isSelected ? "bg-emerald-100 text-emerald-900" : "bg-[#DCFCE7] text-[#166534]"
+                                }" title="Điểm trung bình">TB: ${avgScoreText}/10</span>` : ""}
+                            </div>` : ""}
                             <span role="button" tabindex="0" onclick="event.stopPropagation(); quickExportStaffStudentById('${s.id}');" title="Export report card"
                                 class="w-7 h-7 rounded-xl inline-flex items-center justify-center text-xs font-black transition-all ${
                                     isSelected ? "bg-[#22C55E] text-white hover:bg-[#16A34A]" : "bg-[#D5F5E3] text-emerald-700 hover:bg-emerald-200"
                                 }">📸</span>
                         </div>
-                    </button>
+                    </div>
                 `;
             }).join("");
         }
@@ -5180,6 +5184,9 @@
             if ($id("st-hideReading")) $id("st-hideReading").checked = !!st.hideReading;
             if ($id("st-hideWriting")) $id("st-hideWriting").checked = !!st.hideWriting;
             if ($id("st-hideAvg")) $id("st-hideAvg").checked = !!st.hideAvg;
+            if ($id("st-testMode")) $id("st-testMode").checked = !!st.testMode;
+            if ($id("st-testScore")) $id("st-testScore").value = st.testScore ?? "";
+            toggleUnitTestMode(false);
 
             $id("st-vocab").value = (st.scores.vocab !== "" && st.scores.vocab !== undefined && st.scores.vocab !== null) ? st.scores.vocab : "";
             $id("st-grammar").value = (st.scores.grammar !== "" && st.scores.grammar !== undefined && st.scores.grammar !== null) ? st.scores.grammar : "";
@@ -5319,6 +5326,14 @@
             if (countTag) countTag.textContent = `${active.length} môn`;
         }
 
+        window.toggleUnitTestMode = function(shouldSave = true) {
+            const enabled=!!$id("st-testMode")?.checked;
+            $id("unitTestEditorBox")?.classList.toggle("hidden",!enabled);
+            $id("multiSkillEditorBox")?.classList.toggle("hidden",enabled);
+            // Không tự ghi đè các kỹ năng cũ khi chuyển chế độ.
+            if(shouldSave)scheduleSmartAutoSave();
+        };
+
         window.onSkillVisibilityOrScoreChange = function(recalcAvg = true) {
             refreshSkillBoxVisualStates();
             if (recalcAvg) {
@@ -5386,6 +5401,140 @@
             });
         };
 
+        // AI review: class-scoped exam summary saved locally in this tab. Never send student PII.
+        let aiReviewExamByClass = Object.create(null);
+        let aiReviewTarget = null;
+        const AI_EXAM_CACHE_PREFIX = "ipro_ai_exam_test_v1:";
+        function aiReviewClassId() { return String(activeStaffClassId || ""); }
+        function aiReviewSetStatus(message, bad = false) {
+            const box = $id("aiReviewStatus");
+            if (box) { box.textContent = message; box.className = "text-sm font-semibold " + (bad ? "text-red-700" : "text-indigo-800"); }
+        }
+        function aiReviewExamSummaryText(data) {
+            if (!data) return "Chưa có đề được phân tích cho lớp này.";
+            return "✅ Đã phân tích: " + (data.unit || "Bài kiểm tra") +
+                "\nChủ đề: " + (data.topics || []).join("; ") +
+                "\nNgữ pháp: " + (data.grammar || []).join("; ") +
+                "\nKỹ năng: " + (data.skills || []).join("; ") +
+                (data.notes ? "\nGhi chú: " + data.notes : "");
+        }
+        function aiReviewGetExam(classId) {
+            if (!classId) return null;
+            if (aiReviewExamByClass[classId]) return aiReviewExamByClass[classId];
+            try {
+                const saved = JSON.parse(sessionStorage.getItem(AI_EXAM_CACHE_PREFIX + classId) || "null");
+                if (saved && typeof saved === "object" && Array.isArray(saved.topics)) {
+                    aiReviewExamByClass[classId] = saved;
+                    return saved;
+                }
+            } catch (_) { /* Cache not available */ }
+            return null;
+        }
+        window.openAiReviewModal = function() {
+            if (!currentSessionRole || !activeStaffClassId || !activeStaffStudentId) {
+                showToast("Vui lòng chọn lớp và học sinh trước khi dùng AI.", "⚠️"); return;
+            }
+            const cls = coreState.classes.find(c => c.id === activeStaffClassId);
+            const student = cls?.students.find(s => s.id === activeStaffStudentId);
+            if (!cls || !student) { showToast("Không tìm thấy học sinh đang chọn.", "⚠️"); return; }
+            aiReviewTarget = {classId:cls.id, studentId:student.id};
+            $id("aiReviewContext").textContent = "Lớp: " + cls.name + " · Học sinh đang chọn: " + student.name;
+            $id("aiExamSummary").textContent = aiReviewExamSummaryText(aiReviewGetExam(cls.id));
+            $id("aiReviewPreview").hidden = true;
+            $id("aiReviewFile").value = "";
+            aiReviewSetStatus("Đề chỉ cần phân tích một lần mỗi lớp trong tab này.");
+            $id("aiReviewModal").classList.remove("hidden");
+        };
+        window.closeAiReviewModal = function() {
+            $id("aiReviewModal")?.classList.add("hidden");
+        };
+        async function aiReviewRequest(payload) {
+            const accessCode = $id("aiReviewAccessCode")?.value.trim();
+            if (!accessCode) throw new Error("Bạn cần nhập mã truy cập AI đã cấu hình trên Vercel.");
+            const response = await fetch("/api/ai-review", {
+                method:"POST", headers:{"Content-Type":"application/json", "X-AI-Access-Code":accessCode},
+                body:JSON.stringify(payload), credentials:"omit"
+            });
+            let data;
+            try { data = await response.json(); } catch (_) { throw new Error("API không trả JSON. Kiểm tra tệp api/ai-review.js và vercel.json trên Vercel."); }
+            if (!response.ok) throw new Error(data.error || ("Lỗi HTTP " + response.status));
+            return data;
+        }
+        async function aiReviewReadFile(file) {
+            return await new Promise((resolve,reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error("Không thể đọc tệp đề."));
+                reader.readAsDataURL(file);
+            });
+        }
+        window.analyzeAiExam = async function() {
+            const file = $id("aiReviewFile")?.files[0];
+            if (!aiReviewTarget || !file) { aiReviewSetStatus("Hãy chọn một file đề kiểm tra.",true); return; }
+            const mimeByExt = {pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",txt:"text/plain",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp"};
+            const extension = (file.name.split(".").pop() || "").toLowerCase();
+            const mime = mimeByExt[extension];
+            if (!mime || file.size > 2*1024*1024) { aiReviewSetStatus("Chỉ hỗ trợ PDF, DOCX, TXT, PNG, JPG hoặc WEBP tối đa 2 MB.",true);return; }
+            const button = $id("aiAnalyzeButton"); button.disabled = true; button.textContent="Đang phân tích...";
+            try {
+                const base64File = await aiReviewReadFile(file);
+                const data = await aiReviewRequest({action:"analyze",fileData:base64File,fileName:file.name,fileType:mime});
+                // avoid applying result to a different class if user changed class during request
+                if (aiReviewClassId() !== aiReviewTarget.classId) throw new Error("Lớp đang chọn đã thay đổi. Hãy mở lại AI.");
+                aiReviewExamByClass[aiReviewTarget.classId] = data.exam;
+                try { sessionStorage.setItem(AI_EXAM_CACHE_PREFIX+aiReviewTarget.classId,JSON.stringify(data.exam)); } catch (_) {}
+                $id("aiExamSummary").textContent = aiReviewExamSummaryText(data.exam);
+                aiReviewSetStatus("Đã phân tích đề. Nhập điểm rồi tạo nhận xét.");
+            } catch(err) { aiReviewSetStatus(err.message || "Không thể phân tích đề.",true); }
+            finally { button.disabled=false;button.textContent="📄 Phân tích đề"; }
+        };
+        window.generateAiReview = async function() {
+            const target = aiReviewTarget;
+            if (!target || target.classId!==aiReviewClassId() || target.studentId!==activeStaffStudentId) { aiReviewSetStatus("Bạn đã đổi học sinh hoặc lớp. Hãy mở lại hộp AI.",true);return; }
+            const lock = getActiveForeignLockForClass(target.classId);
+            if (lock) { aiReviewSetStatus("Lớp đang bị giáo viên khác khóa chỉnh sửa.",true);return; }
+            const exam = aiReviewGetExam(target.classId);
+            if (!exam) { aiReviewSetStatus("Hãy tải và phân tích đề cho lớp này trước.",true);return; }
+            let grade;
+            if ($id("st-testMode")?.checked) {
+                const raw = $id("st-testScore")?.value.trim();
+                grade = raw === "" ? NaN : Number(raw);
+            } else {
+                const items = getActiveEvaluatedSkillsFromEditor();
+                grade = items.length ? items.reduce((sum,s)=>sum+s.score,0)/items.length : NaN;
+            }
+            if (!Number.isFinite(grade) || grade<0 || grade>10) { aiReviewSetStatus("Hãy nhập điểm Test (hoặc điểm các kỹ năng) từ 0 đến 10 trước.",true);return; }
+            const button=$id("aiGenerateButton"); button.disabled=true; button.textContent="AI đang soạn...";
+            try {
+                const data=await aiReviewRequest({action:"review",exam,grade:Math.round(grade*100)/100});
+                if (target.studentId!==activeStaffStudentId || target.classId!==aiReviewClassId()) throw new Error("Đã đổi học sinh/lớp trong lúc AI viết. Không áp dụng nhận xét.");
+                $id("aiDraftSkills").value=data.skillsFeedback;
+                $id("aiDraftOrientation").value=data.orientation;
+                $id("aiReviewPreview").hidden=false;
+                aiReviewSetStatus("Đã tạo bản nháp. Bạn kiểm tra rồi nhấn Áp dụng.");
+            }catch(err){aiReviewSetStatus(err.message||"Không thể tạo nhận xét.",true);}
+            finally{button.disabled=false;button.textContent="✨ Tạo bản nháp theo điểm";}
+        };
+        window.applyAiReviewDraft = function() {
+            const target=aiReviewTarget;
+            if (!target || target.studentId!==activeStaffStudentId || target.classId!==aiReviewClassId()) {aiReviewSetStatus("Đã đổi học sinh/lớp. Vui lòng tạo lại bản nháp.",true);return;}
+            const lock=getActiveForeignLockForClass(target.classId);
+            if (lock) {aiReviewSetStatus("Lớp đang bị khóa chỉnh sửa.",true);return;}
+            const skills=$id("aiDraftSkills")?.value.trim();
+            const orientation=$id("aiDraftOrientation")?.value.trim();
+            if (!skills || !orientation) {aiReviewSetStatus("Hai ô nhận xét không được để trống.",true);return;}
+            const originalSkills=$id("st-fb-skills")?.value.trim();
+            const originalOrient=$id("st-fb-orientation")?.value.trim();
+            if ((originalSkills || originalOrient) && !confirm("Hai ô nhận xét hiện có nội dung. Bạn có muốn thay bằng bản nháp AI?")) return;
+            $id("st-fb-skills").value=skills;
+            $id("st-fb-orientation").value=orientation;
+            window.autoResizeTextarea?.($id("st-fb-skills"));
+            window.autoResizeTextarea?.($id("st-fb-orientation"));
+            scheduleSmartAutoSave();
+            closeAiReviewModal();
+            showToast("Đã đưa nhận xét AI vào mục 2 và 3. Mục 1 được giữ nguyên.", "✅");
+        };
+
         window.autoGenerateFeedbackFromScores = function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
@@ -5398,7 +5547,9 @@
             const hideAvg = !!$id("st-hideAvg")?.checked;
             const hideWriting = !!$id("st-hideWriting")?.checked;
 
-            const skillItems = getActiveEvaluatedSkillsFromEditor();
+            const skillItems = $id("st-testMode")?.checked
+                ? (() => { const v=Number($id("st-testScore")?.value); return $id("st-testScore")?.value.trim()!=="" && Number.isFinite(v) && v>=0 && v<=10 ? [{name:"Điểm Test", score:v, high:"kết quả bài Test rất tốt.", mid:"đã hoàn thành bài Test khá tốt.", low:"cần luyện tập thêm nội dung Unit Test."}] : []; })()
+                : getActiveEvaluatedSkillsFromEditor();
             if (skillItems.length === 0) {
                 showToast("Vui lòng nhập điểm ít nhất 1 kỹ năng đang hiển thị trước khi tạo nhận xét!", "⚠️");
                 return;
@@ -5732,6 +5883,8 @@
                 hideReading: false,
                 hideWriting: false,
                 hideAvg: false,
+                testMode: false,
+                testScore: "",
                 avgScore: "8",
                 overallBadge: "Tốt & Chăm ngoan",
                 scores: { vocab: 8, grammar: 8, listening: 8, reading: 8, writing: 8 },
@@ -6928,7 +7081,7 @@
         // =========================================================================
         // HỆ THỐNG ĐIỂM TÍCH LŨY GIỜ HỌC (LỌC A-Z + ÂM THANH CHỌN TẤT CẢ + LỚP RIÊNG)
         // =========================================================================
-        const DOJO_LOCAL_PREFIX = "ipro_TEST_b5a4c_dojo_class_v1_";
+        const DOJO_LOCAL_PREFIX = "ipro_dojo_class_v1_";
         let dojoStoreByClass = {};
         let activeDojoCenterFilter = "ALL";
         let activeDojoClassId = "";
@@ -8311,7 +8464,7 @@
         // =========================================================================
         // CHUYỂN ĐỔI NGÔN NGỮ TOÀN TRANG (TIẾNG VIỆT <-> TIẾNG ANH)
         // =========================================================================
-        let currentAppLang = localStorage.getItem("ipro_TEST_b5a4c_app_lang_v1") || "vi";
+        let currentAppLang = localStorage.getItem("ipro_app_lang_v1") || "vi";
 
         const APP_I18N_TEXTS = {
             vi: {
@@ -8634,7 +8787,7 @@
 
         window.setAppLanguage = function(lang) {
             currentAppLang = (lang === "en") ? "en" : "vi";
-            localStorage.setItem("ipro_TEST_b5a4c_app_lang_v1", currentAppLang);
+            localStorage.setItem("ipro_app_lang_v1", currentAppLang);
             document.documentElement.lang = currentAppLang;
 
             const btnVi = $id("btnLangVi");
@@ -8709,11 +8862,11 @@
         };
 
         // =====================================================================
-        // TEST: Khôi phục phiên giao diện khi F5/Ctrl+F5 (chỉ trong cùng tab).
-        // Đây KHÔNG phải cơ chế xác thực bảo mật. Phải thay bằng Firebase Auth
-        // theo vai trò ở phiên bản sản xuất trước khi triển khai lên main.
+        // Khôi phục phiên giao diện khi F5/Ctrl+F5 (chỉ trong cùng tab).
+        // CẢNH BÁO: Phiên giao diện không xác thực người dùng với máy chủ.
+        // Chỉ triển khai lên main sau khi thay bằng Firebase Auth và Rules theo vai trò.
         // =====================================================================
-        const TAB_STAFF_SESSION_KEY = "ipro_TEST_b5a4c_staff_tab_session_v1";
+        const TAB_STAFF_SESSION_KEY = "ipro_portal_staff_tab_session_v1";
         const TAB_STAFF_SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 giờ
         const STAFF_VIEW_IDS = ["staffModeChoiceView", "staffDashboardView", "teacherManagerView", "dojoClassPointsView"];
 
@@ -8742,7 +8895,7 @@
                     savedAt: Date.now()
                 }));
             } catch (e) {
-                console.warn("[TEST] Trình duyệt không cho lưu trạng thái tab:", e);
+                console.warn("[App] Trình duyệt không cho lưu trạng thái tab:", e);
             }
         }
 
@@ -8821,8 +8974,46 @@
         loadAllFromLocalCache();
         window.setAppLanguage(currentAppLang);
         initRealtimeFirebase().then(restoreTabStaffSession).catch(err => {
-            console.error("[TEST] Không thể khôi phục phiên sau F5:", err);
+            console.error("[App] Không thể khôi phục phiên sau F5:", err);
         });
     </script>
+
+<!-- AI REVIEW: dialog independent of student grading; no API key embedded in HTML -->
+<div id="aiReviewModal" class="hidden fixed inset-0 z-[1100] overflow-y-auto bg-slate-900/65 p-3 sm:p-7" role="dialog" aria-modal="true" aria-labelledby="aiReviewTitle">
+  <div class="mx-auto max-w-3xl rounded-[24px] bg-white p-4 sm:p-6 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between gap-3">
+      <div><h2 id="aiReviewTitle" class="font-display text-xl font-extrabold text-indigo-900">🤖 AI nhận xét theo đề kiểm tra</h2><p class="text-sm text-slate-600">Đề dùng chung cho lớp. AI chỉ đề xuất mục 2 và 3; không sửa nhận xét nề nếp.</p></div>
+      <button type="button" onclick="closeAiReviewModal()" class="p-2 rounded-xl border border-slate-200 font-bold" aria-label="Đóng">✕</button>
+    </div>
+    <div id="aiReviewContext" class="text-sm rounded-xl bg-indigo-50 text-indigo-900 p-3 font-bold"></div>
+    <label class="block text-xs font-bold text-slate-700">Mã truy cập AI (đặt trong Vercel Environment Variables, không phải OpenAI API key)
+      <input id="aiReviewAccessCode" type="password" autocomplete="off" placeholder="Nhập mã truy cập AI" class="mt-1 w-full rounded-xl border-2 border-indigo-100 p-3 text-sm" />
+    </label>
+    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+      <div class="font-bold text-slate-900">1. Phân tích đề một lần cho mỗi lớp</div>
+      <input id="aiReviewFile" type="file" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp" class="block w-full text-sm" />
+      <p class="text-xs text-slate-600">PDF, Word (.docx), ảnh hoặc TXT; tối đa 2 MB. Chỉ tải đề kiểm tra, không tải thông tin cá nhân học sinh.</p>
+      <button id="aiAnalyzeButton" type="button" onclick="analyzeAiExam()" class="rounded-xl bg-indigo-600 px-4 py-2 text-white text-sm font-extrabold">📄 Phân tích đề</button>
+      <div id="aiExamSummary" class="text-sm text-slate-700 whitespace-pre-wrap"></div>
+    </div>
+    <div class="rounded-2xl border border-indigo-100 p-3 space-y-2">
+      <div class="font-bold text-slate-900">2. Viết nhận xét từ điểm đã nhập</div>
+      <p class="text-xs text-slate-600">AI không biết em sai câu nào khi chỉ có tổng điểm; không tự kết luận lỗi cụ thể. Không gửi tên hoặc ngày sinh lên AI.</p>
+      <button id="aiGenerateButton" type="button" onclick="generateAiReview()" class="rounded-xl bg-emerald-600 px-4 py-2 text-white text-sm font-extrabold">✨ Tạo bản nháp theo điểm</button>
+      <div class="space-y-2" id="aiReviewPreview" hidden>
+        <label class="block text-sm font-bold">Mục 2. Đánh giá kỹ năng
+          <textarea id="aiDraftSkills" rows="4" class="mt-1 w-full rounded-xl border-2 border-sky-100 p-3 text-sm"></textarea>
+        </label>
+        <label class="block text-sm font-bold">Mục 3. Định hướng phát triển
+          <textarea id="aiDraftOrientation" rows="4" class="mt-1 w-full rounded-xl border-2 border-sky-100 p-3 text-sm"></textarea>
+        </label>
+        <button type="button" onclick="applyAiReviewDraft()" class="rounded-xl bg-blue-700 px-4 py-2 text-white text-sm font-extrabold">✅ Áp dụng bản nháp vào 2 ô nhận xét</button>
+        <p class="text-xs text-slate-500">Bạn có thể sửa bản nháp trước khi áp dụng; hãy kiểm tra và lưu như thông thường.</p>
+      </div>
+    </div>
+    <div id="aiReviewStatus" role="status" aria-live="polite" class="text-sm font-semibold text-indigo-800"></div>
+    <p class="text-xs text-amber-800">⚠ AI cần dịch vụ API tại Vercel. Không đăng tải mã truy cập AI hoặc khóa API lên GitHub. Giáo viên chịu trách nhiệm duyệt nội dung.</p>
+  </div>
+</div>
 </body>
 </html>

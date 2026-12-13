@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Các tài khoản Auth chỉ có quyền đọc hồ sơ của chính mình.
+    // Hồ sơ role do chủ dự án tạo qua Firebase Console/Admin SDK, KHÔNG cấp self-write.
+    match /staff_roles_v2/{uid} {
+      allow get: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      allow list, create, update, delete: if false;
+    }
+
+    // API dữ liệu đời cũ chứa mật khẩu và toàn bộ học sinh nhiều trung tâm:
+    // KHÔNG MỞ cho giáo viên. Chỉ admin thử nghiệm có role đang hoạt động
+    // mới có thể get, nhưng KHÔNG có quyền thay đổi cho đến khi di trú.
+    match /ipro_portal_records/{docId} {
+      allow get: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && exists(/databases/$(database)/documents/staff_roles_v2/$(request.auth.uid))
+        && get(/databases/$(database)/documents/staff_roles_v2/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/staff_roles_v2/$(request.auth.uid)).data.role == 'admin'
+        && (docId in ['main_database_v1', 'staff_accounts_v1', 'audit_logs_v1', 'restore_requests_v1', 'edit_lock_v1']
+            || docId.matches('dojo_class_.*'));
+      allow list, create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
