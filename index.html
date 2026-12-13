@@ -4981,12 +4981,12 @@
                 const subLine = isForeign
                     ? (s.englishName ? `🇻🇳 ${s.name}` : `🎂 ${s.dob || ""}`)
                     : `${s.englishName ? `🌍 ${s.englishName} • ` : ""}🎂 ${s.dob || "01012018"}`;
-                // Hiển thị đồng thời hai điểm độc lập để giáo viên đối chiếu khi nhập/sửa.
-                // Không dùng toán tử || vì 0 là điểm hợp lệ.
-                const scoreToText = value => (value === "" || value === null || value === undefined || !Number.isFinite(Number(value)))
-                    ? "—" : String(value);
-                const speakingScoreText = scoreToText(s.speaking?.score);
-                const testScoreText = scoreToText(s.testScore);
+                // Chỉ hiển thị nhãn điểm khi đã thực sự nhập điểm; 0 vẫn là điểm hợp lệ.
+                const hasSavedScore = value => value !== "" && value !== null && value !== undefined
+                    && String(value).trim() !== "" && Number.isFinite(Number(value));
+                const speakingScoreText = hasSavedScore(s.speaking?.score) ? String(s.speaking.score) : null;
+                const testScoreText = hasSavedScore(s.testScore) ? String(s.testScore) : null;
+                const avgScoreText = !s.hideAvg && hasSavedScore(s.avgScore) ? String(s.avgScore) : null;
                 // Chỉ tạo liên kết http/https; nội dung do giáo viên nhập phải được escape trước khi đưa vào HTML.
                 const escapeListHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
                     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -5029,14 +5029,18 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
-                            <div class="flex flex-col items-end gap-1 tabular-nums" aria-label="Điểm Speaking ${speakingScoreText} trên 10; Điểm Test ${testScoreText} trên 10">
-                                <span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${
+                            ${(speakingScoreText !== null || testScoreText !== null || avgScoreText !== null) ? `
+                            <div class="flex flex-col items-end gap-1 tabular-nums" aria-label="Các điểm đã nhập">
+                                ${speakingScoreText !== null ? `<span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${
                                     isSelected ? "bg-white text-[#0A5AD6]" : "bg-[#E0F2FE] text-[#075985]"
-                                }" title="Điểm Speaking (Nói)">Nói: ${speakingScoreText}/10</span>
-                                <span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${
+                                }" title="Điểm Speaking (Nói)">Nói: ${speakingScoreText}/10</span>` : ""}
+                                ${testScoreText !== null ? `<span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${
                                     isSelected ? "bg-amber-100 text-amber-900" : "bg-[#FEF3C7] text-[#92400E]"
-                                }" title="Điểm Unit Test">Test: ${testScoreText}/10</span>
-                            </div>
+                                }" title="Điểm Unit Test">Test: ${testScoreText}/10</span>` : ""}
+                                ${avgScoreText !== null ? `<span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${
+                                    isSelected ? "bg-emerald-100 text-emerald-900" : "bg-[#DCFCE7] text-[#166534]"
+                                }" title="Điểm trung bình">TB: ${avgScoreText}/10</span>` : ""}
+                            </div>` : ""}
                             <span role="button" tabindex="0" onclick="event.stopPropagation(); quickExportStaffStudentById('${s.id}');" title="Export report card"
                                 class="w-7 h-7 rounded-xl inline-flex items-center justify-center text-xs font-black transition-all ${
                                     isSelected ? "bg-[#22C55E] text-white hover:bg-[#16A34A]" : "bg-[#D5F5E3] text-emerald-700 hover:bg-emerald-200"
