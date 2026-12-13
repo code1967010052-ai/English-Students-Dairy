@@ -4981,9 +4981,36 @@
                 const subLine = isForeign
                     ? (s.englishName ? `🇻🇳 ${s.name}` : `🎂 ${s.dob || ""}`)
                     : `${s.englishName ? `🌍 ${s.englishName} • ` : ""}🎂 ${s.dob || "01012018"}`;
+                // Hiển thị đồng thời hai điểm độc lập để giáo viên đối chiếu khi nhập/sửa.
+                // Không dùng toán tử || vì 0 là điểm hợp lệ.
+                const scoreToText = value => (value === "" || value === null || value === undefined || !Number.isFinite(Number(value)))
+                    ? "—" : String(value);
+                const speakingScoreText = scoreToText(s.speaking?.score);
+                const testScoreText = scoreToText(s.testScore);
+                // Chỉ tạo liên kết http/https; nội dung do giáo viên nhập phải được escape trước khi đưa vào HTML.
+                const escapeListHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+                    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+                })[ch]);
+                const rawVideoLink = String(s.videoUrl || "").trim();
+                let verifiedVideoLink = "";
+                if (rawVideoLink) {
+                    try {
+                        const candidate = new URL(/^https?:\/\//i.test(rawVideoLink) ? rawVideoLink : `https://${rawVideoLink}`);
+                        if (candidate.protocol === "https:" || candidate.protocol === "http:") verifiedVideoLink = candidate.href;
+                    } catch (_) { /* Link chưa hợp lệ: chỉ hiển thị thông báo */ }
+                }
+                const videoLine = verifiedVideoLink
+                    ? `<a href="${escapeListHtml(verifiedVideoLink)}" target="_blank" rel="noopener noreferrer"
+                          onclick="event.stopPropagation()" onkeydown="event.stopPropagation()"
+                          class="inline-flex items-center gap-1 max-w-full text-[11px] font-bold underline underline-offset-2 ${isSelected ? "text-white hover:text-amber-100" : "text-blue-700 hover:text-blue-900"}"
+                          title="${escapeListHtml(verifiedVideoLink)}">
+                          <span class="flex-shrink-0">🔗</span><span class="truncate">${escapeListHtml(rawVideoLink)}</span>
+                       </a>`
+                    : `<span class="text-[11px] font-semibold ${isSelected ? "text-white/80" : "text-slate-400"}">🔗 Chưa có link video</span>`;
 
                 return `
-                    <button type="button" onclick="selectStaffStudent('${s.id}')"
+                    <div role="button" tabindex="0" onclick="selectStaffStudent('${s.id}')"
+                        onkeydown="if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); selectStaffStudent('${s.id}'); }"
                         class="w-full min-h-[54px] text-left px-3 py-2.5 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
                             isSelected
                                 ? "bg-gradient-to-r from-[#219BFF] to-[#006FE6] text-white border-[#0062CC] shadow-[0_8px_18px_rgba(0,111,230,0.28)]"
@@ -4994,22 +5021,28 @@
                                 isSelected ? "bg-white/25 text-white" : "bg-[#DCEEFF] text-[#0A5AD6]"
                             }">${idx + 1}</span>
                             <div class="min-w-0">
-                                <div class="text-sm font-black truncate">${primaryName}</div>
+                                <div class="text-sm font-black truncate">${escapeListHtml(primaryName)}</div>
                                 <div class="text-[11px] font-bold truncate ${isSelected ? "text-sky-100" : "text-slate-500"}">
-                                    ${subLine}
+                                    ${escapeListHtml(subLine)}
                                 </div>
+                                <div class="mt-0.5 max-w-[160px] sm:max-w-[230px]">${videoLine}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
-                            <span class="text-xs font-black px-2.5 py-0.5 rounded-full tabular-nums ${
-                                isSelected ? "bg-white text-[#0A5AD6]" : "bg-[#FEF3C7] text-[#92400E]"
-                            }">${s.speaking?.score || "-"}/10</span>
+                            <div class="flex flex-col items-end gap-1 tabular-nums" aria-label="Điểm Speaking ${speakingScoreText} trên 10; Điểm Test ${testScoreText} trên 10">
+                                <span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${
+                                    isSelected ? "bg-white text-[#0A5AD6]" : "bg-[#E0F2FE] text-[#075985]"
+                                }" title="Điểm Speaking (Nói)">Nói: ${speakingScoreText}/10</span>
+                                <span class="text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${
+                                    isSelected ? "bg-amber-100 text-amber-900" : "bg-[#FEF3C7] text-[#92400E]"
+                                }" title="Điểm Unit Test">Test: ${testScoreText}/10</span>
+                            </div>
                             <span role="button" tabindex="0" onclick="event.stopPropagation(); quickExportStaffStudentById('${s.id}');" title="Export report card"
                                 class="w-7 h-7 rounded-xl inline-flex items-center justify-center text-xs font-black transition-all ${
                                     isSelected ? "bg-[#22C55E] text-white hover:bg-[#16A34A]" : "bg-[#D5F5E3] text-emerald-700 hover:bg-emerald-200"
                                 }">📸</span>
                         </div>
-                    </button>
+                    </div>
                 `;
             }).join("");
         }
