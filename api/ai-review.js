@@ -1,9 +1,49 @@
 // Vercel Node Function: Never put OPENAI_API_KEY or AI_REVIEW_ACCESS_KEY in index.html.
 const crypto = require("node:crypto");
 
-const hitTimes = new Map(); // best-effort per-instance throttle, not a distributed quota
+const hitTimes = new Map(); // short-term anti-abuse throttle, NOT a daily or lifetime usage quota
+const PROJECT_ID = "test-b5a4c"; // TEST only. Do not deploy this file on production until reviewed.
+const CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+let certCache={expires:0,certs:null};
+async function googleCerts(){
+  if(certCache.certs && Date.now()<certCache.expires)return certCache.certs;
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),7000);
+  try{
+    const response=await fetch(CERTS_URL,{signal:ctrl.signal});
+    if(!response.ok)throw new Error("Không lấy được chứng thư Firebase.");
+    const certs=await response.json();
+    const ttl=Number((response.headers.get("cache-control")||"").match(/max-age=(\d+)/)?.[1]||900);
+    certCache={expires:Date.now()+Math.min(Math.max(ttl,60),3600)*1000,certs};
+    return certs;
+  }finally{clearTimeout(timer);}
+}
+function base64url(value){return Buffer.from(value.replace(/-/g,"+").replace(/_/g,"/"),"base64");}
+async function verifyFirebaseToken(raw){
+  if(!raw || raw.length>6000)throw new Error("Thiếu hoặc sai phiên đăng nhập Firebase.");
+  const parts=raw.split(".");
+  if(parts.length!==3)throw new Error("Token đăng nhập không hợp lệ.");
+  let header,payload;
+  try{
+    header=JSON.parse(base64url(parts[0]).toString("utf8"));
+    payload=JSON.parse(base64url(parts[1]).toString("utf8"));
+  }catch(_){throw new Error("Token đăng nhập không hợp lệ.");}
+  if(header.alg!=="RS256" || !header.kid || typeof header.kid!=="string")throw new Error("Token không được hỗ trợ.");
+  const now=Math.floor(Date.now()/1000);
+  if(payload.aud!==PROJECT_ID || payload.iss!=="https://securetoken.google.com/"+PROJECT_ID ||
+     !payload.sub || typeof payload.sub!=="string" || payload.sub.length>128 ||
+     typeof payload.exp!=="number" || payload.exp<=now ||
+     typeof payload.iat!=="number" || payload.iat>now+60 ||
+     typeof payload.auth_time!=="number" || payload.auth_time>now+60 ||
+     !payload.firebase || payload.firebase.sign_in_provider!=="google.com" ||
+     payload.email_verified!==true || typeof payload.email!=="string")
+    throw new Error("Phiên Firebase không đáp ứng yêu cầu xác thực AI.");
+  const cert=(await googleCerts())[header.kid];
+  if(!cert || !crypto.verify("RSA-SHA256",Buffer.from(parts[0]+"."+parts[1]),cert,base64url(parts[2])))
+    throw new Error("Không xác minh được chữ ký Firebase.");
+  return {uid:payload.sub,email:payload.email.toLowerCase().trim()};
+}
 function send(res,status,data){res.status(status).setHeader("Cache-Control","no-store").json(data);}
-function safeEqual(a,b){const A=crypto.createHash("sha256").update(a).digest();const B=crypto.createHash("sha256").update(b).digest();return crypto.timingSafeEqual(A,B);}
 function normalizeExam(exam){
   if(!exam || typeof exam!=="object") throw new Error("Thiếu phân tích đề.");
   const strs = (v,n) => Array.isArray(v)?v.slice(0,n).filter(x=>typeof x==="string").map(x=>x.slice(0,180)):[];
@@ -31,13 +71,21 @@ const polishSchema={type:"object",additionalProperties:false,required:["attitude
 module.exports = async (req,res)=>{
  if(req.method!=="POST") return send(res,405,{error:"Chỉ cho phép POST."});
  res.setHeader("X-Content-Type-Options","nosniff");
- if(!process.env.OPENAI_API_KEY || !process.env.AI_REVIEW_ACCESS_KEY || process.env.AI_REVIEW_ACCESS_KEY.length<16)
-  return send(res,503,{error:"Thiếu OPENAI_API_KEY hoặc AI_REVIEW_ACCESS_KEY (tối thiểu 16 ký tự) trên Vercel."});
- const provided=String(req.headers["x-ai-access-code"]||"");
- if(!provided || !safeEqual(provided,process.env.AI_REVIEW_ACCESS_KEY)) return send(res,401,{error:"Mã truy cập AI không đúng."});
- const key=crypto.createHash("sha256").update(provided+String(req.headers["x-forwarded-for"]||"")).digest("hex").slice(0,22);
+ if(!process.env.OPENAI_API_KEY)
+  return send(res,503,{error:"Thiếu OPENAI_API_KEY trên Vercel."});
+ if(process.env.AI_ENABLED==="false")return send(res,403,{error:"Admin đang tắt chức năng AI."});
+ const allowed=new Set((process.env.AI_ALLOWED_EMAILS||"").split(/[,;\n]/).map(v=>v.trim().toLowerCase()).filter(Boolean));
+ if(!allowed.size)return send(res,503,{error:"Admin cần đặt AI_ALLOWED_EMAILS trên Vercel cho giáo viên được phép sử dụng."});
+ const match=String(req.headers.authorization||"").match(/^Bearer (\S+)$/i);
+ if(!match)return send(res,401,{error:"Hãy kết nối Google trong cửa sổ AI trước khi sử dụng."});
+ let teacher;
+ try{teacher=await verifyFirebaseToken(match[1]);}
+ catch(e){console.warn("AI Firebase token rejected:",e.message);return send(res,401,{error:"Phiên Google không hợp lệ hoặc hết hạn. Hãy kết nối lại."});}
+ if(!allowed.has(teacher.email))return send(res,403,{error:"Tài khoản Google này chưa được Admin cấp quyền AI. Hãy liên hệ Admin."});
+ const key=crypto.createHash("sha256").update(teacher.uid).digest("hex").slice(0,22);
  const now=Date.now();const recent=(hitTimes.get(key)||[]).filter(t=>now-t<60_000);
- if(recent.length>=8) return send(res,429,{error:"Quá nhiều lượt sử dụng. Thử lại sau một phút."});
+ // Not a monthly/daily cap. Protects against runaway scripts; per-instance only.
+ if(recent.length>=30)return send(res,429,{error:"Có quá nhiều yêu cầu liên tiếp. Hãy thử lại sau một phút."});
  recent.push(now);hitTimes.set(key,recent);
  try{
   let body=req.body;
