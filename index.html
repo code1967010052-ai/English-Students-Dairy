@@ -2412,7 +2412,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getAuth, signInAnonymously, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCVqo6yll6RZdJPMieD3sLSdK4qE7QywDk",
@@ -2422,6 +2422,12 @@
             messagingSenderId: "600894744066",
             appId: "1:600894744066:web:fa533499c8b2675854a91b"
         };
+
+        // Separate Firebase Auth app: Google sign-in for AI does NOT replace the app's anonymous Firestore user.
+        const aiFirebaseApp = initializeApp(firebaseConfig, "ai-review-auth-test");
+        const aiAuth = getAuth(aiFirebaseApp);
+        const aiGoogleProvider = new GoogleAuthProvider();
+        aiGoogleProvider.setCustomParameters({prompt:"select_account"});
 
         const ADMIN_MASTER_HASH = "6cf3639815a45ffdcb8af7d3143f3a9021efedd86c4869452c96d7a45cba40e0";
         const EDIT_LOCK_TIMEOUT_MS = 5 * 60 * 1000;
@@ -5436,6 +5442,7 @@
                 $id(f.output).value="";
             });
             $id("aiPolishPreview").hidden=true;
+            updateAiGoogleLabel();
             aiPolishStatus("AI chỉ sửa câu chữ có sẵn; ô trống sẽ không được tự viết thêm.");
             $id("aiReviewModal").classList.remove("hidden");
         };
@@ -5443,11 +5450,38 @@
             $id("aiReviewModal")?.classList.add("hidden");
             aiPolishOriginals=null;aiPolishDraft=null;
         };
+        function updateAiGoogleLabel(){
+            const el=$id("aiGoogleConnection");
+            if(el)el.textContent=aiAuth.currentUser?.email
+                ? "✅ Tài khoản AI: "+aiAuth.currentUser.email+" · Có thể chỉnh câu từ"
+                : "AI dùng tài khoản Google được quản trị viên cấp quyền. Chỉ cần kết nối lần đầu trên mỗi trình duyệt.";
+            const button=$id("aiGoogleConnectButton");
+            if(button)button.textContent=aiAuth.currentUser?.email ? "🔄 Đổi tài khoản" : "🔐 Kết nối Google để dùng AI";
+        }
+        window.connectAiGoogle = async function(){
+            const button=$id("aiGoogleConnectButton");
+            if(button)button.disabled=true;
+            try{
+                // Call the popup directly from this click; browsers may block popups after asynchronous work.
+                await signInWithPopup(aiAuth,aiGoogleProvider);
+                aiPolishStatus("Đã đăng nhập Google. Bấm Chỉnh câu từ để sử dụng AI.");
+            }catch(err){
+                const guidance=err?.code==="auth/unauthorized-domain"
+                    ? "Hãy thêm tên miền Vercel TEST vào Firebase Authentication → Settings → Authorized domains."
+                    : err?.code==="auth/popup-closed-by-user" ? "Bạn đã đóng cửa sổ đăng nhập Google." :
+                      "Không đăng nhập Google được: "+(err?.code||err?.message||"unknown");
+                aiPolishStatus(guidance,true);
+            }finally{
+                if(button)button.disabled=false;
+                updateAiGoogleLabel();
+            }
+        };
         async function aiPolishRequest(payload){
-            const code=$id("aiReviewAccessCode")?.value.trim();
-            if(!code) throw new Error("Hãy nhập mã truy cập AI đã đặt trên Vercel.");
+            const user=aiAuth.currentUser;
+            if(!user || !user.email) throw new Error("Hãy bấm Kết nối Google và dùng tài khoản đã được Admin cấp quyền.");
+            const token=await user.getIdToken();
             const response=await fetch("/api/ai-review",{
-                method:"POST",headers:{"Content-Type":"application/json","X-AI-Access-Code":code},
+                method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
                 body:JSON.stringify(payload),credentials:"omit"
             });
             let data;
@@ -8962,9 +8996,10 @@
       <button type="button" onclick="closeAiReviewModal()" class="p-2 rounded-xl border border-slate-200 font-bold" aria-label="Đóng">✕</button>
     </div>
     <div id="aiReviewContext" class="text-sm rounded-xl bg-indigo-50 text-indigo-900 p-3 font-bold"></div>
-    <label class="block text-xs font-bold text-slate-700">Mã truy cập AI (biến AI_REVIEW_ACCESS_KEY trên Vercel)
-      <input id="aiReviewAccessCode" type="password" autocomplete="off" placeholder="Nhập mã truy cập AI, không phải API key" class="mt-1 w-full rounded-xl border-2 border-indigo-100 p-3 text-sm" />
-    </label>
+    <div class="rounded-xl border border-indigo-100 bg-indigo-50 p-3 space-y-2">
+      <p id="aiGoogleConnection" class="text-sm font-semibold text-indigo-900">AI dùng tài khoản Google được Admin cấp quyền, không cần mã truy cập.</p>
+      <button id="aiGoogleConnectButton" type="button" onclick="connectAiGoogle()" class="rounded-lg bg-indigo-700 px-4 py-2 text-white text-sm font-bold">🔐 Kết nối Google để dùng AI</button>
+    </div>
     <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
       <div class="font-bold text-slate-900">Chọn các mục đã viết cần chỉnh</div>
       <label class="flex items-start gap-2 text-sm"><input id="aiPolishCheckAttitude" type="checkbox" class="mt-1" /> <span><b>1. Tinh thần học tập & nề nếp</b><br/><span class="text-xs text-slate-500">Giữ nguyên các quan sát thực tế của giáo viên.</span></span></label>
