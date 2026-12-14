@@ -2329,7 +2329,7 @@
                                         ✨ Tự động viết nhận xét theo điểm
                                     </button>
                                     <button type="button" onclick="openAiReviewModal()" class="min-h-[38px] px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold text-xs shadow transition-all">
-                                        🤖 AI nhận xét theo đề
+                                        ✨ AI chỉnh câu từ nhận xét
                                     </button>
                                     <button type="button" onclick="addCustomNoteBlock()" class="min-h-[38px] px-4 py-1.5 rounded-full bg-[#E8F4FF] hover:bg-[#D6ECFF] text-[#0B2259] border border-sky-200 font-extrabold text-xs transition-colors">
                                         + Thêm mục nhận xét mới
@@ -5401,138 +5401,113 @@
             });
         };
 
-        // AI review: class-scoped exam summary saved locally in this tab. Never send student PII.
-        let aiReviewExamByClass = Object.create(null);
-        let aiReviewTarget = null;
-        const AI_EXAM_CACHE_PREFIX = "ipro_ai_exam_test_v1:";
-        function aiReviewClassId() { return String(activeStaffClassId || ""); }
-        function aiReviewSetStatus(message, bad = false) {
-            const box = $id("aiReviewStatus");
-            if (box) { box.textContent = message; box.className = "text-sm font-semibold " + (bad ? "text-red-700" : "text-indigo-800"); }
+        // AI POLISH: only teacher-authored text; never send student identifiers or change grades.
+        const AI_POLISH_FIELDS = [
+            {key:"attitude", input:"st-fb-attitude", check:"aiPolishCheckAttitude", output:"aiPolishOutAttitude", box:"aiPolishBoxAttitude"},
+            {key:"skills", input:"st-fb-skills", check:"aiPolishCheckSkills", output:"aiPolishOutSkills", box:"aiPolishBoxSkills"},
+            {key:"orientation", input:"st-fb-orientation", check:"aiPolishCheckOrientation", output:"aiPolishOutOrientation", box:"aiPolishBoxOrientation"}
+        ];
+        let aiPolishTarget = null;
+        let aiPolishOriginals = null;
+        let aiPolishDraft = null;
+        function aiPolishStatus(message,bad=false){
+            const el=$id("aiPolishStatus");
+            if(el){el.textContent=message;el.className="text-sm font-semibold "+(bad?"text-red-700":"text-indigo-800");}
         }
-        function aiReviewExamSummaryText(data) {
-            if (!data) return "Chưa có đề được phân tích cho lớp này.";
-            return "✅ Đã phân tích: " + (data.unit || "Bài kiểm tra") +
-                "\nChủ đề: " + (data.topics || []).join("; ") +
-                "\nNgữ pháp: " + (data.grammar || []).join("; ") +
-                "\nKỹ năng: " + (data.skills || []).join("; ") +
-                (data.notes ? "\nGhi chú: " + data.notes : "");
+        function aiPolishValidTarget(){
+            return aiPolishTarget && aiPolishTarget.classId===activeStaffClassId &&
+              aiPolishTarget.studentId===activeStaffStudentId && Boolean(currentSessionRole);
         }
-        function aiReviewGetExam(classId) {
-            if (!classId) return null;
-            if (aiReviewExamByClass[classId]) return aiReviewExamByClass[classId];
-            try {
-                const saved = JSON.parse(sessionStorage.getItem(AI_EXAM_CACHE_PREFIX + classId) || "null");
-                if (saved && typeof saved === "object" && Array.isArray(saved.topics)) {
-                    aiReviewExamByClass[classId] = saved;
-                    return saved;
-                }
-            } catch (_) { /* Cache not available */ }
-            return null;
-        }
-        window.openAiReviewModal = function() {
-            if (!currentSessionRole || !activeStaffClassId || !activeStaffStudentId) {
-                showToast("Vui lòng chọn lớp và học sinh trước khi dùng AI.", "⚠️"); return;
+        window.openAiReviewModal = function(){
+            if(!currentSessionRole || !activeStaffClassId || !activeStaffStudentId){
+                showToast("Hãy chọn lớp và học sinh trước.","⚠️");return;
             }
-            const cls = coreState.classes.find(c => c.id === activeStaffClassId);
-            const student = cls?.students.find(s => s.id === activeStaffStudentId);
-            if (!cls || !student) { showToast("Không tìm thấy học sinh đang chọn.", "⚠️"); return; }
-            aiReviewTarget = {classId:cls.id, studentId:student.id};
-            $id("aiReviewContext").textContent = "Lớp: " + cls.name + " · Học sinh đang chọn: " + student.name;
-            $id("aiExamSummary").textContent = aiReviewExamSummaryText(aiReviewGetExam(cls.id));
-            $id("aiReviewPreview").hidden = true;
-            $id("aiReviewFile").value = "";
-            aiReviewSetStatus("Đề chỉ cần phân tích một lần mỗi lớp trong tab này.");
+            const cls=coreState.classes.find(c=>c.id===activeStaffClassId);
+            const st=cls?.students.find(v=>v.id===activeStaffStudentId);
+            if(!cls || !st){showToast("Không tìm thấy học sinh đang chọn.","⚠️");return;}
+            aiPolishTarget={classId:cls.id,studentId:st.id};
+            aiPolishOriginals=null;aiPolishDraft=null;
+            $id("aiReviewContext").textContent="Lớp: "+cls.name+" · Đang chỉnh nhận xét học sinh được chọn";
+            AI_POLISH_FIELDS.forEach(f=>{
+                const hasText=Boolean($id(f.input)?.value.trim());
+                $id(f.check).checked=hasText;
+                $id(f.check).disabled=!hasText;
+                $id(f.box).hidden=true;
+                $id(f.output).value="";
+            });
+            $id("aiPolishPreview").hidden=true;
+            aiPolishStatus("AI chỉ sửa câu chữ có sẵn; ô trống sẽ không được tự viết thêm.");
             $id("aiReviewModal").classList.remove("hidden");
         };
-        window.closeAiReviewModal = function() {
+        window.closeAiReviewModal=function(){
             $id("aiReviewModal")?.classList.add("hidden");
+            aiPolishOriginals=null;aiPolishDraft=null;
         };
-        async function aiReviewRequest(payload) {
-            const accessCode = $id("aiReviewAccessCode")?.value.trim();
-            if (!accessCode) throw new Error("Bạn cần nhập mã truy cập AI đã cấu hình trên Vercel.");
-            const response = await fetch("/api/ai-review", {
-                method:"POST", headers:{"Content-Type":"application/json", "X-AI-Access-Code":accessCode},
-                body:JSON.stringify(payload), credentials:"omit"
+        async function aiPolishRequest(payload){
+            const code=$id("aiReviewAccessCode")?.value.trim();
+            if(!code) throw new Error("Hãy nhập mã truy cập AI đã đặt trên Vercel.");
+            const response=await fetch("/api/ai-review",{
+                method:"POST",headers:{"Content-Type":"application/json","X-AI-Access-Code":code},
+                body:JSON.stringify(payload),credentials:"omit"
             });
             let data;
-            try { data = await response.json(); } catch (_) { throw new Error("API không trả JSON. Kiểm tra tệp api/ai-review.js và vercel.json trên Vercel."); }
-            if (!response.ok) throw new Error(data.error || ("Lỗi HTTP " + response.status));
+            try{data=await response.json();}catch(_){throw new Error("API Vercel không trả JSON. Kiểm tra api/ai-review.js.");}
+            if(!response.ok)throw new Error(data.error || ("Lỗi API "+response.status));
             return data;
         }
-        async function aiReviewReadFile(file) {
-            return await new Promise((resolve,reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(new Error("Không thể đọc tệp đề."));
-                reader.readAsDataURL(file);
-            });
-        }
-        window.analyzeAiExam = async function() {
-            const file = $id("aiReviewFile")?.files[0];
-            if (!aiReviewTarget || !file) { aiReviewSetStatus("Hãy chọn một file đề kiểm tra.",true); return; }
-            const mimeByExt = {pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",txt:"text/plain",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp"};
-            const extension = (file.name.split(".").pop() || "").toLowerCase();
-            const mime = mimeByExt[extension];
-            if (!mime || file.size > 2*1024*1024) { aiReviewSetStatus("Chỉ hỗ trợ PDF, DOCX, TXT, PNG, JPG hoặc WEBP tối đa 2 MB.",true);return; }
-            const button = $id("aiAnalyzeButton"); button.disabled = true; button.textContent="Đang phân tích...";
-            try {
-                const base64File = await aiReviewReadFile(file);
-                const data = await aiReviewRequest({action:"analyze",fileData:base64File,fileName:file.name,fileType:mime});
-                // avoid applying result to a different class if user changed class during request
-                if (aiReviewClassId() !== aiReviewTarget.classId) throw new Error("Lớp đang chọn đã thay đổi. Hãy mở lại AI.");
-                aiReviewExamByClass[aiReviewTarget.classId] = data.exam;
-                try { sessionStorage.setItem(AI_EXAM_CACHE_PREFIX+aiReviewTarget.classId,JSON.stringify(data.exam)); } catch (_) {}
-                $id("aiExamSummary").textContent = aiReviewExamSummaryText(data.exam);
-                aiReviewSetStatus("Đã phân tích đề. Nhập điểm rồi tạo nhận xét.");
-            } catch(err) { aiReviewSetStatus(err.message || "Không thể phân tích đề.",true); }
-            finally { button.disabled=false;button.textContent="📄 Phân tích đề"; }
-        };
-        window.generateAiReview = async function() {
-            const target = aiReviewTarget;
-            if (!target || target.classId!==aiReviewClassId() || target.studentId!==activeStaffStudentId) { aiReviewSetStatus("Bạn đã đổi học sinh hoặc lớp. Hãy mở lại hộp AI.",true);return; }
-            const lock = getActiveForeignLockForClass(target.classId);
-            if (lock) { aiReviewSetStatus("Lớp đang bị giáo viên khác khóa chỉnh sửa.",true);return; }
-            const exam = aiReviewGetExam(target.classId);
-            if (!exam) { aiReviewSetStatus("Hãy tải và phân tích đề cho lớp này trước.",true);return; }
-            let grade;
-            if ($id("st-testMode")?.checked) {
-                const raw = $id("st-testScore")?.value.trim();
-                grade = raw === "" ? NaN : Number(raw);
-            } else {
-                const items = getActiveEvaluatedSkillsFromEditor();
-                grade = items.length ? items.reduce((sum,s)=>sum+s.score,0)/items.length : NaN;
+        window.generateAiPolish = async function(){
+            if(!aiPolishValidTarget()){aiPolishStatus("Đã thay đổi lớp hoặc học sinh. Hãy mở lại AI.",true);return;}
+            if(getActiveForeignLockForClass(aiPolishTarget.classId)){
+                aiPolishStatus("Lớp đang bị người khác khóa chỉnh sửa.",true);return;
             }
-            if (!Number.isFinite(grade) || grade<0 || grade>10) { aiReviewSetStatus("Hãy nhập điểm Test (hoặc điểm các kỹ năng) từ 0 đến 10 trước.",true);return; }
-            const button=$id("aiGenerateButton"); button.disabled=true; button.textContent="AI đang soạn...";
-            try {
-                const data=await aiReviewRequest({action:"review",exam,grade:Math.round(grade*100)/100});
-                if (target.studentId!==activeStaffStudentId || target.classId!==aiReviewClassId()) throw new Error("Đã đổi học sinh/lớp trong lúc AI viết. Không áp dụng nhận xét.");
-                $id("aiDraftSkills").value=data.skillsFeedback;
-                $id("aiDraftOrientation").value=data.orientation;
-                $id("aiReviewPreview").hidden=false;
-                aiReviewSetStatus("Đã tạo bản nháp. Bạn kiểm tra rồi nhấn Áp dụng.");
-            }catch(err){aiReviewSetStatus(err.message||"Không thể tạo nhận xét.",true);}
-            finally{button.disabled=false;button.textContent="✨ Tạo bản nháp theo điểm";}
+            const selected=AI_POLISH_FIELDS.filter(f=>$id(f.check)?.checked);
+            if(!selected.length){aiPolishStatus("Hãy chọn ít nhất một ô đã có nhận xét.",true);return;}
+            const originals={attitude:"",skills:"",orientation:""};
+            for(const f of selected){
+                const text=$id(f.input)?.value.trim()||"";
+                if(!text){aiPolishStatus("Ô được chọn đang trống; hãy viết nhận xét trước.",true);return;}
+                if(text.length>2500){aiPolishStatus("Mỗi ô tối đa 2.500 ký tự.",true);return;}
+                originals[f.key]=text;
+            }
+            const button=$id("aiPolishButton");button.disabled=true;button.textContent="AI đang chỉnh câu chữ...";
+            $id("aiPolishPreview").hidden=true;
+            try{
+                const data=await aiPolishRequest({action:"polish",texts:originals,style:$id("aiPolishStyle").value});
+                if(!aiPolishValidTarget())throw new Error("Đã đổi học sinh/lớp; không áp dụng bản nháp.");
+                for(const f of selected){
+                    if(($id(f.input)?.value.trim()||"")!==originals[f.key])throw new Error("Nội dung giáo viên vừa thay đổi. Hãy tạo bản nháp mới.");
+                }
+                aiPolishOriginals=originals;
+                aiPolishDraft=data.polished||{};
+                for(const f of AI_POLISH_FIELDS){
+                    const isSelected=selected.some(v=>v.key===f.key);
+                    $id(f.box).hidden=!isSelected;
+                    if(isSelected)$id(f.output).value=String(aiPolishDraft[f.key]||"").trim();
+                }
+                $id("aiPolishPreview").hidden=false;
+                aiPolishStatus("Đã chỉnh câu từ. Hãy đọc bản nháp và bấm Áp dụng nếu phù hợp.");
+            }catch(err){aiPolishStatus(err.message||"Không chỉnh được nhận xét.",true);}
+            finally{button.disabled=false;button.textContent="✨ Chỉnh câu từ bằng AI";}
         };
-        window.applyAiReviewDraft = function() {
-            const target=aiReviewTarget;
-            if (!target || target.studentId!==activeStaffStudentId || target.classId!==aiReviewClassId()) {aiReviewSetStatus("Đã đổi học sinh/lớp. Vui lòng tạo lại bản nháp.",true);return;}
-            const lock=getActiveForeignLockForClass(target.classId);
-            if (lock) {aiReviewSetStatus("Lớp đang bị khóa chỉnh sửa.",true);return;}
-            const skills=$id("aiDraftSkills")?.value.trim();
-            const orientation=$id("aiDraftOrientation")?.value.trim();
-            if (!skills || !orientation) {aiReviewSetStatus("Hai ô nhận xét không được để trống.",true);return;}
-            const originalSkills=$id("st-fb-skills")?.value.trim();
-            const originalOrient=$id("st-fb-orientation")?.value.trim();
-            if ((originalSkills || originalOrient) && !confirm("Hai ô nhận xét hiện có nội dung. Bạn có muốn thay bằng bản nháp AI?")) return;
-            $id("st-fb-skills").value=skills;
-            $id("st-fb-orientation").value=orientation;
-            window.autoResizeTextarea?.($id("st-fb-skills"));
-            window.autoResizeTextarea?.($id("st-fb-orientation"));
+        window.applyAiPolishDraft=function(){
+            if(!aiPolishValidTarget()||!aiPolishOriginals||!aiPolishDraft){aiPolishStatus("Bản nháp đã hết hiệu lực. Hãy tạo lại.",true);return;}
+            if(getActiveForeignLockForClass(aiPolishTarget.classId)){
+                aiPolishStatus("Lớp đang bị khóa chỉnh sửa.",true);return;
+            }
+            const selected=AI_POLISH_FIELDS.filter(f=>aiPolishOriginals[f.key]);
+            for(const f of selected){
+                if(($id(f.input)?.value.trim()||"")!==aiPolishOriginals[f.key]){
+                    aiPolishStatus("Giáo viên đã sửa nội dung gốc. Hãy tạo lại để tránh ghi đè.",true);return;
+                }
+                if(!$id(f.output)?.value.trim()){aiPolishStatus("Bản nháp có ô trống. Không áp dụng.",true);return;}
+            }
+            selected.forEach(f=>{
+                const el=$id(f.input);el.value=$id(f.output).value.trim();
+                window.autoResizeTextarea?.(el);
+            });
             scheduleSmartAutoSave();
             closeAiReviewModal();
-            showToast("Đã đưa nhận xét AI vào mục 2 và 3. Mục 1 được giữ nguyên.", "✅");
+            showToast("Đã áp dụng câu chữ được duyệt. Hãy lưu/kiểm tra phiếu như thường lệ.","✅");
         };
 
         window.autoGenerateFeedbackFromScores = function() {
@@ -8978,41 +8953,47 @@
         });
     </script>
 
-<!-- AI REVIEW: dialog independent of student grading; no API key embedded in HTML -->
+<!-- AI chỉnh câu từ: nội dung nhận xét có sẵn, không gửi tên/ngày sinh/điểm. -->
 <div id="aiReviewModal" class="hidden fixed inset-0 z-[1100] overflow-y-auto bg-slate-900/65 p-3 sm:p-7" role="dialog" aria-modal="true" aria-labelledby="aiReviewTitle">
   <div class="mx-auto max-w-3xl rounded-[24px] bg-white p-4 sm:p-6 shadow-2xl space-y-4">
     <div class="flex items-center justify-between gap-3">
-      <div><h2 id="aiReviewTitle" class="font-display text-xl font-extrabold text-indigo-900">🤖 AI nhận xét theo đề kiểm tra</h2><p class="text-sm text-slate-600">Đề dùng chung cho lớp. AI chỉ đề xuất mục 2 và 3; không sửa nhận xét nề nếp.</p></div>
+      <div><h2 id="aiReviewTitle" class="font-display text-xl font-extrabold text-indigo-900">✨ AI chỉnh câu từ nhận xét</h2>
+      <p class="text-sm text-slate-600">Giáo viên tự viết nội dung. AI chỉ sửa chính tả, ngữ pháp, cách diễn đạt; không tự thêm nhận định về học sinh.</p></div>
       <button type="button" onclick="closeAiReviewModal()" class="p-2 rounded-xl border border-slate-200 font-bold" aria-label="Đóng">✕</button>
     </div>
     <div id="aiReviewContext" class="text-sm rounded-xl bg-indigo-50 text-indigo-900 p-3 font-bold"></div>
-    <label class="block text-xs font-bold text-slate-700">Mã truy cập AI (đặt trong Vercel Environment Variables, không phải OpenAI API key)
-      <input id="aiReviewAccessCode" type="password" autocomplete="off" placeholder="Nhập mã truy cập AI" class="mt-1 w-full rounded-xl border-2 border-indigo-100 p-3 text-sm" />
+    <label class="block text-xs font-bold text-slate-700">Mã truy cập AI (biến AI_REVIEW_ACCESS_KEY trên Vercel)
+      <input id="aiReviewAccessCode" type="password" autocomplete="off" placeholder="Nhập mã truy cập AI, không phải API key" class="mt-1 w-full rounded-xl border-2 border-indigo-100 p-3 text-sm" />
     </label>
-    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-      <div class="font-bold text-slate-900">1. Phân tích đề một lần cho mỗi lớp</div>
-      <input id="aiReviewFile" type="file" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp" class="block w-full text-sm" />
-      <p class="text-xs text-slate-600">PDF, Word (.docx), ảnh hoặc TXT; tối đa 2 MB. Chỉ tải đề kiểm tra, không tải thông tin cá nhân học sinh.</p>
-      <button id="aiAnalyzeButton" type="button" onclick="analyzeAiExam()" class="rounded-xl bg-indigo-600 px-4 py-2 text-white text-sm font-extrabold">📄 Phân tích đề</button>
-      <div id="aiExamSummary" class="text-sm text-slate-700 whitespace-pre-wrap"></div>
+    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+      <div class="font-bold text-slate-900">Chọn các mục đã viết cần chỉnh</div>
+      <label class="flex items-start gap-2 text-sm"><input id="aiPolishCheckAttitude" type="checkbox" class="mt-1" /> <span><b>1. Tinh thần học tập & nề nếp</b><br/><span class="text-xs text-slate-500">Giữ nguyên các quan sát thực tế của giáo viên.</span></span></label>
+      <label class="flex items-start gap-2 text-sm"><input id="aiPolishCheckSkills" type="checkbox" class="mt-1" /> <span><b>2. Đánh giá kỹ năng làm bài</b><br/><span class="text-xs text-slate-500">Không tự suy đoán lỗi bài làm.</span></span></label>
+      <label class="flex items-start gap-2 text-sm"><input id="aiPolishCheckOrientation" type="checkbox" class="mt-1" /> <span><b>3. Định hướng phát triển</b><br/><span class="text-xs text-slate-500">Giữ nguyên nội dung ôn tập được giáo viên nêu.</span></span></label>
+      <label class="block text-sm font-bold">Phong cách diễn đạt
+        <select id="aiPolishStyle" class="mt-1 w-full rounded-xl border-2 border-indigo-100 p-2 text-sm">
+          <option value="natural">Tự nhiên, gần gũi với phụ huynh</option>
+          <option value="concise">Ngắn gọn, rõ ý</option>
+          <option value="formal">Chuyên nghiệp, trang trọng</option>
+        </select>
+      </label>
+      <button id="aiPolishButton" type="button" onclick="generateAiPolish()" class="rounded-xl bg-emerald-600 px-4 py-2 text-white text-sm font-extrabold">✨ Chỉnh câu từ bằng AI</button>
     </div>
-    <div class="rounded-2xl border border-indigo-100 p-3 space-y-2">
-      <div class="font-bold text-slate-900">2. Viết nhận xét từ điểm đã nhập</div>
-      <p class="text-xs text-slate-600">AI không biết em sai câu nào khi chỉ có tổng điểm; không tự kết luận lỗi cụ thể. Không gửi tên hoặc ngày sinh lên AI.</p>
-      <button id="aiGenerateButton" type="button" onclick="generateAiReview()" class="rounded-xl bg-emerald-600 px-4 py-2 text-white text-sm font-extrabold">✨ Tạo bản nháp theo điểm</button>
-      <div class="space-y-2" id="aiReviewPreview" hidden>
-        <label class="block text-sm font-bold">Mục 2. Đánh giá kỹ năng
-          <textarea id="aiDraftSkills" rows="4" class="mt-1 w-full rounded-xl border-2 border-sky-100 p-3 text-sm"></textarea>
-        </label>
-        <label class="block text-sm font-bold">Mục 3. Định hướng phát triển
-          <textarea id="aiDraftOrientation" rows="4" class="mt-1 w-full rounded-xl border-2 border-sky-100 p-3 text-sm"></textarea>
-        </label>
-        <button type="button" onclick="applyAiReviewDraft()" class="rounded-xl bg-blue-700 px-4 py-2 text-white text-sm font-extrabold">✅ Áp dụng bản nháp vào 2 ô nhận xét</button>
-        <p class="text-xs text-slate-500">Bạn có thể sửa bản nháp trước khi áp dụng; hãy kiểm tra và lưu như thông thường.</p>
-      </div>
+    <div id="aiPolishPreview" hidden class="rounded-2xl border border-indigo-100 p-4 space-y-3">
+      <div class="font-bold text-indigo-900">Bản nháp — giáo viên kiểm tra trước khi áp dụng</div>
+      <label id="aiPolishBoxAttitude" class="block text-sm font-bold">Mục 1. Nề nếp
+        <textarea id="aiPolishOutAttitude" rows="4" class="mt-1 w-full rounded-xl border-2 border-sky-100 p-3 text-sm"></textarea>
+      </label>
+      <label id="aiPolishBoxSkills" class="block text-sm font-bold">Mục 2. Kỹ năng
+        <textarea id="aiPolishOutSkills" rows="4" class="mt-1 w-full rounded-xl border-2 border-sky-100 p-3 text-sm"></textarea>
+      </label>
+      <label id="aiPolishBoxOrientation" class="block text-sm font-bold">Mục 3. Định hướng
+        <textarea id="aiPolishOutOrientation" rows="4" class="mt-1 w-full rounded-xl border-2 border-sky-100 p-3 text-sm"></textarea>
+      </label>
+      <button type="button" onclick="applyAiPolishDraft()" class="rounded-xl bg-blue-700 px-4 py-2 text-white text-sm font-extrabold">✅ Áp dụng các mục đã duyệt</button>
     </div>
-    <div id="aiReviewStatus" role="status" aria-live="polite" class="text-sm font-semibold text-indigo-800"></div>
-    <p class="text-xs text-amber-800">⚠ AI cần dịch vụ API tại Vercel. Không đăng tải mã truy cập AI hoặc khóa API lên GitHub. Giáo viên chịu trách nhiệm duyệt nội dung.</p>
+    <div id="aiPolishStatus" role="status" aria-live="polite" class="text-sm font-semibold text-indigo-800"></div>
+    <p class="text-xs text-amber-800">Chỉ gửi nội dung những ô được chọn đến dịch vụ AI. Không tự gửi tên, ngày sinh, điểm hoặc đề thi. Không đưa khóa OpenAI API vào website.</p>
   </div>
 </div>
 </body>
