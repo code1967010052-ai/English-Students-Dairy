@@ -1109,7 +1109,8 @@
             </div>
         </div>
 
-        <p class="relative z-10 text-center text-[10px] font-bold text-slate-500">iPro · Parent Fix + MAIN Academic 2026-12-15</p>
+        <p class="relative z-10 text-center text-[10px] font-bold text-slate-500">iPro · Guard V3 · 2026-12-16</p>
+        <div class="relative z-10 text-center"><button type="button" onclick="iproShowDeviceUid()" class="text-xs font-bold text-slate-600 underline">Mã thiết bị quản lý (UID)</button></div>
         <div id="iproHomeConnectionHelp" class="hidden relative z-10 mx-auto max-w-xl text-center bg-white/95 rounded-2xl border border-amber-300 p-3 text-xs font-bold text-slate-700 space-y-2">
             <p>Chưa tải được dữ liệu. Nếu mở trong Zalo, hãy thử kết nối tương thích hoặc sao chép liên kết để mở bằng Chrome/Safari.</p>
             <button type="button" onclick="iproRetryConnection()" class="px-3 py-2 rounded-xl bg-sky-600 text-white">Thử lại (tương thích)</button>
@@ -2427,7 +2428,7 @@
     <!-- ========================================================================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, initializeFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, initializeFirestore, doc, getDoc, getDocFromServer, setDoc as firestoreSetDoc, onSnapshot, runTransaction as firestoreRunTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         const firebaseConfig = {
@@ -2437,6 +2438,30 @@
             storageBucket: "project-001-95a04.firebasestorage.app",
             messagingSenderId: "459741960386",
             appId: "1:459741960386:web:d81750f91b117b1eed035b"
+        };
+
+        // IPRO GUARD V3: an authorized Firebase UID + fresh protocol stamp on every client write.
+        const IPRO_WRITE_PROTOCOL = 20261216;
+        function stampWrite(data) {
+            const bytes = new Uint8Array(16);
+            crypto.getRandomValues(bytes);
+            const nonce = Array.from(bytes, b => b.toString(16).padStart(2,"0")).join("");
+            return { ...data, writeProtocol: IPRO_WRITE_PROTOCOL, writeNonce: nonce };
+        }
+        function setDoc(ref, data, ...args) {
+            return firestoreSetDoc(ref, stampWrite(data), ...args);
+        }
+        function runTransaction(database, work, ...args) {
+            return firestoreRunTransaction(database, tx => work({
+                get: (...a) => tx.get(...a),
+                set: (ref,data,...a) => tx.set(ref,stampWrite(data),...a),
+                update: (ref,data,...a) => tx.update(ref,stampWrite(data),...a)
+            }), ...args);
+        }
+        let iproDeviceUid = "";
+        window.iproShowDeviceUid = function() {
+            if (!iproDeviceUid) { alert("Firebase chưa cấp mã thiết bị. Hãy kiểm tra mạng rồi tải lại trang."); return; }
+            window.prompt("Mã UID thiết bị quản lý. Chỉ gửi riêng cho Admin để duyệt quyền.", iproDeviceUid);
         };
 
         const ADMIN_MASTER_HASH = "6cf3639815a45ffdcb8af7d3143f3a9021efedd86c4869452c96d7a45cba40e0";
@@ -3050,7 +3075,7 @@
             const cloud = ensureValidCoreState(JSON.parse(JSON.stringify(cloudObj)));
             const local = ensureValidCoreState(JSON.parse(JSON.stringify(localObj)));
 
-            const centerSet = new Set((local.centers || []).filter(cn => !deletedCenterNames.has(cn)));
+            const centerSet = new Set([...(cloud.centers || []),...(local.centers || [])].filter(cn => !deletedCenterNames.has(cn)));
 
             const mergedTeachersMap = new Map();
             (cloud.teachers || []).forEach(t => {
@@ -3182,7 +3207,7 @@
         }
         function parseMainStrict(raw) {
             const o = JSON.parse(raw);
-            if (!o || !Array.isArray(o.classes) || !Array.isArray(o.teachers) || !Array.isArray(o.dojoOnlyClasses)) throw new Error("MAIN_INVALID_SCHEMA");
+            if (!o || !Array.isArray(o.classes) || !Array.isArray(o.teachers) || !Array.isArray(o.dojoOnlyClasses) || !Array.isArray(o.centers)) throw new Error("MAIN_INVALID_SCHEMA");
             return o;
         }
         function parseArrayStrict(snap, label) {
@@ -3210,22 +3235,23 @@
                     const staffList = parseArrayStrict(staff, "STAFF");
                     // MAIN and STAFF must agree on credentials; use the dedicated account transaction for edits.
                     const staffById = new Map(staffList.map(t => [t.id,t]));
+                    if (staffList.length !== cloud.teachers.length || staffById.size !== staffList.length) throw new Error("STAFF_MAIN_CONFLICT");
                     for (const t of cloud.teachers) {
                         const st = staffById.get(t.id);
                         if (!st || st.password !== t.password || (st.displayName || "") !== (t.displayName || "")) throw new Error("STAFF_MAIN_CONFLICT");
                     }
-                    if (!hasCompleteMainMetadata(cloud) || academicOnlyMain) {
-                        if (!studentTarget) throw new Error("MAIN_METADATA_REQUIRED");
+                    if (studentTarget) {
                         const result=applyAcademicStudentPatch(cloud,local,studentTarget);
                         tx.update(mainDocRef,{payload:JSON.stringify(result),updatedAt:new Date().toISOString()});
                         return {academic:true, data:result};
                     }
+                    if (!hasCompleteMainMetadata(cloud) || academicOnlyMain) throw new Error("MAIN_METADATA_REQUIRED");
                     if (hasRealAcademicData(cloud) && isEmptyOrSkeletonOnlyState(local)) throw new Error("EMPTY_MAIN_BLOCKED");
                     const merged = mergeCoreStatesSafely(cloud, local);
                     // A local empty list never removes a live class. Only explicit deletion may do so.
                     const now = new Date().toISOString();
-                    tx.update(mainDocRef, { payload: corePayload(merged), updatedAt: now });
-                    tx.update(staffDocRef, { payload: JSON.stringify(merged.teachers), updatedAt: now });
+                    tx.update(mainDocRef, { payload: JSON.stringify({...cloud,...merged}), updatedAt: now });
+                    if (JSON.stringify(staffList) !== JSON.stringify(merged.teachers)) tx.update(staffDocRef, { payload: JSON.stringify(merged.teachers), updatedAt: now });
                     return {academic:false,data:merged};
                 });
                 if (committed.academic) {
@@ -3236,6 +3262,7 @@
                     return true;
                 }
                 const committedCore=committed.data;
+                applyManagementSchema(committedCore);
                 if (JSON.stringify(coreState) === expectedLocal) { coreState = committedCore; saveMainLocal(false); }
                 else { coreState = mergeCoreStatesSafely(committedCore, coreState); saveMainLocal(true); }
                 for (const dc of committedCore.dojoOnlyClasses || []) newDojoOnlyClassIds.delete(dc.id);
@@ -3437,6 +3464,7 @@
                     await withTimeoutPromise(auth.authStateReady(), 20000);
                     testUser = auth.currentUser || (await withTimeoutPromise(signInAnonymously(auth), 20000)).user;
                     if (!testUser?.uid) throw new Error("AUTH_NO_UID");
+                    iproDeviceUid = testUser.uid;
                     console.info("[Firebase] Phiên đăng nhập Firebase đã được khởi tạo.");
                 } catch (authErr) {
                     console.error("[Firebase] Đăng nhập ẩn danh thất bại:", authErr);
@@ -3493,7 +3521,7 @@
                 coreState = ensureValidCoreState(JSON.parse(JSON.stringify(cloudParsed)));
                 // Never overwrite server MAIN or account data on initial load.
                 const staffById = new Map(staffParsed.map(t=>[t.id,t]));
-                if (coreState.teachers.some(t=>!staffById.has(t.id) || staffById.get(t.id).password !== t.password || (staffById.get(t.id).displayName||"") !== (t.displayName||""))) {
+                if (staffParsed.length !== coreState.teachers.length || staffById.size !== staffParsed.length || coreState.teachers.some(t=>!staffById.has(t.id) || staffById.get(t.id).password !== t.password || (staffById.get(t.id).displayName||"") !== (t.displayName||""))) {
                     throw new Error("STAFF_MAIN_CONFLICT");
                 }
                 try {
@@ -4162,7 +4190,7 @@
             if (!currentClass || !st) return;
 
             hasUserEditedData = true;
-            if (academicOnlyMain && !hasUnsavedAutoChanges) academicEditTarget = academicTarget();
+            if (!hasUnsavedAutoChanges && !academicEditTarget) academicEditTarget = academicTarget();
             if (!activeSessionSnapshotBeforeEdit) {
                 activeSessionSnapshotBeforeEdit = createCoreSnapshot(coreState);
                 activeSessionStudentName = `${st.name} (Lớp ${currentClass.name})`;
@@ -8156,9 +8184,13 @@
             const cls = (coreState.classes || []).find(c => c.id === activeDojoClassId);
             const mainSt = (cls?.students || []).find(s => s.id === studentId);
             if (mainSt) {
-                mainSt.englishName = cleaned;
-                saveMainLocal(true);
-                syncMainToCloud(true).catch(() => {});
+                const before=academicServerBase?.classes.find(c=>c.id===cls.id)?.students.find(st=>st.id===studentId);
+                if (before) {
+                    const target={classId:cls.id,studentId,before:JSON.parse(JSON.stringify(before)),actor:currentSessionRole,teacherId:loggedInTeacherId};
+                    mainSt.englishName = cleaned;
+                    saveMainLocal(true);
+                    syncMainToCloud(true,false,target).catch(e=>{console.error(e);showToast("Tên tiếng Anh ở MAIN chưa được đồng bộ; kiểm tra lại hồ sơ học sinh.","⚠️");});
+                }
             }
 
             scheduleDojoClassSave(activeDojoClassId);
