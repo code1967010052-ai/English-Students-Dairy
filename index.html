@@ -1109,7 +1109,7 @@
             </div>
         </div>
 
-        <p class="relative z-10 text-center text-[10px] font-bold text-slate-500">iPro · Parent Fix 2026-12-15</p>
+        <p class="relative z-10 text-center text-[10px] font-bold text-slate-500">iPro · Parent Fix + MAIN Academic 2026-12-15</p>
         <div id="iproHomeConnectionHelp" class="hidden relative z-10 mx-auto max-w-xl text-center bg-white/95 rounded-2xl border border-amber-300 p-3 text-xs font-bold text-slate-700 space-y-2">
             <p>Chưa tải được dữ liệu. Nếu mở trong Zalo, hãy thử kết nối tương thích hoặc sao chép liên kết để mở bằng Chrome/Safari.</p>
             <button type="button" onclick="iproRetryConnection()" class="px-3 py-2 rounded-xl bg-sky-600 text-white">Thử lại (tương thích)</button>
@@ -3004,7 +3004,7 @@
 
         function saveMainLocal(pendingSync = false) {
             try {
-                localStorage.setItem(LOCAL_MAIN_KEY, JSON.stringify({
+                localStorage.setItem(academicOnlyMain ? LOCAL_MAIN_KEY + "_academic_only" : LOCAL_MAIN_KEY, JSON.stringify({
                     pendingSync: pendingSync,
                     updatedAt: new Date().toISOString(),
                     data: coreState
@@ -3133,6 +3133,53 @@
         }
 
         // IPRO SAFE SYNC 2026-12-15: fail closed; no write from a failed read.
+        let academicOnlyMain = false;
+        let academicServerBase = null;
+        function parseMainForManagement(raw) {
+            const o = JSON.parse(raw);
+            if (!o || typeof o !== "object" || !Array.isArray(o.classes) || !Array.isArray(o.teachers) || !o.teachers.length ||
+                !o.classes.every(c => c && typeof c.id === "string" && Array.isArray(c.students) && c.students.every(st => st && typeof st.id === "string" && typeof st.name === "string")) ||
+                !o.teachers.every(t => t && typeof t.id === "string" && typeof t.password === "string") ||
+                (Object.hasOwn(o,"dojoOnlyClasses") && !Array.isArray(o.dojoOnlyClasses)) ||
+                (Object.hasOwn(o,"centers") && !Array.isArray(o.centers))) throw new Error("MAIN_INVALID_SCHEMA");
+            return o;
+        }
+        function hasCompleteMainMetadata(o) {
+            return Array.isArray(o.centers) && Array.isArray(o.dojoOnlyClasses);
+        }
+        function applyManagementSchema(o) {
+            academicOnlyMain = !hasCompleteMainMetadata(o);
+            academicServerBase = JSON.parse(JSON.stringify(o));
+        }
+        function academicTarget() {
+            const c = academicServerBase?.classes.find(c=>c.id===activeStaffClassId);
+            const st = c?.students.find(st=>st.id===activeStaffStudentId);
+            return st ? {classId:c.id, studentId:st.id, before:JSON.parse(JSON.stringify(st)), actor:currentSessionRole, teacherId:loggedInTeacherId} : null;
+        }
+        function applyAcademicStudentPatch(live, local, target) {
+            if (!target) throw new Error("MAIN_METADATA_REQUIRED");
+            const cls=live.classes.find(c=>c.id===target.classId);
+            const st=cls?.students.find(s=>s.id===target.studentId);
+            const edited=local.classes.find(c=>c.id===target.classId)?.students.find(s=>s.id===target.studentId);
+            if (!st || !edited || !target.before) throw new Error("STUDENT_MISSING");
+            const t=live.teachers.find(t=>t.id===target.teacherId);
+            const allowed=target.actor==="admin" || (t && ((t.role==="teacher" && (t.assignedClassIds||[]).includes(cls.id)) || (["dept_head","foreign_teacher"].includes(t.role) && (t.assignedCenters||[]).includes(cls.centerName||live.centerName))));
+            if(!allowed) throw new Error("NO_CLASS_ACCESS");
+            const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+            // Only fields edited in the student form. Preserve all other fields and documents.
+            const keys=target.actor==="foreign_teacher" ? ["englishName","speaking"] : ["name","englishName","dob","curriculum","videoUrl","hideVocab","hideGrammar","hideListening","hideReading","hideWriting","hideAvg","testMode","testScore","avgScore","overallBadge","scores","fbAttitude","fbSkills","fbOrientation","customNotes","speaking"];
+            for(const k of keys) {
+                if(!Object.hasOwn(edited,k) || same(edited[k],target.before[k])) continue;
+                if(!same(st[k],target.before[k]) && !same(st[k],edited[k])) throw new Error("STUDENT_EDIT_CONFLICT");
+                st[k]=JSON.parse(JSON.stringify(edited[k]));
+            }
+            return live;
+        }
+        function requireCompleteMain() {
+            if (!academicOnlyMain) return true;
+            showToast("MAIN thiếu danh mục quản lý. Chỉ lưu hồ sơ học sinh; không thay đổi lớp riêng hoặc phân quyền.","⚠️");
+            return false;
+        }
         function parseMainStrict(raw) {
             const o = JSON.parse(raw);
             if (!o || !Array.isArray(o.classes) || !Array.isArray(o.teachers) || !Array.isArray(o.dojoOnlyClasses)) throw new Error("MAIN_INVALID_SCHEMA");
@@ -3148,7 +3195,7 @@
             return JSON.stringify({ centerName: o.centerName, centers: o.centers || [], teachers: o.teachers, classes: o.classes, dojoOnlyClasses: o.dojoOnlyClasses || [] });
         }
         let mainSyncQueue = Promise.resolve();
-        async function syncMainToCloud(forceBypassGuard = false, skipMergeForRestore = false) {
+        async function syncMainToCloud(forceBypassGuard = false, skipMergeForRestore = false, studentTarget = null) {
             if (!mainDocRef || !staffDocRef || !isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
             if (!forceBypassGuard && !hasUserEditedData) return false;
             if (skipMergeForRestore) throw new Error("USE_SAFE_RESTORE");
@@ -3159,7 +3206,7 @@
                     const m = await tx.get(mainDocRef);
                     const staff = await tx.get(staffDocRef);
                     if (!m.exists()) throw new Error("MAIN_MISSING");
-                    const cloud = parseMainStrict(m.data().payload);
+                    const cloud = parseMainForManagement(m.data().payload);
                     const staffList = parseArrayStrict(staff, "STAFF");
                     // MAIN and STAFF must agree on credentials; use the dedicated account transaction for edits.
                     const staffById = new Map(staffList.map(t => [t.id,t]));
@@ -3167,18 +3214,32 @@
                         const st = staffById.get(t.id);
                         if (!st || st.password !== t.password || (st.displayName || "") !== (t.displayName || "")) throw new Error("STAFF_MAIN_CONFLICT");
                     }
+                    if (!hasCompleteMainMetadata(cloud) || academicOnlyMain) {
+                        if (!studentTarget) throw new Error("MAIN_METADATA_REQUIRED");
+                        const result=applyAcademicStudentPatch(cloud,local,studentTarget);
+                        tx.update(mainDocRef,{payload:JSON.stringify(result),updatedAt:new Date().toISOString()});
+                        return {academic:true, data:result};
+                    }
                     if (hasRealAcademicData(cloud) && isEmptyOrSkeletonOnlyState(local)) throw new Error("EMPTY_MAIN_BLOCKED");
                     const merged = mergeCoreStatesSafely(cloud, local);
                     // A local empty list never removes a live class. Only explicit deletion may do so.
                     const now = new Date().toISOString();
                     tx.update(mainDocRef, { payload: corePayload(merged), updatedAt: now });
                     tx.update(staffDocRef, { payload: JSON.stringify(merged.teachers), updatedAt: now });
-                    return merged;
+                    return {academic:false,data:merged};
                 });
-                if (JSON.stringify(coreState) === expectedLocal) { coreState = committed; saveMainLocal(false); }
-                else { coreState = mergeCoreStatesSafely(committed, coreState); saveMainLocal(true); }
-                for (const dc of committed.dojoOnlyClasses || []) newDojoOnlyClassIds.delete(dc.id);
-                lastKnownCloudHasRealData = hasRealAcademicData(committed);
+                if (committed.academic) {
+                    applyManagementSchema(committed.data);
+                    // Do not overwrite the original local rescue or synthesize missing metadata on the server.
+                    if (JSON.stringify(coreState) === expectedLocal) coreState=ensureValidCoreState(JSON.parse(JSON.stringify(committed.data)));
+                    saveMainLocal(JSON.stringify(coreState)!==JSON.stringify(ensureValidCoreState(JSON.parse(JSON.stringify(committed.data)))));
+                    return true;
+                }
+                const committedCore=committed.data;
+                if (JSON.stringify(coreState) === expectedLocal) { coreState = committedCore; saveMainLocal(false); }
+                else { coreState = mergeCoreStatesSafely(committedCore, coreState); saveMainLocal(true); }
+                for (const dc of committedCore.dojoOnlyClasses || []) newDojoOnlyClassIds.delete(dc.id);
+                lastKnownCloudHasRealData = hasRealAcademicData(committedCore);
                 return true;
             };
             const job = mainSyncQueue.then(work);
@@ -3260,7 +3321,7 @@
 
             if (mainDocRef && auditDocRef && restoreDocRef) {
                 try {
-                    if (options.syncMain && !(await syncMainToCloud(true))) throw new Error("MAIN_NOT_SAVED");
+                    if (options.syncMain && !(await syncMainToCloud(true, false, options.studentTarget || null))) throw new Error("MAIN_NOT_SAVED");
                     if (options.syncAudit && !(await syncAuditToCloud())) throw new Error("AUDIT_NOT_SAVED");
                     if (options.syncRestore && !(await syncRestoreToCloud())) throw new Error("RESTORE_NOT_SAVED");
 
@@ -3401,7 +3462,7 @@
                 });
                 // Strict validation remains mandatory for staff access and any writes.
                 if (!mainSnap.exists()) throw new Error("MAIN_MISSING");
-                parseMainStrict(mainSnap.data()?.payload);
+                parseMainForManagement(mainSnap.data()?.payload);
                 const staffSnap = await withTimeoutPromise(getDocFromServer(staffDocRef), 25000);
 
                 // Các ngăn phụ (lịch sử, yêu cầu khôi phục, khóa) tải ngầm phía sau
@@ -3425,10 +3486,11 @@
                     .catch(() => {});
 
                 if (!mainSnap.exists()) throw new Error("MAIN_MISSING");
-                const cloudParsed = parseMainStrict(mainSnap.data().payload);
+                const cloudParsed = parseMainForManagement(mainSnap.data().payload);
+                applyManagementSchema(cloudParsed);
                 const staffParsed = parseArrayStrict(staffSnap,"STAFF");
                 lastKnownCloudHasRealData = hasRealAcademicData(cloudParsed);
-                coreState = ensureValidCoreState(cloudParsed);
+                coreState = ensureValidCoreState(JSON.parse(JSON.stringify(cloudParsed)));
                 // Never overwrite server MAIN or account data on initial load.
                 const staffById = new Map(staffParsed.map(t=>[t.id,t]));
                 if (coreState.teachers.some(t=>!staffById.has(t.id) || staffById.get(t.id).password !== t.password || (staffById.get(t.id).displayName||"") !== (t.displayName||""))) {
@@ -3458,8 +3520,18 @@
                         if (rawPayload === lastMainPayloadHash) return;
                         lastMainPayloadHash = rawPayload;
                         let incoming;
-                        try { incoming = parseMainStrict(rawPayload); } catch(e) { isInitialCloudSyncDone = false; isCloudConnected = false; updateCloudBadge("error","MAIN không hợp lệ; đã chặn đồng bộ quản lý. Tải lại sau khi dữ liệu được xác minh."); return; }
+                        try { incoming = parseMainForManagement(rawPayload); } catch(e) { isInitialCloudSyncDone = false; isCloudConnected = false; updateCloudBadge("error","MAIN không hợp lệ; đã chặn đồng bộ quản lý. Tải lại sau khi dữ liệu được xác minh."); return; }
                         if (incoming && Array.isArray(incoming.classes)) {
+                            if (academicOnlyMain || !hasCompleteMainMetadata(incoming)) {
+                                applyManagementSchema(incoming);
+                                if (!hasUnsavedAutoChanges && pendingCoreSyncCount===0 && recentlySavedTeacherIds.size===0) {
+                                    coreState=ensureValidCoreState(JSON.parse(JSON.stringify(incoming)));
+                                    saveMainLocal(false); refreshActiveViews();
+                                }
+                                updateCloudBadge("online", "☁️ Đã kết nối Firebase");
+                                return;
+                            }
+                            applyManagementSchema(incoming);
                             delete incoming.auditLogs;
                             delete incoming.restoreRequests;
                             lastKnownCloudHasRealData = hasRealAcademicData(incoming);
@@ -3540,7 +3612,7 @@
             if (!badge || !dot || !txt) return;
 
             const baseText = String(text || "").replace(/^☁️\s*/, "").trim();
-            const cleanText = status === "error" && parentReadState ? "Tra cứu phụ huynh sẵn sàng • Quản lý: " + baseText : baseText;
+            const cleanText = status === "error" && parentReadState ? "Tra cứu phụ huynh sẵn sàng • Quản lý: " + baseText : (status === "online" && academicOnlyMain ? "☁️ Đã kết nối • Lưu hồ sơ học sinh • Danh mục quản lý chưa đầy đủ" : baseText);
             txt.textContent = cleanText;
             iproConnectionLabel = cleanText;
             const homeHelp = $id("iproHomeConnectionHelp");
@@ -3655,6 +3727,7 @@
         }
 
         window.createNewCenterItem = async function() {
+            if (!requireCompleteMain()) return;
             if (!isAdminOrDeptHead()) return;
             const rawName = $id("newCenterNameInput")?.value.trim();
             if (!rawName) {
@@ -3684,6 +3757,7 @@
         };
 
         window.renameCenterItem = async function(oldName, newNameRaw) {
+            if (!requireCompleteMain()) return;
             if (!isAdminOrDeptHead()) return;
             const newName = String(newNameRaw || "").trim();
             if (!newName || newName === oldName) return;
@@ -3709,6 +3783,7 @@
         };
 
         window.deleteCenterItem = async function(centerNameToDelete) {
+            if (!requireCompleteMain()) return;
             if (!isAdminOrDeptHead()) return;
             const targetNorm = String(centerNameToDelete || "").trim();
             const classCount = (coreState.classes || []).filter(c => (c.centerName || "").trim() === targetNorm).length;
@@ -4087,6 +4162,7 @@
             if (!currentClass || !st) return;
 
             hasUserEditedData = true;
+            if (academicOnlyMain && !hasUnsavedAutoChanges) academicEditTarget = academicTarget();
             if (!activeSessionSnapshotBeforeEdit) {
                 activeSessionSnapshotBeforeEdit = createCoreSnapshot(coreState);
                 activeSessionStudentName = `${st.name} (Lớp ${currentClass.name})`;
@@ -4106,10 +4182,12 @@
             }, 90000);
         };
 
+        let academicEditTarget = null;
         async function executeSilentAutoSave() {
             clearTimeout(autoSaveDebounceTimer);
             if (!hasUnsavedAutoChanges || !hasUserEditedData) return;
 
+            const target = (academicEditTarget?.classId===activeStaffClassId && academicEditTarget?.studentId===activeStaffStudentId ? academicEditTarget : academicTarget());
             const updated = applyStudentEditorFieldsToMemory();
             if (!updated) return;
 
@@ -4120,8 +4198,9 @@
 
             if (mainDocRef) {
                 try {
-                    const pushed = await syncMainToCloud(false);
+                    const pushed = await syncMainToCloud(false, false, target);
                     if (pushed) {
+                        academicEditTarget = null;
                         isCloudConnected = true;
                         updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                         updateAutoSaveBadge("saved", isForeignTeacher() ? `✅ Saved at ${formatTimeOnly(new Date())}` : `✅ Đã tự động lưu lên mây lúc ${formatTimeOnly(new Date())}`);
@@ -4545,6 +4624,7 @@
         };
 
         window.registerIndependentTeacherAccount = async function() {
+            if (!requireCompleteMain()) return;
             if (!isInitialCloudSyncDone) { showToast("Chưa xác minh đủ dữ liệu quản lý từ Firebase. Không thể đăng nhập hoặc đăng ký lúc này.","⚠️"); return; }
             const name = $id("regTeacherNameInput")?.value.trim();
             const pass1 = $id("regTeacherPassInput")?.value.trim();
@@ -5931,6 +6011,7 @@
             const st = currentClass?.students.find(s => s.id === activeStaffStudentId);
             if (!currentClass || !st) return;
 
+            const target = (academicEditTarget?.classId===activeStaffClassId && academicEditTarget?.studentId===activeStaffStudentId ? academicEditTarget : academicTarget());
             const snapBefore = activeSessionSnapshotBeforeEdit || createCoreSnapshot(coreState);
             const updated = applyStudentEditorFieldsToMemory();
             if (!updated) return;
@@ -5942,8 +6023,10 @@
 
             const logged = recordAuditLog(`Lưu hồ sơ & ghi mốc lịch sử cho "${st.name}" (Lớp ${currentClass.name})`, snapBefore);
             renderStaffClassAndListOnly();
-            updateAutoSaveBadge("saved", isForeignTeacher() ? `✅ Saved at ${formatTimeOnly(new Date())}` : `✅ Đã lưu & ghi mốc lịch sử lúc ${formatTimeOnly(new Date())}`);
-            await persistAllSegments(!silent, isForeignTeacher() ? `Saved Speaking evaluation for ${st.englishName || st.name}!` : `Đã lưu hồ sơ của bé ${st.name}!`, { syncMain: true, syncAudit: logged, syncRestore: false });
+            updateAutoSaveBadge("saving", "🔄 Đang lưu lên Firebase...");
+            const ok = await persistAllSegments(!silent, isForeignTeacher() ? `Saved Speaking evaluation for ${st.englishName || st.name}!` : `Đã lưu hồ sơ của bé ${st.name}!`, { syncMain: true, syncAudit: logged, syncRestore: false, studentTarget: target });
+            if(ok) academicEditTarget=null;
+            updateAutoSaveBadge(ok?"saved":"error",ok?`✅ Đã lưu lên Firebase lúc ${formatTimeOnly(new Date())}`:"⚠️ Chưa lưu được lên Firebase; dữ liệu còn trên máy");
         };
 
         function parseNameAndEnglishName(rawNamePart) {
@@ -6716,6 +6799,7 @@
         };
 
         window.adminCreateNewTeacher = async function() {
+            if (!requireCompleteMain()) return;
             if (!isStaffElevated()) return;
             const name = $id("newTeacherNameInput")?.value.trim();
             const dob = $id("newTeacherDobInput")?.value.trim();
@@ -6763,6 +6847,7 @@
         };
 
         window.adminSaveTeacherAssignments = async function() {
+            if (!requireCompleteMain()) return;
             if (!isStaffElevated()) return;
             const teacher = coreState.teachers.find(t => t.id === adminEditingTeacherId);
             if (!teacher) return;
@@ -6821,6 +6906,7 @@
         };
 
         window.adminDeleteSelectedTeacher = function() {
+            if (!requireCompleteMain()) return;
             if (!isAdminOrDeptHead()) {
                 showToast("Bạn không có quyền xóa tài khoản giáo viên khác!", "🔒");
                 return;
@@ -7017,6 +7103,7 @@
             try {
                 const recovery={schemaVersion:"local-recovery",projectId:firebaseConfig.projectId,exportedAt:new Date().toISOString(),main:null,mainRescue:null,dojoPending:{}};
                 const raw=localStorage.getItem(LOCAL_MAIN_KEY); if(raw && JSON.parse(raw).pendingSync) recovery.main=JSON.parse(raw);
+                const academic=localStorage.getItem(LOCAL_MAIN_KEY+"_academic_only"); if(academic) recovery.academicOnly=JSON.parse(academic);
                 const rescued=localStorage.getItem(LOCAL_MAIN_KEY+"_rescue"); if(rescued) recovery.mainRescue=JSON.parse(rescued);
                 for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(DOJO_PENDING_PREFIX)){const id=k.slice(DOJO_PENDING_PREFIX.length); recovery.dojoPending[id]={marker:JSON.parse(localStorage.getItem(k)),data:JSON.parse(localStorage.getItem(DOJO_LOCAL_PREFIX+id)||"null")};}}
                 downloadBackup(recovery,"IPRO_Cuu_Ho_Cuc_Bo"); showToast("Đã xuất bản cứu hộ thiết bị; không ghi Firebase!","💾");
@@ -7429,6 +7516,7 @@
 
         // Tạo lớp tích điểm riêng (độc lập hoàn toàn với bảng nhập điểm)
         window.openCreateDojoOnlyClassModal = function() {
+            if (!requireCompleteMain()) return;
             if ($id("newDojoOnlyClassName")) $id("newDojoOnlyClassName").value = "";
             if ($id("newDojoOnlyClassNote")) $id("newDojoOnlyClassNote").value = "";
             $id("createDojoOnlyClassModal")?.classList.remove("hidden");
@@ -7440,6 +7528,7 @@
         };
 
         window.editCurrentDojoOnlyClass = async function() {
+            if (!requireCompleteMain()) return;
             const id = activeDojoClassId;
             const cls = (coreState.dojoOnlyClasses || []).find(c=>c.id===id);
             if (!cls || !(currentSessionRole === "admin" || cls.ownerTeacherId === loggedInTeacherId)) return;
@@ -7488,6 +7577,7 @@
         };
 
         window.confirmCreateDojoOnlyClass = async function() {
+            if (!requireCompleteMain()) return;
             const name = $id("newDojoOnlyClassName")?.value.trim();
             const note = $id("newDojoOnlyClassNote")?.value.trim();
             if (!name) {
@@ -7524,6 +7614,7 @@
         };
 
         window.confirmDeleteCurrentDojoOnlyClass = function() {
+            if (!requireCompleteMain()) return;
             const allDojo = getAccessibleDojoClasses();
             const cur = allDojo.find(c => c.id === activeDojoClassId);
             if (!cur || !cur.isDojoOnly || !(currentSessionRole === "admin" || cur.ownerTeacherId === loggedInTeacherId)) return;
@@ -7582,6 +7673,7 @@
         };
 
         window.openDojoClassPointsPortal = async function() {
+            if (!requireCompleteMain()) return;
             $id("homeView")?.classList.add("hidden");
             $id("parentView")?.classList.add("hidden");
             $id("staffDashboardView")?.classList.add("hidden");
