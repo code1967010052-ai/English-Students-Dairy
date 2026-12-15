@@ -877,7 +877,7 @@
             <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100">
                 <div>
                     <h3 class="text-xl font-black text-slate-900">💾 Dữ Liệu, Sao Lưu & Tối Ưu Bộ Nhớ</h3>
-                    <p class="text-xs text-slate-500 font-semibold">Dự án Firebase: <strong class="text-sky-700">project-001-95a04</strong> (Kiến trúc 3 ngăn tách biệt)</p>
+                    <p class="text-xs text-slate-500 font-semibold">Dự án Firebase: <strong class="text-sky-700">project-001-95a04</strong> (Bản bảo vệ dữ liệu 15/12/2026)</p>
                 </div>
                 <button type="button" onclick="closeAdminSystemModal()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-bold">✕</button>
             </div>
@@ -901,7 +901,7 @@
                 <div class="bg-emerald-50/80 p-4 rounded-2xl border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h4 class="text-sm font-black text-emerald-950">☁️ Đồng Bộ Ngay Lên Firebase</h4>
-                        <p class="text-xs text-emerald-800">Đẩy toàn bộ dữ liệu hiện tại (kể cả dữ liệu lưu tạm) lên đám mây</p>
+                        <p class="text-xs text-emerald-800">Đồng bộ các thay đổi hiện tại sau khi kiểm tra dữ liệu mới nhất trên máy chủ.</p>
                     </div>
                     <button type="button" onclick="forceSyncToCloud()" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs whitespace-nowrap">
                         Đồng bộ ngay
@@ -911,17 +911,21 @@
                 <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h4 class="text-sm font-black text-amber-950">💾 Tải File Sao Lưu (.json)</h4>
-                        <p class="text-xs text-amber-800">Lưu bản dự phòng toàn bộ điểm, nhận xét & lịch sử về máy</p>
+                        <p class="text-xs text-amber-800">Tải dữ liệu trên Firebase: MAIN, tài khoản, lịch sử, điểm tích lũy, linh vật và điểm danh của các lớp có liên kết. Giữ file riêng tư.</p>
                     </div>
                     <button type="button" onclick="exportDataAsJson()" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs whitespace-nowrap">
                         Tải file sao lưu
                     </button>
                 </div>
 
+                <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div><h4 class="text-sm font-black text-sky-950">🛟 Tải bản cứu hộ cục bộ</h4><p class="text-xs text-sky-800">Dữ liệu chưa đồng bộ trên thiết bị này. Không tự nạp đè lên Firebase.</p></div>
+                    <button type="button" onclick="exportLocalRecovery()" class="min-h-[44px] px-4 py-2 rounded-xl bg-sky-600 text-white font-extrabold text-xs">Tải bản cứu hộ</button>
+                </div>
                 <div class="bg-indigo-50/70 p-4 rounded-2xl border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h4 class="text-sm font-black text-indigo-950">📂 Nạp Lại Từ File Sao Lưu (.json)</h4>
-                        <p class="text-xs text-indigo-800">Khôi phục dữ liệu từ file JSON đã tải về trước đó</p>
+                        <p class="text-xs text-indigo-800">Khôi phục bổ sung các lớp, tài khoản, học sinh và document Dojo bị thiếu; giữ nguyên dữ liệu hiện có. Không quay lùi điểm hoặc mật khẩu; lịch sử cũ vẫn nằm trong file sao lưu.</p>
                     </div>
                     <label class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs cursor-pointer inline-flex items-center justify-center whitespace-nowrap">
                         Chọn file JSON
@@ -932,7 +936,7 @@
                 <div class="bg-rose-50/70 p-4 rounded-2xl border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h4 class="text-sm font-black text-rose-950">🔄 Khôi Phục Dữ Liệu Gốc</h4>
-                        <p class="text-xs text-rose-800">Đưa hệ thống về trạng thái chuẩn ban đầu</p>
+                        <p class="text-xs text-rose-800">Đã khóa trong bản bảo vệ dữ liệu; dùng bản sao lưu bổ sung khi cần.</p>
                     </div>
                     <button type="button" onclick="resetAllSystemData()" class="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs whitespace-nowrap">
                         Khôi phục gốc
@@ -1759,6 +1763,9 @@
                         <span id="lblDojoBtnReset">Thiết lập lại điểm</span>
                     </button>
 
+                    <button type="button" id="btnEditDojoOnlyClass" onclick="editCurrentDojoOnlyClass()" class="hidden min-h-[40px] px-4 py-1.5 rounded-full border-2 border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 font-extrabold text-xs sm:text-sm">
+                        ✏️ Sửa tên / thông tin lớp riêng
+                    </button>
                     <button type="button" id="btnDeleteDojoOnlyClass" onclick="confirmDeleteCurrentDojoOnlyClass()"
                         class="hidden min-h-[40px] px-4 py-1.5 rounded-full border-2 border-rose-300 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
                         <span>🗑️ Xóa lớp riêng này</span>
@@ -2408,7 +2415,7 @@
     <!-- ========================================================================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         const firebaseConfig = {
@@ -2765,6 +2772,7 @@
                 teachers: (stateObj?.teachers || []).map(t => ({
                     id: t.id,
                     name: t.name,
+                    displayName: t.displayName || "",
                     dob: t.dob,
                     password: t.password,
                     role: t.role,
@@ -2824,9 +2832,16 @@
             });
         }
 
+        // Fingerprints are for history deduplication only, never password security.
+        function compactAuditSignature(value) {
+            if (typeof value !== "string" || value.startsWith("sig-v2:")) return value;
+            let a=2166136261,b=2246822519;
+            for(let i=0;i<value.length;i++){const c=value.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,3266489917);}
+            return `sig-v2:${value.length}:${(a>>>0).toString(16)}:${(b>>>0).toString(16)}`;
+        }
         function enforceAuditLogsSizeGuard(logsArray) {
             if (!Array.isArray(logsArray)) return [];
-            let trimmed = logsArray.slice(0, 120);
+            let trimmed = logsArray.slice(0, 120).map(log=>({...log,preSignature:compactAuditSignature(log.preSignature),postSignature:compactAuditSignature(log.postSignature)}));
             let serialized = JSON.stringify(trimmed);
             while (trimmed.length > 1 && new TextEncoder().encode(serialized).length > 700 * 1024) {
                 trimmed.pop();
@@ -2881,7 +2896,7 @@
                 const sigAfter = computeCoreSignature(coreState);
 
                 if (sigBefore === sigAfter) return false;
-                if (auditLogs.length > 0 && auditLogs[0].postSignature === sigAfter) return false;
+                if (auditLogs.length > 0 && compactAuditSignature(auditLogs[0].postSignature) === compactAuditSignature(sigAfter)) return false;
 
                 const actor = getCurrentActorInfo();
                 const entry = {
@@ -2890,8 +2905,8 @@
                     actorName: actor.name,
                     actorRole: actor.roleLabel,
                     description: actionDescription,
-                    preSignature: sigBefore,
-                    postSignature: sigAfter,
+                    preSignature: compactAuditSignature(sigBefore),
+                    postSignature: compactAuditSignature(sigAfter),
                     snapshotBefore: snapshotBeforeJson
                 };
 
@@ -3015,6 +3030,7 @@
         }
         const deletedClassIds = new Set();
         const deletedDojoOnlyClassIds = new Set();
+        const newDojoOnlyClassIds = new Set();
         const deletedStudentIds = new Set();
         const deletedCenterNames = new Set();
 
@@ -3034,8 +3050,9 @@
                     const isBeingEdited = (t.id === adminEditingTeacherId && !$id("teacherManagerView")?.classList.contains("hidden"));
                     const isSelfChanged = (t.id === loggedInTeacherId);
                     const isRecentlySaved = recentlySavedTeacherIds.has(t.id);
-                    if (isBeingEdited || isSelfChanged || isRecentlySaved) {
-                        mergedTeachersMap.set(t.id, { ...mergedTeachersMap.get(t.id), ...t });
+                    if (isRecentlySaved) {
+                        const saved = mergedTeachersMap.get(t.id);
+                        mergedTeachersMap.set(t.id, { ...saved, ...t, password: saved.password, displayName: saved.displayName });
                     }
                 } else {
                     mergedTeachersMap.set(t.id, { ...t });
@@ -3091,7 +3108,7 @@
                 if (!deletedDojoOnlyClassIds.has(dc.id)) mergedDojoOnlyMap.set(dc.id, { ...dc });
             });
             (local.dojoOnlyClasses || []).forEach(dc => {
-                if (!deletedDojoOnlyClassIds.has(dc.id)) mergedDojoOnlyMap.set(dc.id, { ...dc });
+                if (!deletedDojoOnlyClassIds.has(dc.id) && newDojoOnlyClassIds.has(dc.id) && !mergedDojoOnlyMap.has(dc.id)) mergedDojoOnlyMap.set(dc.id, { ...dc });
             });
 
             return ensureValidCoreState({
@@ -3103,80 +3120,122 @@
             });
         }
 
+        // IPRO SAFE SYNC 2026-12-15: fail closed; no write from a failed read.
+        function parseMainStrict(raw) {
+            const o = JSON.parse(raw);
+            if (!o || !Array.isArray(o.classes) || !Array.isArray(o.teachers) || !Array.isArray(o.dojoOnlyClasses)) throw new Error("MAIN_INVALID_SCHEMA");
+            return o;
+        }
+        function parseArrayStrict(snap, label) {
+            if (!snap.exists() || typeof snap.data()?.payload !== "string") throw new Error(label + "_MISSING");
+            const v = JSON.parse(snap.data().payload);
+            if (!Array.isArray(v)) throw new Error(label + "_INVALID");
+            return v;
+        }
+        function corePayload(o) {
+            return JSON.stringify({ centerName: o.centerName, centers: o.centers || [], teachers: o.teachers, classes: o.classes, dojoOnlyClasses: o.dojoOnlyClasses || [] });
+        }
+        let mainSyncQueue = Promise.resolve();
         async function syncMainToCloud(forceBypassGuard = false, skipMergeForRestore = false) {
-            if (!mainDocRef) return false;
-            if (!forceBypassGuard && (!isInitialCloudSyncDone || !hasUserEditedData)) return false;
-
-            let latestCloudState = null;
-            try {
-                const freshSnap = await getDoc(mainDocRef);
-                if (freshSnap.exists() && freshSnap.data()?.payload) {
-                    const parsedCloud = JSON.parse(freshSnap.data().payload);
-                    if (parsedCloud && Array.isArray(parsedCloud.classes)) {
-                        latestCloudState = ensureValidCoreState(parsedCloud);
-                        if (hasRealAcademicData(latestCloudState)) lastKnownCloudHasRealData = true;
+            if (!mainDocRef || !staffDocRef || !isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
+            if (!forceBypassGuard && !hasUserEditedData) return false;
+            if (skipMergeForRestore) throw new Error("USE_SAFE_RESTORE");
+            const local = JSON.parse(JSON.stringify(coreState));
+            const expectedLocal = JSON.stringify(coreState);
+            const work = async () => {
+                const committed = await runTransaction(db, async tx => {
+                    const m = await tx.get(mainDocRef);
+                    const staff = await tx.get(staffDocRef);
+                    if (!m.exists()) throw new Error("MAIN_MISSING");
+                    const cloud = parseMainStrict(m.data().payload);
+                    const staffList = parseArrayStrict(staff, "STAFF");
+                    // MAIN and STAFF must agree on credentials; use the dedicated account transaction for edits.
+                    const staffById = new Map(staffList.map(t => [t.id,t]));
+                    for (const t of cloud.teachers) {
+                        const st = staffById.get(t.id);
+                        if (!st || st.password !== t.password || (st.displayName || "") !== (t.displayName || "")) throw new Error("STAFF_MAIN_CONFLICT");
                     }
-                }
-            } catch (readErr) {}
+                    if (hasRealAcademicData(cloud) && isEmptyOrSkeletonOnlyState(local)) throw new Error("EMPTY_MAIN_BLOCKED");
+                    const merged = mergeCoreStatesSafely(cloud, local);
+                    // A local empty list never removes a live class. Only explicit deletion may do so.
+                    const now = new Date().toISOString();
+                    tx.update(mainDocRef, { payload: corePayload(merged), updatedAt: now });
+                    tx.update(staffDocRef, { payload: JSON.stringify(merged.teachers), updatedAt: now });
+                    return merged;
+                });
+                if (JSON.stringify(coreState) === expectedLocal) { coreState = committed; saveMainLocal(false); }
+                else { coreState = mergeCoreStatesSafely(committed, coreState); saveMainLocal(true); }
+                for (const dc of committed.dojoOnlyClasses || []) newDojoOnlyClassIds.delete(dc.id);
+                lastKnownCloudHasRealData = hasRealAcademicData(committed);
+                return true;
+            };
+            const job = mainSyncQueue.then(work);
+            mainSyncQueue = job.catch(() => {});
+            return job;
+        }
 
-            if (!skipMergeForRestore && lastKnownCloudHasRealData && isEmptyOrSkeletonOnlyState(coreState)) {
-                showToast("Phát hiện gói dữ liệu rỗng — Hệ thống đã tự khóa không cho ghi đè lên Firebase!", "🛡️");
-                if (latestCloudState) {
-                    coreState = latestCloudState;
-                    saveMainLocal(false);
-                    refreshActiveViews();
-                }
-                return false;
-            }
-
-            if (latestCloudState && !skipMergeForRestore) {
-                coreState = mergeCoreStatesSafely(latestCloudState, coreState);
-            }
-
-            const cleanPayload = JSON.stringify({
-                centerName: coreState.centerName,
-                centers: coreState.centers || getAllCentersList(),
-                teachers: coreState.teachers,
-                classes: coreState.classes,
-                dojoOnlyClasses: coreState.dojoOnlyClasses || []
+        // Change exactly the requested account fields in both documents, never the class list.
+        async function updateAccountFieldsSafely(teacherId, changes, expectedPassword, action) {
+            if (!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
+            await mainSyncQueue;
+            const result = await runTransaction(db, async tx => {
+                const m = await tx.get(mainDocRef), st = await tx.get(staffDocRef);
+                if (!m.exists()) throw new Error("MAIN_MISSING");
+                const cloud = parseMainStrict(m.data().payload), staff = parseArrayStrict(st,"STAFF");
+                const a = cloud.teachers.find(t=>t.id===teacherId), b = staff.find(t=>t.id===teacherId);
+                if (!a || !b) throw new Error("TEACHER_MISSING");
+                if (a.password !== b.password || (a.displayName||"") !== (b.displayName||"")) throw new Error("STAFF_MAIN_CONFLICT");
+                if (expectedPassword !== undefined && a.password !== expectedPassword) throw new Error("PASSWORD_CHANGED");
+                const before = createCoreSnapshot(cloud);
+                Object.assign(a, changes); Object.assign(b, changes);
+                const now = new Date().toISOString();
+                tx.update(mainDocRef,{payload:JSON.stringify(cloud),updatedAt:now});
+                tx.update(staffDocRef,{payload:JSON.stringify(staff),updatedAt:now});
+                return {before, cloud};
             });
-            await setDoc(mainDocRef, {
-                payload: cleanPayload,
-                updatedAt: new Date().toISOString()
-            });
-            if (staffDocRef && Array.isArray(coreState.teachers)) {
-                try {
-                    await setDoc(staffDocRef, {
-                        payload: JSON.stringify(coreState.teachers),
-                        updatedAt: new Date().toISOString()
-                    });
-                } catch (e) {}
-            }
-            if (hasRealAcademicData(coreState)) lastKnownCloudHasRealData = true;
+            const t = coreState.teachers.find(t=>t.id===teacherId);
+            if (t) Object.assign(t, changes);
             saveMainLocal(false);
+            // Audit write is secondary; do not report a committed account edit as failed.
+            if (recordAuditLog(action, result.before)) {
+                try { await syncAuditToCloud(); } catch (e) { showToast("Đã lưu tài khoản; nhật ký chưa đồng bộ.","⚠️"); }
+            }
             return true;
         }
 
-        async function syncAuditToCloud() {
-            if (!auditDocRef) return false;
-            auditLogs = enforceAuditLogsSizeGuard(auditLogs);
-            await setDoc(auditDocRef, {
-                payload: JSON.stringify(auditLogs),
-                count: auditLogs.length,
-                updatedAt: new Date().toISOString()
-            });
-            saveAuditLocal(false);
-            return true;
+
+        function mergeAuditEntries(remote, local) {
+            const byId = new Map();
+            for (const x of [...remote,...local]) if (x?.id && !byId.has(x.id)) byId.set(x.id,x);
+            const order = x => Number(String(x.id).match(/^log-(\d+)/)?.[1]) || 0;
+            return enforceAuditLogsSizeGuard([...byId.values()].sort((a,b)=>order(b)-order(a)));
         }
+        async function syncAuditToCloud(cleanup = false) {
+            if (!auditDocRef || !isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
+            const local = auditLogs.slice();
+            auditLogs = await runTransaction(db, async tx => {
+                const snap=await tx.get(auditDocRef);
+                const remote=snap.exists()?parseArrayStrict(snap,"AUDIT"):[];
+                let merged=mergeAuditEntries(remote,local);
+                if(cleanup) {
+                    const signatures=new Set();
+                    merged=merged.filter(x=>{const k=x.postSignature||x.id;if(signatures.has(k))return false;signatures.add(k);return true;}).slice(0,30);
+                }
+                tx.set(auditDocRef,{payload:JSON.stringify(merged),count:merged.length,updatedAt:new Date().toISOString()},{merge:true});
+                return merged;
+            });
+            saveAuditLocal(false); return true;
+        }
+
 
         async function syncRestoreToCloud() {
-            if (!restoreDocRef) return false;
-            await setDoc(restoreDocRef, {
-                payload: JSON.stringify(restoreRequests),
-                updatedAt: new Date().toISOString()
-            });
-            saveRestoreLocal(false);
-            return true;
+            if(!restoreDocRef||!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
+            const local=restoreRequests.slice();
+            restoreRequests=await runTransaction(db,async tx=>{
+                const snap=await tx.get(restoreDocRef), remote=snap.exists()?parseArrayStrict(snap,"RESTORE"):[];
+                const map=new Map(remote.map(r=>[r.id,r]));for(const r of local)if(r?.id&&!map.has(r.id))map.set(r.id,r);
+                const rows=[...map.values()];tx.set(restoreDocRef,{payload:JSON.stringify(rows),updatedAt:new Date().toISOString()},{merge:true});return rows;
+            });saveRestoreLocal(false);return true;
         }
 
         let pendingCoreSyncCount = 0;
@@ -3189,11 +3248,9 @@
 
             if (mainDocRef && auditDocRef && restoreDocRef) {
                 try {
-                    const tasks = [];
-                    if (options.syncMain) tasks.push(syncMainToCloud(true));
-                    if (options.syncAudit) tasks.push(syncAuditToCloud());
-                    if (options.syncRestore) tasks.push(syncRestoreToCloud());
-                    await Promise.all(tasks);
+                    if (options.syncMain && !(await syncMainToCloud(true))) throw new Error("MAIN_NOT_SAVED");
+                    if (options.syncAudit && !(await syncAuditToCloud())) throw new Error("AUDIT_NOT_SAVED");
+                    if (options.syncRestore && !(await syncRestoreToCloud())) throw new Error("RESTORE_NOT_SAVED");
 
                     isCloudConnected = true;
                     updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
@@ -3209,19 +3266,20 @@
                 }
             }
 
-            if (showSuccessToast) showToast(customMsg, "✅");
+            if (showSuccessToast) showToast("Chưa kết nối Firebase; chưa đồng bộ dữ liệu.", "⚠️");
             if (options.syncMain) pendingCoreSyncCount = Math.max(0, pendingCoreSyncCount - 1);
             return false;
         }
 
         window.forceSyncToCloud = async function() {
-            const ok = await persistAllSegments(true, "Đã đồng bộ toàn bộ dữ liệu lên Đám mây!", {
-                syncMain: true,
-                syncAudit: true,
-                syncRestore: true
-            });
-            if (ok) updateFirebaseSegmentStats();
+            if (currentSessionRole !== "admin") return;
+            const pendingFlag = key => { try {return !!JSON.parse(localStorage.getItem(key)||"{}").pendingSync;}catch(e){return false;} };
+            const results=await flushDojoSyncIfPending();
+            const ok=await persistAllSegments(false,"",{syncMain:pendingFlag(LOCAL_MAIN_KEY)||hasUnsavedAutoChanges,syncAudit:pendingFlag(LOCAL_AUDIT_KEY),syncRestore:pendingFlag(LOCAL_RESTORE_KEY)});
+            if(ok && results.every(Boolean)) { updateFirebaseSegmentStats(); showToast("Đã đồng bộ các thay đổi đang chờ lưu!","☁️"); }
+            else showToast("Còn dữ liệu chưa đồng bộ; kiểm tra kết nối hoặc tải bản cứu hộ.","⚠️");
         };
+
 
         function withTimeoutPromise(promise, ms = 8000) {
             return Promise.race([
@@ -3256,7 +3314,7 @@
 
                 // Ưu tiên tải dữ liệu chính trước với giới hạn 8 giây để không bao giờ treo màn hình
                 const [mainSnap, staffSnap] = await withTimeoutPromise(
-                    Promise.all([getDoc(mainDocRef), getDoc(staffDocRef)]),
+                    Promise.all([getDocFromServer(mainDocRef), getDocFromServer(staffDocRef)]),
                     8000
                 );
 
@@ -3264,8 +3322,10 @@
                 Promise.all([getDoc(auditDocRef), getDoc(restoreDocRef), getDoc(lockDocRef)])
                     .then(([auditSnap, restoreSnap, lockSnap]) => {
                         if (auditSnap.exists() && auditSnap.data()?.payload) {
-                            auditLogs = enforceAuditLogsSizeGuard(JSON.parse(auditSnap.data().payload));
-                            saveAuditLocal(false);
+                            const remote = JSON.parse(auditSnap.data().payload);
+                            let pending=false;try{pending=!!JSON.parse(localStorage.getItem(LOCAL_AUDIT_KEY)||"{}").pendingSync;}catch(e){}
+                            auditLogs = pending ? mergeAuditEntries(remote,auditLogs) : enforceAuditLogsSizeGuard(remote);
+                            saveAuditLocal(pending);
                         }
                         if (restoreSnap.exists() && restoreSnap.data()?.payload) {
                             restoreRequests = JSON.parse(restoreSnap.data().payload) || [];
@@ -3278,56 +3338,24 @@
                     })
                     .catch(() => {});
 
-                const cloudExists = mainSnap.exists() && !!mainSnap.data()?.payload;
-                let cloudParsed = null;
-                if (cloudExists) {
-                    try { cloudParsed = JSON.parse(mainSnap.data().payload); } catch (e) {}
-                }
-
+                if (!mainSnap.exists()) throw new Error("MAIN_MISSING");
+                const cloudParsed = parseMainStrict(mainSnap.data().payload);
+                const staffParsed = parseArrayStrict(staffSnap,"STAFF");
                 lastKnownCloudHasRealData = hasRealAcademicData(cloudParsed);
-
-                if (cloudParsed && Array.isArray(cloudParsed.classes)) {
-                    let migratedLegacy = false;
-                    if (Array.isArray(cloudParsed.auditLogs) && cloudParsed.auditLogs.length > 0) {
-                        auditLogs = enforceAuditLogsSizeGuard(cloudParsed.auditLogs);
-                        delete cloudParsed.auditLogs;
-                        migratedLegacy = true;
-                    }
-                    if (Array.isArray(cloudParsed.restoreRequests) && cloudParsed.restoreRequests.length > 0) {
-                        restoreRequests = cloudParsed.restoreRequests;
-                        delete cloudParsed.restoreRequests;
-                        migratedLegacy = true;
-                    }
-                    coreState = ensureValidCoreState(cloudParsed);
-                    saveMainLocal(false);
-                    if (migratedLegacy) {
-                        isInitialCloudSyncDone = true;
-                        hasUserEditedData = true;
-                        await Promise.all([syncMainToCloud(true), syncAuditToCloud(), syncRestoreToCloud()]);
-                    }
-                } else if (!cloudExists) {
-                    await setDoc(mainDocRef, {
-                        payload: JSON.stringify({
-                            centerName: coreState.centerName,
-                            centers: coreState.centers || getAllCentersList(),
-                            teachers: coreState.teachers,
-                            classes: coreState.classes,
-                            dojoOnlyClasses: coreState.dojoOnlyClasses || []
-                        }),
-                        updatedAt: new Date().toISOString()
-                    });
-                    saveMainLocal(false);
+                coreState = ensureValidCoreState(cloudParsed);
+                // Never overwrite server MAIN or account data on initial load.
+                const staffById = new Map(staffParsed.map(t=>[t.id,t]));
+                if (coreState.teachers.some(t=>!staffById.has(t.id) || staffById.get(t.id).password !== t.password || (staffById.get(t.id).displayName||"") !== (t.displayName||""))) {
+                    throw new Error("STAFF_MAIN_CONFLICT");
                 }
-
-                if (staffSnap.exists() && staffSnap.data()?.payload) {
-                    try {
-                        const staffParsed = JSON.parse(staffSnap.data().payload);
-                        if (Array.isArray(staffParsed) && staffParsed.length > 0) {
-                            coreState.teachers = ensureValidCoreState({ ...coreState, teachers: staffParsed }).teachers;
-                            saveMainLocal(false);
-                        }
-                    } catch (e) {}
-                }
+                try {
+                    const raw = localStorage.getItem(LOCAL_MAIN_KEY);
+                    if (raw && JSON.parse(raw).pendingSync) {
+                        localStorage.setItem(LOCAL_MAIN_KEY + "_rescue", raw);
+                        showToast("Có MAIN lưu tạm trước đó; đã giữ bản cứu hộ trong máy, chưa ghi lên Firebase.","⚠️");
+                    }
+                } catch(e) { console.warn("Không lưu được bản cứu hộ MAIN",e); }
+                saveMainLocal(false);
 
                 isInitialCloudSyncDone = true;
                 updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
@@ -3335,13 +3363,15 @@
 
                 let lastMainPayloadHash = "";
                 onSnapshot(mainDocRef, (snapshot) => {
+                    if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
                     isCloudConnected = true;
                     updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                     if (snapshot.exists() && snapshot.data()?.payload) {
                         const rawPayload = snapshot.data().payload;
                         if (rawPayload === lastMainPayloadHash) return;
                         lastMainPayloadHash = rawPayload;
-                        const incoming = JSON.parse(rawPayload);
+                        let incoming;
+                        try { incoming = parseMainStrict(rawPayload); } catch(e) { updateCloudBadge("error","MAIN không hợp lệ; đã chặn đồng bộ"); return; }
                         if (incoming && Array.isArray(incoming.classes)) {
                             delete incoming.auditLogs;
                             delete incoming.restoreRequests;
@@ -3366,9 +3396,13 @@
                 });
 
                 onSnapshot(auditDocRef, (snapshot) => {
+                    if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
                     if (snapshot.exists() && snapshot.data()?.payload) {
-                        auditLogs = enforceAuditLogsSizeGuard(JSON.parse(snapshot.data().payload));
-                        saveAuditLocal(false);
+                        let pending = false;
+                        try { pending = !!JSON.parse(localStorage.getItem(LOCAL_AUDIT_KEY)||"{}").pendingSync; } catch(e) {}
+                        const remote = JSON.parse(snapshot.data().payload);
+                        auditLogs = pending ? mergeAuditEntries(remote,auditLogs) : enforceAuditLogsSizeGuard(remote);
+                        saveAuditLocal(pending);
                         if (!$id("auditLogModal")?.classList.contains("hidden")) renderAuditHistoryModal();
                     }
                 });
@@ -3390,7 +3424,7 @@
                 });
 
                 window.addEventListener("storage", (e) => {
-                    if (e.key === LOCAL_MAIN_KEY && e.newValue) {
+                    if (!isInitialCloudSyncDone && e.key === LOCAL_MAIN_KEY && e.newValue) {
                         try {
                             const wrapper = JSON.parse(e.newValue);
                             const dataObj = wrapper.data || wrapper;
@@ -4462,6 +4496,7 @@
         };
 
         window.verifyTeacherRoleLogin = async function() {
+            if (!isInitialCloudSyncDone) { showToast("Chưa xác minh tài khoản từ Firebase. Vui lòng kiểm tra mạng và tải lại trang.","⚠️"); return; }
             const rawUsername = ($id("loginTeacherUsernameInput")?.value || "").trim();
             const passInput = ($id("loginTeacherPassInput")?.value || "").trim();
             const errBox = $id("loginTeacherError");
@@ -5114,26 +5149,15 @@
                 }
             }
 
-            const snapBefore = createCoreSnapshot(coreState);
-            teacher.displayName = newDisplayName;
-            markTeacherRecentlySaved(teacher.id);
-            if (wantsPasswordChange) {
-                teacher.password = await sha256Hex(newPass);
-            }
+            try {
+                const changes = {displayName: newDisplayName};
+                if (wantsPasswordChange) changes.password = await sha256Hex(newPass);
+                await updateAccountFieldsSafely(teacher.id, changes, teacher.password,
+                    wantsPasswordChange ? "Nhân sự cập nhật tên hiển thị và mật khẩu" : "Nhân sự cập nhật tên hiển thị");
+                closeChangeOwnPassModal(); openStaffModeChoiceScreen();
+                showToast("Đã cập nhật tài khoản trên Firebase!", "✅");
+            } catch(e) { errBox.textContent = "Không thể cập nhật tài khoản. Kiểm tra kết nối hoặc tải lại trang."; errBox.classList.remove("hidden"); }
 
-            const logged = recordAuditLog(
-                wantsPasswordChange
-                    ? `Nhân sự "${teacher.name}" cập nhật thông tin & mật khẩu cá nhân`
-                    : `Nhân sự "${teacher.name}" cập nhật tên hiển thị cá nhân`,
-                snapBefore
-            );
-            closeChangeOwnPassModal();
-            openStaffModeChoiceScreen();
-            await persistAllSegments(
-                true,
-                wantsPasswordChange ? "Đã cập nhật tên hiển thị & mật khẩu cá nhân!" : "Đã cập nhật tên hiển thị cá nhân!",
-                { syncMain: true, syncAudit: logged, syncRestore: false }
-            );
         };
 
         window.selectStaffStudent = async function(studentId) {
@@ -6003,77 +6027,63 @@
             });
         };
 
+        // A historical MAIN snapshot contains no Dojo point data. Never roll back all MAIN on that basis.
+        async function restoreMissingFromAuditEntry(entry) {
+            if(currentSessionRole!=="admin" || !isInitialCloudSyncDone || !entry?.snapshotBefore) throw new Error("RESTORE_NOT_READY");
+            if(hasUnsavedAutoChanges || dojoDirtyClassIds.size || pendingCoreSyncCount) throw new Error("PENDING_CHANGES");
+            const incoming=JSON.parse(entry.snapshotBefore);
+            if(!Array.isArray(incoming.classes)||!Array.isArray(incoming.teachers)) throw new Error("SNAPSHOT_INVALID");
+            const backup=await collectServerBackup(); downloadBackup(backup,"IPRO_Truoc_Khoi_Phuc_Lich_Su");
+            await mainSyncQueue;
+            const result=await runTransaction(db,async tx=>{
+                const m=await tx.get(mainDocRef), st=await tx.get(staffDocRef);
+                if(!m.exists()) throw new Error("MAIN_MISSING");
+                const live=parseMainStrict(m.data().payload), staff=parseArrayStrict(st,"STAFF");
+                const privateRows=incoming.dojoOnlyClasses||[];
+                const found=await Promise.all(privateRows.map(async c=>({c,snap:await tx.get(doc(db,COLLECTION_NAME,`dojo_class_${c.id}`))})));
+                const safeIncoming={...incoming,dojoOnlyClasses:found.filter(x=>x.snap.exists()).map(x=>x.c)};
+                const merged=mergeBackupMissing(live,safeIncoming);
+                const ids=new Set(staff.map(t=>t.id));for(const t of merged.teachers)if(!ids.has(t.id)){staff.push(t);ids.add(t.id);}
+                const now=new Date().toISOString();tx.update(mainDocRef,{payload:JSON.stringify(merged),updatedAt:now});tx.update(staffDocRef,{payload:JSON.stringify(staff),updatedAt:now});
+                return merged;
+            });
+            coreState=ensureValidCoreState(result);saveMainLocal(false);refreshActiveViews();
+            return true;
+        }
         window.adminDirectRestoreFromLog = function(logId) {
             if (currentSessionRole !== "admin") return;
-            const entry = (auditLogs || []).find(l => l.id === logId);
-            if (!entry || !entry.snapshotBefore) return;
-
-            openConfirmModal(
-                "Khôi phục dữ liệu về mốc này?",
-                `Hệ thống sẽ đưa dữ liệu về trạng thái ngay trước thao tác: "${entry.description}" (${entry.timestamp}).`,
-                async () => {
-                    const snapBefore = createCoreSnapshot(coreState);
-                    const restoredObj = ensureValidCoreState(JSON.parse(entry.snapshotBefore));
-                    coreState = restoredObj;
-                    const logged = recordAuditLog(`Admin khôi phục dữ liệu về trước mốc [${entry.timestamp}]`, snapBefore);
-                    renderStaffDashboard();
-                    renderAuditHistoryModal();
-                    await persistAllSegments(true, "Đã khôi phục dữ liệu thành công!", {
-                        syncMain: true, syncAudit: logged, syncRestore: false
-                    });
-                }
-            );
-        };
-
-        window.adminHandleRestoreRequest = async function(reqId, decision) {
-            if (currentSessionRole !== "admin") return;
-            const req = (restoreRequests || []).find(r => r.id === reqId);
-            if (!req) return;
-
-            if (decision === "approve") {
-                const entry = (auditLogs || []).find(l => l.id === req.logId);
-                if (!entry || !entry.snapshotBefore) {
-                    showToast("Không còn dữ liệu bản chụp của mốc lịch sử này!", "⚠️");
-                    req.status = "rejected";
-                } else {
-                    const snapBefore = createCoreSnapshot(coreState);
-                    coreState = ensureValidCoreState(JSON.parse(entry.snapshotBefore));
-                    req.status = "approved";
-                    recordAuditLog(`Admin duyệt yêu cầu của ${req.requesterName}: khôi phục về [${entry.timestamp}]`, snapBefore);
-                    renderStaffDashboard();
-                }
-            } else {
-                req.status = "rejected";
-            }
-
-            updatePendingRestoreBadge();
-            renderAuditHistoryModal();
-            await persistAllSegments(true, decision === "approve" ? "Đã duyệt và khôi phục dữ liệu!" : "Đã từ chối yêu cầu khôi phục.", {
-                syncMain: decision === "approve", syncAudit: decision === "approve", syncRestore: true
+            const entry=(auditLogs||[]).find(l=>l.id===logId);
+            if(!entry?.snapshotBefore) return;
+            openConfirmModal("Khôi phục bổ sung từ mốc lịch sử?","Chỉ bổ sung dữ liệu còn thiếu và liên kết Dojo còn tồn tại. Không quay lùi điểm, mật khẩu hoặc quyền hiện có. Bản sao hiện tại sẽ được tải xuống trước.",async()=>{
+                try {await restoreMissingFromAuditEntry(entry);showToast("Đã khôi phục bổ sung từ lịch sử!","✅");}
+                catch(e){console.error(e);showToast("Chưa khôi phục; dữ liệu hiện có không bị thay thế.","⚠️");}
             });
+        };
+        window.adminHandleRestoreRequest = async function(reqId, decision) {
+            if(currentSessionRole!=="admin") return;
+            const req=(restoreRequests||[]).find(r=>r.id===reqId); if(!req) return;
+            if(decision==="approve") {
+                const entry=(auditLogs||[]).find(l=>l.id===req.logId);
+                if(!entry?.snapshotBefore){showToast("Không còn bản chụp của mốc lịch sử.","⚠️");return;}
+                if(!window.confirm("Chỉ khôi phục bổ sung dữ liệu bị thiếu; không ghi đè điểm hay thông tin đang có. Tiếp tục?"))return;
+                try { await restoreMissingFromAuditEntry(entry); } catch(e){console.error(e);showToast("Chưa khôi phục yêu cầu.","⚠️");return;}
+            }
+            try {
+                const next=await runTransaction(db,async tx=>{
+                    const snap=await tx.get(restoreDocRef), rows=parseArrayStrict(snap,"RESTORE");
+                    const row=rows.find(r=>r.id===reqId);if(!row)throw new Error("REQUEST_MISSING");
+                    row.status=decision==="approve"?"approved":"rejected";
+                    tx.update(restoreDocRef,{payload:JSON.stringify(rows),updatedAt:new Date().toISOString()});return rows;
+                });
+                restoreRequests=next;saveRestoreLocal(false);updatePendingRestoreBadge();renderAuditHistoryModal();
+                showToast(decision==="approve"?"Đã khôi phục bổ sung và duyệt yêu cầu!":"Đã từ chối yêu cầu!","✅");
+            }catch(e){console.error(e);showToast("Chưa cập nhật trạng thái yêu cầu.","⚠️");}
         };
 
         window.adminCleanupDuplicateAuditLogs = async function() {
             if (currentSessionRole !== "admin") return;
-            const beforeCount = auditLogs.length;
-            const beforeKB = getByteSizeKB(auditLogs);
-            const seenSigs = new Set();
-            const cleaned = [];
-
-            for (const item of auditLogs) {
-                const sig = item.postSignature || item.id;
-                if (!seenSigs.has(sig)) {
-                    seenSigs.add(sig);
-                    cleaned.push(item);
-                }
-            }
-            auditLogs = enforceAuditLogsSizeGuard(cleaned.slice(0, 30));
-            const afterKB = getByteSizeKB(auditLogs);
-            updateFirebaseSegmentStats();
-            renderAuditHistoryModal();
-            await persistAllSegments(true, `Đã dọn gọn lịch sử: ${beforeCount} → ${auditLogs.length} bản (${beforeKB} KB → ${afterKB} KB)!`, {
-                syncMain: false, syncAudit: true, syncRestore: false
-            });
+            try {const before=auditLogs.length; await syncAuditToCloud(true); updateFirebaseSegmentStats(); renderAuditHistoryModal(); showToast(`Đã dọn lịch sử: ${before} → ${auditLogs.length} bản!`,"✅");}
+            catch(e){console.error(e);showToast("Chưa dọn được lịch sử trên máy chủ.","⚠️");}
         };
 
         function renderAuditHistoryModal() {
@@ -6589,14 +6599,11 @@
                 "Khôi phục mật khẩu về ngày sinh?",
                 `Đặt lại mật khẩu đăng nhập của "${teacher.name}" về ngày sinh mặc định (${dobVal})? Sau khi đăng nhập, giáo viên có thể tự đổi lại mật khẩu riêng.`,
                 async () => {
-                    const snapBefore = createCoreSnapshot(coreState);
-                    teacher.dob = dobVal;
-                    teacher.password = await sha256Hex(normalizeDateDigits(dobVal) || dobVal);
-                    markTeacherRecentlySaved(teacher.id);
-                    const logged = recordAuditLog(`Khôi phục mật khẩu của "${teacher.name}" về ngày sinh mặc định`, snapBefore);
-                    await persistAllSegments(true, `Đã khôi phục mật khẩu của ${teacher.name} về ngày sinh (${dobVal})!`, {
-                        syncMain: true, syncAudit: logged, syncRestore: false
-                    });
+                    try {
+                        await updateAccountFieldsSafely(teacher.id, {dob:dobVal,password:await sha256Hex(normalizeDateDigits(dobVal)||dobVal)}, teacher.password, `Khôi phục mật khẩu của "${teacher.name}"`);
+                        showToast("Đã đặt lại mật khẩu tài khoản; không thay đổi danh sách lớp!", "✅");
+                    } catch(e) { showToast("Không thể đặt lại mật khẩu; dữ liệu chưa được cập nhật.", "⚠️"); console.error(e); }
+
                 }
             );
         };
@@ -6871,68 +6878,120 @@
 
         window.resetAllSystemData = function() {
             if (currentSessionRole !== "admin") return;
-            openConfirmModal(
-                "Khôi phục toàn bộ dữ liệu gốc?",
-                "Mọi chỉnh sửa sẽ quay về dữ liệu chuẩn ban đầu.",
-                async () => {
-                    const snapBefore = createCoreSnapshot(coreState);
-                    coreState = JSON.parse(JSON.stringify(initialCoreState));
-                    activeStaffClassId = coreState.classes[0]?.id || "";
-                    activeStaffStudentId = coreState.classes[0]?.students[0]?.id || "";
-                    const logged = recordAuditLog("Admin khôi phục toàn bộ hệ thống về dữ liệu gốc", snapBefore);
-                    closeAdminSystemModal();
-                    renderStaffDashboard();
-                    await persistAllSegments(true, "Đã khôi phục toàn bộ dữ liệu chuẩn!", { syncMain: true, syncAudit: logged, syncRestore: false });
-                }
-            );
+            showToast("Đã khóa khôi phục gốc để tránh mất dữ liệu đang sử dụng.","⚠️");
         };
 
-        window.exportDataAsJson = function() {
-            const bundle = {
-                exportedAt: new Date().toISOString(),
-                coreState: coreState,
-                auditLogs: auditLogs,
-                restoreRequests: restoreRequests
-            };
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(bundle, null, 2));
-            const a = document.createElement("a");
-            a.href = dataStr;
-            a.download = `Sao_Luu_IPRO_${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            showToast("Đã tải file sao lưu JSON về máy!", "💾");
+
+        // Backup from the server, never from a partial browser cache.
+        async function collectServerBackup() {
+            if (currentSessionRole !== "admin" || !isInitialCloudSyncDone) throw new Error("ADMIN_OR_CLOUD_REQUIRED");
+            const [m,st,a,r] = await Promise.all([mainDocRef,staffDocRef,auditDocRef,restoreDocRef].map(getDocFromServer));
+            if (!m.exists()) throw new Error("MAIN_MISSING");
+            const core = parseMainStrict(m.data().payload);
+            const staff = parseArrayStrict(st,"STAFF");
+            const ids = [...new Set([...core.classes,...core.dojoOnlyClasses].map(c=>c.id))];
+            const privateIds = new Set(core.dojoOnlyClasses.map(c=>c.id));
+            const dojoByClass = {}, missingDojoClassIds = [];
+            for (let i=0;i<ids.length;i+=10) {
+                await Promise.all(ids.slice(i,i+10).map(async id=>{
+                    const d = await getDocFromServer(doc(db,COLLECTION_NAME,`dojo_class_${id}`));
+                    if (!d.exists()) { missingDojoClassIds.push(id); return; }
+                    const data = JSON.parse(d.data().payload);
+                    if (!Array.isArray(data.students)) throw new Error("DOJO_INVALID:"+id);
+                    dojoByClass[id] = data;
+                }));
+            }
+            return {schemaVersion:2,projectId:firebaseConfig.projectId,exportedAt:new Date().toISOString(),coreState:core,staffAccounts:staff,
+                auditLogs:a.exists()?parseArrayStrict(a,"AUDIT"):[],restoreRequests:r.exists()?parseArrayStrict(r,"RESTORE"):[],dojoByClass,missingDojoClassIds,
+                missingPrivateClassIds:missingDojoClassIds.filter(id=>privateIds.has(id))};
+        }
+        function downloadBackup(bundle, prefix="Sao_Luu_IPRO") {
+            const url = URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json;charset=utf-8"}));
+            const a=document.createElement("a"); a.href=url; a.download=`${prefix}_${new Date().toISOString().replace(/[:.]/g,"-")}.json`;
+            document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+        }
+        window.exportLocalRecovery = function() {
+            if(currentSessionRole!=="admin") return;
+            try {
+                const recovery={schemaVersion:"local-recovery",projectId:firebaseConfig.projectId,exportedAt:new Date().toISOString(),main:null,mainRescue:null,dojoPending:{}};
+                const raw=localStorage.getItem(LOCAL_MAIN_KEY); if(raw && JSON.parse(raw).pendingSync) recovery.main=JSON.parse(raw);
+                const rescued=localStorage.getItem(LOCAL_MAIN_KEY+"_rescue"); if(rescued) recovery.mainRescue=JSON.parse(rescued);
+                for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(DOJO_PENDING_PREFIX)){const id=k.slice(DOJO_PENDING_PREFIX.length); recovery.dojoPending[id]={marker:JSON.parse(localStorage.getItem(k)),data:JSON.parse(localStorage.getItem(DOJO_LOCAL_PREFIX+id)||"null")};}}
+                downloadBackup(recovery,"IPRO_Cuu_Ho_Cuc_Bo"); showToast("Đã xuất bản cứu hộ thiết bị; không ghi Firebase!","💾");
+            } catch(e){console.error(e);showToast("Không xuất được bản cứu hộ cục bộ.","⚠️");}
+        };
+        window.exportDataAsJson = async function() {
+            try {
+                if (currentSessionRole!=="admin") return;
+                showToast("Đang đọc dữ liệu sao lưu từ Firebase…","☁️");
+                const bundle=await collectServerBackup();
+                downloadBackup(bundle);
+                const warnings = bundle.missingPrivateClassIds.length || dojoDirtyClassIds.size || hasUnsavedAutoChanges;
+                showToast(warnings ? `Đã xuất ${Object.keys(bundle.dojoByClass).length} lớp Dojo; có lớp thiếu hoặc thay đổi chưa lưu. Xem file.` : `Đã xuất ${Object.keys(bundle.dojoByClass).length} lớp Dojo và dữ liệu hệ thống!`,warnings?"⚠️":"💾");
+            } catch(e) { console.error(e); showToast("Sao lưu thất bại: chưa đọc đủ dữ liệu máy chủ.","⚠️"); }
         };
 
-        window.importDataFromJson = function(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    const incomingCore = parsed.coreState || parsed;
-                    if (!incomingCore || !Array.isArray(incomingCore.classes)) {
-                        showToast("File JSON không đúng định dạng của hệ thống!", "⚠️");
-                        return;
-                    }
-                    const snapBefore = createCoreSnapshot(coreState);
-                    delete incomingCore.auditLogs;
-                    delete incomingCore.restoreRequests;
-                    coreState = ensureValidCoreState(incomingCore);
-                    if (Array.isArray(parsed.auditLogs)) auditLogs = enforceAuditLogsSizeGuard(parsed.auditLogs);
-                    if (Array.isArray(parsed.restoreRequests)) restoreRequests = parsed.restoreRequests;
-                    recordAuditLog("Admin nạp dữ liệu từ file sao lưu JSON", snapBefore);
-                    updateFirebaseSegmentStats();
-                    renderStaffDashboard();
-                    await persistAllSegments(true, "Đã khôi phục dữ liệu từ file JSON và đồng bộ lên Firebase!", {
-                        syncMain: true, syncAudit: true, syncRestore: true
-                    });
-                } catch (err) {
-                    showToast("Không thể đọc file JSON này!", "⚠️");
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = "";
+        // Add missing records only. Older backups cannot erase newer data or resurrect old passwords.
+        function mergeBackupMissing(current, incoming) {
+            const result = JSON.parse(JSON.stringify(current));
+            const append = (target, source) => {const ids=new Set(target.map(x=>x.id)); for(const x of source||[]) if(x && typeof x.id==="string" && !ids.has(x.id)){target.push(x);ids.add(x.id);} };
+            append(result.teachers,incoming.teachers); append(result.dojoOnlyClasses,incoming.dojoOnlyClasses);
+            const byId=new Map(result.classes.map(c=>[c.id,c]));
+            for(const c of incoming.classes||[]) if(byId.has(c.id)) append(byId.get(c.id).students,c.students);
+            append(result.classes,incoming.classes);
+            result.centers=[...new Set([...(result.centers||[]),...(incoming.centers||[])])];
+            return result;
+        }
+        window.importDataFromJson = async function(event) {
+            const file=event.target.files?.[0]; event.target.value="";
+            if(!file || currentSessionRole!=="admin") return;
+            try {
+                const parsed=JSON.parse(await file.text()); const incoming=parsed.coreState||parsed;
+                if(!incoming || !Array.isArray(incoming.classes) || !Array.isArray(incoming.teachers) || (parsed.projectId && parsed.projectId!==firebaseConfig.projectId)) throw new Error("BACKUP_INVALID");
+                const incomingDojo=parsed.dojoByClass||{};
+                if(!incomingDojo || typeof incomingDojo!=="object" || Array.isArray(incomingDojo)) throw new Error("DOJO_INVALID");
+                if (incoming.dojoOnlyClasses!==undefined && !Array.isArray(incoming.dojoOnlyClasses)) throw new Error("BACKUP_INVALID");
+                const safeId = id=>typeof id==="string" && /^[A-Za-z0-9_-]{1,180}$/.test(id);
+                for(const c of [...incoming.classes,...(incoming.dojoOnlyClasses||[])]) if(!safeId(c?.id)||typeof c.name!=="string"||/[<>]/.test(c.name)) throw new Error("CLASS_INVALID");
+                for(const c of incoming.classes) if(!Array.isArray(c.students)||c.students.some(st=>!safeId(st?.id))) throw new Error("STUDENT_INVALID");
+                for(const t of incoming.teachers) if(!safeId(t?.id)||typeof t.name!=="string") throw new Error("TEACHER_INVALID");
+                const ids=new Set([...incoming.classes,...(incoming.dojoOnlyClasses||[])].map(c=>c.id));
+                for(const [id,d] of Object.entries(incomingDojo)) if(!ids.has(id)||!Array.isArray(d?.students)) throw new Error("DOJO_INVALID");
+                openConfirmModal("Khôi phục bổ sung từ bản sao lưu?", "Chỉ bổ sung dữ liệu bị thiếu. Không ghi đè điểm, mật khẩu hay lớp đã có. Bản sao lưu cũ không chứa Dojo sẽ không khôi phục được điểm tích lũy.", async()=>{
+                    try {
+                        if(currentSessionRole!=="admin" || !isInitialCloudSyncDone || hasUnsavedAutoChanges || dojoDirtyClassIds.size || pendingCoreSyncCount) throw new Error("PENDING_CHANGES");
+                        const before=await collectServerBackup(); downloadBackup(before,"IPRO_Truoc_Khoi_Phuc");
+                        const readIds=[...new Set([...Object.keys(incomingDojo),...(incoming.dojoOnlyClasses||[]).map(c=>c.id)])];
+                        const entries=readIds.map(id=>[id,incomingDojo[id]]);
+                        if(entries.length>400) throw new Error("BACKUP_TOO_MANY_CLASSES");
+                        const merged=await runTransaction(db,async tx=>{
+                            const m=await tx.get(mainDocRef), st=await tx.get(staffDocRef);
+                            if(!m.exists()) throw new Error("MAIN_MISSING");
+                            const live=parseMainStrict(m.data().payload), liveStaff=parseArrayStrict(st,"STAFF");
+                            const reads=await Promise.all(entries.map(async ([id,data])=>({id,data,ref:doc(db,COLLECTION_NAME,`dojo_class_${id}`)})).map(async x=>({...x,snap:await tx.get(x.ref)})));
+                            const presentIds=new Set(reads.filter(x=>x.snap.exists()||x.data).map(x=>x.id));
+                            const validIncoming={...incoming,dojoOnlyClasses:(incoming.dojoOnlyClasses||[]).filter(c=>presentIds.has(c.id))};
+                            const result=mergeBackupMissing(live,validIncoming);
+                            // Existing account records stay authoritative; add only missing IDs.
+                            const staffIds=new Set(liveStaff.map(t=>t.id));
+                            for(const t of result.teachers) if(!staffIds.has(t.id)){liveStaff.push(t);staffIds.add(t.id);}
+                            const stamp=new Date().toISOString();
+                            tx.update(mainDocRef,{payload:JSON.stringify(result),updatedAt:stamp});
+                            tx.update(staffDocRef,{payload:JSON.stringify(liveStaff),updatedAt:stamp});
+                            for(const x of reads) if(!x.snap.exists() && x.data) {
+                                const meta=result.dojoOnlyClasses.find(c=>c.id===x.id);
+                                tx.set(x.ref,{payload:JSON.stringify(x.data),updatedAt:stamp,...(meta?{classMeta:meta}:{})});
+                            }
+                            return result;
+                        });
+                        coreState=ensureValidCoreState(merged); saveMainLocal(false); refreshActiveViews();
+                        const missing=(incoming.dojoOnlyClasses||[]).filter(c=>!merged.dojoOnlyClasses.some(d=>d.id===c.id)).length;
+                        showToast(missing?`Đã bổ sung; bỏ qua ${missing} lớp riêng không có dữ liệu Dojo.`:"Đã khôi phục bổ sung; dữ liệu đang có được giữ nguyên!",missing?"⚠️":"✅");
+                    } catch(e) {console.error(e);showToast("Khôi phục chưa hoàn tất. Kiểm tra kết nối và dữ liệu đang chờ lưu.","⚠️");}
+                });
+            } catch(e) { console.error(e); showToast("File sao lưu không hợp lệ hoặc khác dự án.","⚠️"); }
         };
+
 
         window.addEventListener("beforeunload", () => {
             if (hasUnsavedAutoChanges) {
@@ -6945,6 +7004,7 @@
         // HỆ THỐNG ĐIỂM TÍCH LŨY GIỜ HỌC (LỌC A-Z + ÂM THANH CHỌN TẤT CẢ + LỚP RIÊNG)
         // =========================================================================
         const DOJO_LOCAL_PREFIX = "ipro_dojo_class_v1_";
+        const DOJO_PENDING_PREFIX = "ipro_dojo_pending_v2_";
         let dojoStoreByClass = {};
         let activeDojoCenterFilter = "ALL";
         let activeDojoClassId = "";
@@ -6958,6 +7018,8 @@
         let dojoSortMode = "default";
         let dojoSaveTimersByClass = {};
         let dojoDirtyClassIds = new Set();
+        const dojoCloudBase = new Map();
+        const dojoWrites = new Map();
         let dojoUnsubscribeActiveClass = null;
 
         const DOJO_SOUNDS = {
@@ -7081,11 +7143,14 @@
                         const parsed = JSON.parse(raw);
                         if (parsed && Array.isArray(parsed.students)) {
                             dojoStoreByClass[classId] = {
+                                ...parsed,
                                 hatchThreshold: Math.max(1, parseInt(parsed.hatchThreshold, 10) || 10),
                                 adultThreshold: Math.max((parseInt(parsed.hatchThreshold, 10) || 10) + 1, parseInt(parsed.adultThreshold, 10) || (parseInt(parsed.hatchThreshold, 10) || 10) * 2),
                                 students: parsed.students,
                                 attendance: parsed.attendance || {}
                             };
+                            const pending=localStorage.getItem(DOJO_PENDING_PREFIX+classId);
+                            if(pending) {const marker=JSON.parse(pending);dojoDirtyClassIds.add(classId);if(marker.hasBase) dojoCloudBase.set(classId,marker.base);}
                         }
                     }
                 } catch (e) {}
@@ -7134,6 +7199,7 @@
             if (!classId) return;
             saveDojoClassLocal(classId);
             dojoDirtyClassIds.add(classId);
+            try { localStorage.setItem(DOJO_PENDING_PREFIX+classId,JSON.stringify({hasBase:dojoCloudBase.has(classId),base:dojoCloudBase.get(classId)})); } catch(e) {}
 
             const badge = $id("dojoSyncStatusBadge");
             if (badge) badge.textContent = "⏳ Đang lưu điểm lớp...";
@@ -7146,45 +7212,73 @@
 
         async function pushDojoClassToFirebase(classId) {
             clearTimeout(dojoSaveTimersByClass[classId]);
+            if (dojoWrites.has(classId)) { await dojoWrites.get(classId); if (!dojoDirtyClassIds.has(classId)) return true; }
             const data = dojoStoreByClass[classId];
-            if (!data) return;
-            dojoDirtyClassIds.delete(classId);
-
-            if (!db) {
-                if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = "✅ Đã lưu trên máy";
-                return;
+            if (!data || !db || !isInitialCloudSyncDone || !dojoCloudBase.has(classId)) {
+                if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = "⚠️ Chưa xác minh dữ liệu lớp trên máy chủ; chưa ghi";
+                return false;
             }
-            try {
-                const classDojoRef = doc(db, COLLECTION_NAME, `dojo_class_${classId}`);
-                await setDoc(classDojoRef, {
-                    payload: JSON.stringify(data),
-                    updatedAt: new Date().toISOString()
-                });
-                if ($id("dojoSyncStatusBadge")) {
-                    $id("dojoSyncStatusBadge").textContent = `☁️ Đã lưu độc lập lúc ${formatTimeOnly(new Date())}`;
+            const payload = JSON.stringify(data), base = dojoCloudBase.get(classId);
+            const job = (async()=>{
+                try {
+                    await runTransaction(db, async tx=>{
+                        const ref = doc(db,COLLECTION_NAME,`dojo_class_${classId}`), snap = await tx.get(ref);
+                        const actual = snap.exists() ? snap.data().payload : null;
+                        if (actual !== base) throw new Error("DOJO_CONFLICT");
+                        const meta = (coreState.dojoOnlyClasses||[]).find(c=>c.id===classId);
+                        tx.set(ref,{payload,updatedAt:new Date().toISOString(),...(!snap.exists()&&meta?{classMeta:meta}:{})},{merge:true});
+                    });
+                    dojoCloudBase.set(classId,payload);
+                    if (JSON.stringify(dojoStoreByClass[classId])===payload) {
+                        dojoDirtyClassIds.delete(classId);
+                        try {localStorage.removeItem(DOJO_PENDING_PREFIX+classId);}catch(e){}
+                    } else {
+                        dojoDirtyClassIds.add(classId);
+                        try {localStorage.setItem(DOJO_PENDING_PREFIX+classId,JSON.stringify({hasBase:true,base:payload}));}catch(e){}
+                    }
+                    if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = `☁️ Đã lưu độc lập lúc ${formatTimeOnly(new Date())}`;
+                    return true;
+                } catch(err) {
+                    dojoDirtyClassIds.add(classId); saveDojoClassLocal(classId);
+                    if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = "⚠️ Chưa lưu lên mây; có thể xung đột dữ liệu";
+                    console.error(err); return false;
                 }
-            } catch (err) {
-                if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = "⚠️ Đã lưu tạm trên máy";
-            }
+            })();
+            dojoWrites.set(classId,job);
+            try { return await job; } finally { dojoWrites.delete(classId); }
         }
 
         function flushDojoSyncIfPending() {
-            Array.from(dojoDirtyClassIds).forEach(cid => { pushDojoClassToFirebase(cid); });
+            return Promise.all(Array.from(dojoDirtyClassIds).map(cid => pushDojoClassToFirebase(cid)));
         }
+
 
         async function loadAndSubscribeDojoClassFromCloud(classId) {
             if (!db || !classId) return;
+            if (activeDojoClassId===classId && $id("dojoActiveClassWorkspace")) $id("dojoActiveClassWorkspace").inert=true;
+            if (!dojoDirtyClassIds.has(classId)) dojoCloudBase.delete(classId);
             if (typeof dojoUnsubscribeActiveClass === "function") {
                 try { dojoUnsubscribeActiveClass(); } catch (e) {}
                 dojoUnsubscribeActiveClass = null;
             }
             const classDojoRef = doc(db, COLLECTION_NAME, `dojo_class_${classId}`);
             try {
-                const snap = await getDoc(classDojoRef);
+                const snap = await getDocFromServer(classDojoRef);
                 if (snap.exists() && snap.data()?.payload) {
                     const parsed = JSON.parse(snap.data().payload);
                     if (parsed && Array.isArray(parsed.students)) {
+                        if (dojoDirtyClassIds.has(classId)) {
+                            // A matching baseline may be retried; a conflict stays in local recovery storage.
+                            if (dojoCloudBase.has(classId) && dojoCloudBase.get(classId) === snap.data().payload) await pushDojoClassToFirebase(classId);
+                            else showToast("Lớp có thay đổi chưa đồng bộ và có thể xung đột. Tải bản cứu hộ trước khi tiếp tục.","⚠️");
+                            if (activeDojoClassId===classId && $id("dojoActiveClassWorkspace")) $id("dojoActiveClassWorkspace").inert=dojoDirtyClassIds.has(classId);
+                            if(dojoDirtyClassIds.has(classId)) return;
+                            // Read after successful retry; avoid installing the old snapshot.
+                            return loadAndSubscribeDojoClassFromCloud(classId);
+                        }
+                        dojoCloudBase.set(classId,snap.data().payload);
                         dojoStoreByClass[classId] = {
+                            ...parsed,
                             hatchThreshold: Math.max(1, parseInt(parsed.hatchThreshold, 10) || 10),
                             adultThreshold: Math.max((parseInt(parsed.hatchThreshold, 10) || 10) + 1, parseInt(parsed.adultThreshold, 10) || (parseInt(parsed.hatchThreshold, 10) || 10) * 2),
                             students: parsed.students,
@@ -7194,17 +7288,27 @@
                         renderDojoWorkspace();
                     }
                 } else {
-                    await pushDojoClassToFirebase(classId);
+                    if (dojoDirtyClassIds.has(classId)) {
+                        if(!snap.exists() && dojoCloudBase.has(classId) && dojoCloudBase.get(classId)===null && await pushDojoClassToFirebase(classId)) return loadAndSubscribeDojoClassFromCloud(classId);
+                        return;
+                    }
+                    dojoCloudBase.set(classId,null);
+                    // Do not create an empty replacement for a missing restored private class.
+                    if ((coreState.dojoOnlyClasses||[]).some(c=>c.id===classId)) { dojoCloudBase.delete(classId); showToast("Thiếu document lớp riêng; không tự tạo dữ liệu rỗng.","⚠️"); }
                 }
-            } catch (e) {}
+            } catch (e) { console.error(e); showToast("Không đọc được dữ liệu lớp từ Firebase; chưa cho ghi.","⚠️"); }
 
+            if (activeDojoClassId !== classId) return;
+            if ($id("dojoActiveClassWorkspace")) $id("dojoActiveClassWorkspace").inert=!dojoCloudBase.has(classId);
             dojoUnsubscribeActiveClass = onSnapshot(classDojoRef, (snap) => {
-                if (dojoDirtyClassIds.has(classId)) return;
+                if (snap.metadata.fromCache || snap.metadata.hasPendingWrites || dojoDirtyClassIds.has(classId) || dojoWrites.has(classId)) return;
                 if (snap.exists() && snap.data()?.payload) {
                     try {
                         const incoming = JSON.parse(snap.data().payload);
                         if (incoming && Array.isArray(incoming.students)) {
+                            dojoCloudBase.set(classId,snap.data().payload);
                             dojoStoreByClass[classId] = {
+                                ...incoming,
                                 hatchThreshold: Math.max(1, parseInt(incoming.hatchThreshold, 10) || 10),
                                 adultThreshold: Math.max((parseInt(incoming.hatchThreshold, 10) || 10) + 1, parseInt(incoming.adultThreshold, 10) || (parseInt(incoming.hatchThreshold, 10) || 10) * 2),
                                 students: incoming.students,
@@ -7212,6 +7316,7 @@
                             };
                             saveDojoClassLocal(classId);
                             if (!$id("dojoClassPointsView")?.classList.contains("hidden") && activeDojoClassId === classId) {
+                                if ($id("dojoActiveClassWorkspace")) $id("dojoActiveClassWorkspace").inert=false;
                                 renderDojoWorkspace();
                             }
                         }
@@ -7232,6 +7337,54 @@
             $id("createDojoOnlyClassModal")?.classList.add("hidden");
         };
 
+        window.editCurrentDojoOnlyClass = async function() {
+            const id = activeDojoClassId;
+            const cls = (coreState.dojoOnlyClasses || []).find(c=>c.id===id);
+            if (!cls || !(currentSessionRole === "admin" || cls.ownerTeacherId === loggedInTeacherId)) return;
+            const name = window.prompt("Tên lớp tích điểm riêng:", cls.name);
+            if (name === null || !name.trim()) return;
+            // Names are rendered in existing HTML templates; disallow markup.
+            if (/[<>&]/.test(name) || name.trim().length > 100) { showToast("Tên lớp không hợp lệ (tối đa 100 ký tự, không dùng < > &).","⚠️"); return; }
+            const note = window.prompt("Ghi chú / giáo trình:", cls.curriculum || "Lớp tích điểm riêng");
+            if (note === null) return;
+            if (/[<>&]/.test(note) || note.length > 200) { showToast("Ghi chú không hợp lệ.","⚠️"); return; }
+            let owner = cls.ownerTeacherId;
+            if (currentSessionRole === "admin" && window.confirm("Có chuyển chủ sở hữu lớp này sang giáo viên khác không?")) {
+                const options = (coreState.teachers || []).map((t,i)=>`${i+1}. ${t.name}`).join("\n");
+                const v = window.prompt("Nhập 0 để chọn Admin hoặc số thứ tự giáo viên:\n0. Admin\n"+options, "0");
+                if (v === null) return;
+                const i = Number(v); if (!/^\d+$/.test(v.trim()) || !Number.isInteger(i) || i<0 || i>coreState.teachers.length) { showToast("Chủ sở hữu không hợp lệ.","⚠️"); return; }
+                owner = i===0 ? "admin" : coreState.teachers[i-1].id;
+            }
+            try {
+                if (!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
+                if (dojoDirtyClassIds.has(id)) { if (!(await pushDojoClassToFirebase(id))) throw new Error("DOJO_NOT_SAVED"); }
+                await mainSyncQueue;
+                const updated = await runTransaction(db, async tx=>{
+                    const m = await tx.get(mainDocRef);
+                    const ref = doc(db,COLLECTION_NAME,`dojo_class_${id}`), d = await tx.get(ref);
+                    if (!m.exists() || !d.exists()) throw new Error("CLASS_MISSING");
+                    const cloud = parseMainStrict(m.data().payload), row = cloud.dojoOnlyClasses.find(c=>c.id===id);
+                    if (!row || !(currentSessionRole === "admin" || row.ownerTeacherId === loggedInTeacherId)) throw new Error("NO_CLASS_ACCESS");
+                    if (owner !== "admin" && !cloud.teachers.some(t=>t.id===owner)) throw new Error("OWNER_MISSING");
+                    const payload = JSON.parse(d.data().payload);
+                    if (!Array.isArray(payload.students)) throw new Error("DOJO_INVALID");
+                    const before=createCoreSnapshot(cloud);
+                    Object.assign(row,{name:name.trim(),curriculum:note.trim()||"Lớp tích điểm riêng",ownerTeacherId:owner});
+                    const stamp = new Date().toISOString();
+                    tx.update(mainDocRef,{payload:JSON.stringify(cloud),updatedAt:stamp});
+                    // Metadata is independent of points, attendance and creature state.
+                    tx.update(ref,{classMeta:row});
+                    return {row,before};
+                });
+                const target = coreState.dojoOnlyClasses.find(c=>c.id===id); if(target) Object.assign(target,updated.row);
+                saveMainLocal(false); populateDojoCenterFilterSelect(); renderDojoHorizontalClasses();
+                if ($id("dojoExportClassInput")) { $id("dojoExportClassInput").value=updated.row.name; }
+                renderDojoWorkspace(); showToast("Đã lưu thông tin lớp; giữ nguyên điểm và ID!","✅");
+                if(recordAuditLog("Cập nhật thông tin lớp tích điểm riêng",updated.before)) {try{await syncAuditToCloud();}catch(e){console.warn(e);}}
+            } catch(e) { console.error(e); showToast("Không thể lưu tên lớp; kiểm tra Firebase và thử lại.","⚠️"); }
+        };
+
         window.confirmCreateDojoOnlyClass = async function() {
             const name = $id("newDojoOnlyClassName")?.value.trim();
             const note = $id("newDojoOnlyClassNote")?.value.trim();
@@ -7247,6 +7400,7 @@
                 ownerTeacherId: currentSessionRole === "admin" ? "admin" : (loggedInTeacherId || "guest")
             };
             coreState.dojoOnlyClasses.push(newDojoCls);
+            newDojoOnlyClassIds.add(newDojoCls.id);
             activeDojoCenterFilter = "ALL";
             activeDojoClassId = newDojoCls.id;
 
@@ -7256,15 +7410,21 @@
             getOrInitDojoClassData(activeDojoClassId);
             renderDojoWorkspace();
 
-            await persistAllSegments(false, "", { syncMain: true, syncAudit: false, syncRestore: false });
-            await pushDojoClassToFirebase(activeDojoClassId);
-            showToast(`Đã tạo lớp tích điểm riêng "${name}"!`, "🥚");
+            const saved = await persistAllSegments(false, "", { syncMain: true, syncAudit: false, syncRestore: false });
+            if (!saved) { showToast("Chưa tạo lớp trên Firebase. Không lưu dữ liệu lớp.", "⚠️"); return; }
+            dojoCloudBase.set(newDojoCls.id, null);
+            dojoDirtyClassIds.add(newDojoCls.id);saveDojoClassLocal(newDojoCls.id);
+            try{localStorage.setItem(DOJO_PENDING_PREFIX+newDojoCls.id,JSON.stringify({hasBase:true,base:null}));}catch(e){}
+            if (await pushDojoClassToFirebase(newDojoCls.id)) {
+                await loadAndSubscribeDojoClassFromCloud(newDojoCls.id);
+                showToast(`Đã tạo lớp tích điểm riêng "${name}"!`, "🥚");
+            }
         };
 
         window.confirmDeleteCurrentDojoOnlyClass = function() {
             const allDojo = getAccessibleDojoClasses();
             const cur = allDojo.find(c => c.id === activeDojoClassId);
-            if (!cur || !cur.isDojoOnly) return;
+            if (!cur || !cur.isDojoOnly || !(currentSessionRole === "admin" || cur.ownerTeacherId === loggedInTeacherId)) return;
 
             openConfirmModal(
                 "Xóa lớp tích điểm riêng?",
@@ -7368,7 +7528,8 @@
         };
 
         window.selectDojoClassCard = async function(classId) {
-            if (!classId || classId === activeDojoClassId) return;
+            if (!classId) return;
+            if (classId===activeDojoClassId) { await loadAndSubscribeDojoClassFromCloud(classId); return; }
             flushDojoSyncIfPending();
             activeDojoClassId = classId;
             dojoMultiSelectMode = false;
@@ -7429,7 +7590,8 @@
             if ($id("dojoCenterBannerTitle")) {
                 $id("dojoCenterBannerTitle").textContent = activeCls?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO";
             }
-            $id("btnDeleteDojoOnlyClass")?.classList.toggle("hidden", !activeCls?.isDojoOnly);
+            $id("btnDeleteDojoOnlyClass")?.classList.toggle("hidden", !activeCls?.isDojoOnly || !(currentSessionRole === "admin" || activeCls.ownerTeacherId === loggedInTeacherId));
+            $id("btnEditDojoOnlyClass")?.classList.toggle("hidden", !activeCls?.isDojoOnly || !(currentSessionRole === "admin" || activeCls.ownerTeacherId === loggedInTeacherId));
 
             rowEl.innerHTML = filtered.map(cls => {
                 const isSelected = cls.id === activeDojoClassId;
@@ -7464,7 +7626,7 @@
 
         function renderDojoWorkspace() {
             const accessible = getAccessibleDojoClasses();
-            if (!activeDojoClassId || accessible.length === 0) return;
+            if (!activeDojoClassId || !accessible.some(c=>c.id===activeDojoClassId)) return;
 
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
@@ -8763,6 +8925,7 @@
         }
 
         async function restoreTabStaffSession() {
+            if (!isInitialCloudSyncDone) return;
             let remembered;
             try {
                 const raw = sessionStorage.getItem(TAB_STAFF_SESSION_KEY);
