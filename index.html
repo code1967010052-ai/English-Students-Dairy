@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>[App] Nhật Ký Hành Trình Chinh Phục Tiếng Anh</title>
-    <meta name="ipro-build" content="2026-12-15-dojo-owner-v2">
     <!-- Logo hiển thị trên tab trình duyệt -->
     <link rel="icon" type="image/png" href="./favicon.png?v=3">
     <link rel="shortcut icon" type="image/png" href="./favicon.png?v=3">
@@ -307,53 +306,6 @@
                 <div class="pt-2 flex gap-2">
                     <button type="button" onclick="closeCreateDojoOnlyClassModal()" class="flex-1 min-h-[46px] py-2.5 rounded-xl bg-slate-100 font-bold text-sm text-slate-700">Hủy</button>
                     <button type="button" onclick="confirmCreateDojoOnlyClass()" class="flex-1 min-h-[46px] py-2.5 rounded-xl cta-btn-green text-white font-black text-sm">✨ Tạo Lớp Riêng</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================================= -->
-    <!-- MODAL SỬA LỚP TÍCH ĐIỂM RIÊNG (HIỆN GIỮA MÀN HÌNH + TÌM/CHỌN GV A-Z)      -->
-    <!-- ========================================================================= -->
-    <div id="editDojoOnlyClassModal" class="fixed inset-0 z-[9945] hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-sky-300 space-y-4 my-auto">
-            <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
-                <div>
-                    <span class="text-[11px] font-black uppercase text-sky-600">Chỉnh sửa thông tin lớp riêng</span>
-                    <h3 class="font-display text-xl font-black text-[#0B2259]">✏️ Sửa Lớp Tích Điểm Riêng</h3>
-                </div>
-                <button type="button" onclick="closeEditDojoOnlyClassModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-bold">✕</button>
-            </div>
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Tên lớp tích điểm riêng *</label>
-                    <input type="text" id="editDojoOnlyClassNameInput" maxlength="100"
-                        onkeydown="if(event.key==='Enter') confirmEditDojoOnlyClass()"
-                        class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none font-bold text-slate-900">
-                </div>
-                <div>
-                    <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Ghi chú / Giáo trình</label>
-                    <input type="text" id="editDojoOnlyClassNoteInput" maxlength="200"
-                        onkeydown="if(event.key==='Enter') confirmEditDojoOnlyClass()"
-                        class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 focus:border-sky-500 focus:outline-none font-bold text-slate-900">
-                </div>
-                <div id="editDojoOnlyOwnerPickerBox" class="hidden space-y-2 pt-1 border-t border-slate-100">
-                    <label class="block text-xs font-extrabold uppercase text-purple-900">👤 Chủ sở hữu lớp (Gõ tên để tìm, để trống hiện A–Z)</label>
-                    <div class="relative">
-                        <input type="text" id="editDojoOnlyOwnerSearchInput" autocomplete="off"
-                            onfocus="renderDojoOnlyOwnerDropdown(true)"
-                            oninput="onDojoOnlyOwnerSearchInput()"
-                            placeholder="Gõ tên giáo viên hoặc Admin để lọc..."
-                            class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none bg-purple-50/40 focus:bg-white font-bold text-sm text-slate-900">
-                        <div id="editDojoOnlyOwnerDropdown" class="mt-1.5 bg-white rounded-2xl border-2 border-purple-200 max-h-48 overflow-y-auto divide-y divide-slate-100 shadow-inner"></div>
-                    </div>
-                    <div class="text-xs font-extrabold text-purple-900 bg-purple-50 px-3 py-2 rounded-xl border border-purple-200">
-                        Đang chọn: <span id="editDojoOnlyOwnerSelectedLabel" class="font-black">Admin</span>
-                    </div>
-                </div>
-                <div class="pt-2 flex gap-2">
-                    <button type="button" onclick="closeEditDojoOnlyClassModal()" class="flex-1 min-h-[46px] py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm text-slate-700">Hủy</button>
-                    <button type="button" id="btnConfirmEditDojoOnlyClass" onclick="confirmEditDojoOnlyClass()" class="flex-1 min-h-[46px] py-2.5 rounded-xl cta-btn-blue text-white font-black text-sm">💾 Lưu thay đổi</button>
                 </div>
             </div>
         </div>
@@ -1157,6 +1109,12 @@
             </div>
         </div>
 
+        <p class="relative z-10 text-center text-[10px] font-bold text-slate-500">iPro · Parent Fix 2026-12-15</p>
+        <div id="iproHomeConnectionHelp" class="hidden relative z-10 mx-auto max-w-xl text-center bg-white/95 rounded-2xl border border-amber-300 p-3 text-xs font-bold text-slate-700 space-y-2">
+            <p>Chưa tải được dữ liệu. Nếu mở trong Zalo, hãy thử kết nối tương thích hoặc sao chép liên kết để mở bằng Chrome/Safari.</p>
+            <button type="button" onclick="iproRetryConnection()" class="px-3 py-2 rounded-xl bg-sky-600 text-white">Thử lại (tương thích)</button>
+            <button type="button" onclick="iproCopyLink()" class="px-3 py-2 rounded-xl bg-slate-100">Sao chép liên kết</button>
+        </div>
         <div class="relative z-10 my-auto py-4 sm:py-6 w-full max-w-[1060px] mx-auto space-y-6 sm:space-y-7">
             <div class="flex flex-col items-center text-center space-y-4">
                 <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-7">
@@ -1306,6 +1264,12 @@
             </button>
         </div>
 
+        <div id="iproParentConnectionHelp" class="hidden mx-auto max-w-xl bg-amber-50 rounded-2xl border border-amber-300 p-3 text-sm text-amber-900 font-bold space-y-2">
+            <p id="iproParentConnectionText"></p>
+            <p>Chưa thể tra cứu kết quả. Hãy thử lại hoặc mở liên kết bằng Chrome/Safari.</p>
+            <button type="button" onclick="iproRetryConnection()" class="px-3 py-2 rounded-xl bg-sky-600 text-white">Thử lại (tương thích)</button>
+            <button type="button" onclick="iproCopyLink()" class="px-3 py-2 rounded-xl bg-white">Sao chép liên kết</button>
+        </div>
         <div id="parentLoginBox" class="hero-card-blue rounded-[30px] p-6 sm:p-8 max-w-xl mx-auto space-y-5">
             <div class="text-center space-y-2">
                 <img src="./favicon.png?v=3" alt="Logo" class="w-16 h-16 object-contain mx-auto drop-shadow-md">
@@ -1745,22 +1709,6 @@
             <div id="dojoHorizontalClassesRow" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pt-1 max-h-64 overflow-y-auto pr-1"></div>
         </div>
 
-        <!-- iPro class management: separate from point workspace -->
-        <div id="dojoPrivateManageBar" class="hidden bg-white/95 rounded-[24px] p-4 border-2 border-sky-200 soft-shadow space-y-2">
-            <div class="flex flex-wrap items-center gap-2 justify-between">
-                <div class="min-w-0"><div class="text-sm font-black text-sky-900">⚙️ Quản lý lớp tích điểm riêng · V2</div><div id="dojoPrivateOwnerHint" class="text-xs font-bold text-slate-600"></div></div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" id="btnEditDojoOnlyClass" onclick="editCurrentDojoOnlyClass()" class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 font-extrabold text-xs sm:text-sm disabled:opacity-40 disabled:cursor-not-allowed">
-                        ✏️ Sửa tên / thông tin lớp riêng
-                    </button>
-                    <button type="button" id="btnDeleteDojoOnlyClass" onclick="confirmDeleteCurrentDojoOnlyClass()"
-                        class="min-h-[40px] px-4 py-1.5 rounded-full border-2 border-rose-300 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
-                        <span>🗑️ Xóa lớp riêng này</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
         <div id="dojoNoClassNotice" class="hidden bg-white/95 rounded-[28px] p-8 border-2 border-amber-200 text-center space-y-3 soft-shadow">
             <div class="text-3xl">🏫</div>
             <h4 class="font-display text-xl font-extrabold text-[#0B2259]">Chưa có lớp học nào ở mục này</h4>
@@ -1827,6 +1775,13 @@
                         <span id="lblDojoBtnReset">Thiết lập lại điểm</span>
                     </button>
 
+                    <button type="button" id="btnEditDojoOnlyClass" onclick="editCurrentDojoOnlyClass()" class="hidden min-h-[40px] px-4 py-1.5 rounded-full border-2 border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 font-extrabold text-xs sm:text-sm">
+                        ✏️ Sửa tên / thông tin lớp riêng
+                    </button>
+                    <button type="button" id="btnDeleteDojoOnlyClass" onclick="confirmDeleteCurrentDojoOnlyClass()"
+                        class="hidden min-h-[40px] px-4 py-1.5 rounded-full border-2 border-rose-300 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all">
+                        <span>🗑️ Xóa lớp riêng này</span>
+                    </button>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold pt-0.5">
@@ -2472,7 +2427,7 @@
     <!-- ========================================================================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, initializeFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         const firebaseConfig = {
@@ -3345,17 +3300,81 @@
             ]);
         }
 
+        // IPRO WebView diagnostics: do not relax Rules or write during initialization.
+        const iproZaloWebView = /zalo/i.test(navigator.userAgent || "");
+        const iproCompatTransport = iproZaloWebView || new URLSearchParams(location.search).get("ipro_transport") === "poll";
+        let iproConnectionLabel = "Đang tải dữ liệu từ máy chủ…";
+        // IPRO PARENT READ V3: independent read-only snapshot, never used for saving MAIN.
+        let parentReadState = null;
+        let parentReadError = "Đang tải dữ liệu học tập từ máy chủ…";
+        function parseParentMain(raw) {
+            if (typeof raw !== "string") throw new Error("MAIN_MISSING");
+            const o = JSON.parse(raw);
+            if (!o || !Array.isArray(o.classes) || !o.classes.every(c => c && typeof c.id === "string" && Array.isArray(c.students) && c.students.every(st => st && typeof st.id === "string" && typeof st.name === "string"))) {
+                throw new Error("PARENT_CLASSES_INVALID");
+            }
+            // Only the academic portion is retained here. No teacher or Dojo metadata is synthesized.
+            return {centerName: typeof o.centerName === "string" ? o.centerName : "", classes: o.classes};
+        }
+        function refreshParentReadUI() {
+            const help = $id("iproParentConnectionHelp"), info = $id("iproParentConnectionText");
+            if (help) help.classList.toggle("hidden", !!parentReadState);
+            if (info) info.textContent = parentReadError;
+            if (!$id("parentView")?.classList.contains("hidden")) {
+                if (!$id("parentLoginBox")?.classList.contains("hidden")) onParentDobInput();
+                else if (parentReadState && parentReadState.classes.find(c => c.id === selectedParentClassId)?.students.some(st => st.id === selectedParentStudentId)) renderParentReportCard();
+                else resetParentLookup();
+            }
+        }
+        function receiveParentMain(snap) {
+            try {
+                if (!snap.exists()) throw new Error("MAIN_MISSING");
+                parentReadState = parseParentMain(snap.data()?.payload);
+                parentReadError = "";
+            } catch (err) {
+                parentReadState = null;
+                parentReadError = iproConnectionError(err);
+            }
+            refreshParentReadUI();
+        }
+        window.iproCopyLink = async function() {
+            const url = new URL(location.href);
+            url.searchParams.delete("ipro_transport");
+            try { await navigator.clipboard.writeText(url.href); showToast("Đã sao chép liên kết. Mở Chrome/Safari và dán liên kết.", "✅"); }
+            catch(e) { window.prompt("Sao chép liên kết này rồi mở Chrome hoặc Safari:", url.href); }
+        };
+        window.iproRetryConnection = function() {
+            if (isInitialCloudSyncDone || currentSessionRole) { showToast("Hãy lưu công việc trước khi tải lại trang.", "⚠️"); return; }
+            const url = new URL(location.href); url.searchParams.set("ipro_transport", "poll"); location.assign(url.href);
+        };
+        function iproConnectionError(err) {
+            const r = String(err?.code || err?.message || "unknown");
+            if (r.includes("permission-denied")) return "Firebase từ chối quyền đọc [permission-denied]";
+            if (r.includes("STAFF_MAIN_CONFLICT")) return "Dữ liệu tài khoản MAIN/STAFF không khớp [STAFF_MAIN_CONFLICT]";
+            if (r.includes("MAIN_MISSING")) return "Thiếu dữ liệu MAIN [MAIN_MISSING]";
+            if (r.includes("PARENT_CLASSES_INVALID")) return "Dữ liệu lớp học chưa hợp lệ [PARENT_CLASSES_INVALID]";
+            if (r.includes("MAIN_INVALID_SCHEMA")) return "Cấu trúc MAIN không hợp lệ [MAIN_INVALID_SCHEMA]";
+            if (r.includes("STAFF_MISSING")) return "Thiếu dữ liệu STAFF [STAFF_MISSING]";
+            if (r.includes("STAFF_INVALID")) return "Cấu trúc STAFF không hợp lệ [STAFF_INVALID]";
+            if (r.includes("FIREBASE_TIMEOUT")) return "Máy chủ phản hồi quá chậm [TIMEOUT]";
+            if (r.includes("AUTH:")) { const code = r.match(/auth\/[a-z0-9-]+/i)?.[0] || "AUTH_FAILED"; return "Xác thực Firebase thất bại ["+code+"]"; }
+            if (r.includes("unavailable")) return "Không kết nối được máy chủ [unavailable]";
+            if (err instanceof SyntaxError) return "Dữ liệu máy chủ không đọc được [INVALID_JSON]";
+            return "Không kết nối được Firebase ["+(/^[a-z0-9_/-]{1,60}$/i.test(r)?r:"UNKNOWN")+"]";
+        }
         async function initRealtimeFirebase() {
             updateCloudBadge("loading", "🔄 Đang đồng bộ Firebase...");
             try {
                 const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
+                db = iproCompatTransport ? initializeFirestore(app, { experimentalForceLongPolling: true, experimentalAutoDetectLongPolling: false }) : getFirestore(app);
 
                 // Chờ Firebase Auth cấp UID trước khi truy cập các tài liệu Firestore.
                 const auth = getAuth(app);
                 let testUser;
                 try {
-                    testUser = auth.currentUser || (await withTimeoutPromise(signInAnonymously(auth), 12000)).user;
+                    // Wait for the existing Firebase session before requesting a new anonymous UID.
+                    await withTimeoutPromise(auth.authStateReady(), 20000);
+                    testUser = auth.currentUser || (await withTimeoutPromise(signInAnonymously(auth), 20000)).user;
                     if (!testUser?.uid) throw new Error("AUTH_NO_UID");
                     console.info("[Firebase] Phiên đăng nhập Firebase đã được khởi tạo.");
                 } catch (authErr) {
@@ -3370,10 +3389,20 @@
                 lockDocRef = doc(db, COLLECTION_NAME, "edit_lock_v1");
 
                 // Ưu tiên tải dữ liệu chính trước với giới hạn 8 giây để không bao giờ treo màn hình
-                const [mainSnap, staffSnap] = await withTimeoutPromise(
-                    Promise.all([getDocFromServer(mainDocRef), getDocFromServer(staffDocRef)]),
-                    8000
-                );
+                const mainSnap = await withTimeoutPromise(getDocFromServer(mainDocRef), 25000);
+                // Academic read is independent of STAFF and optional MAIN metadata.
+                receiveParentMain(mainSnap);
+                onSnapshot(mainDocRef, {includeMetadataChanges:true}, (snapshot) => {
+                    if (!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) receiveParentMain(snapshot);
+                }, (err) => {
+                    parentReadState = null;
+                    parentReadError = iproConnectionError(err);
+                    refreshParentReadUI();
+                });
+                // Strict validation remains mandatory for staff access and any writes.
+                if (!mainSnap.exists()) throw new Error("MAIN_MISSING");
+                parseMainStrict(mainSnap.data()?.payload);
+                const staffSnap = await withTimeoutPromise(getDocFromServer(staffDocRef), 25000);
 
                 // Các ngăn phụ (lịch sử, yêu cầu khôi phục, khóa) tải ngầm phía sau
                 Promise.all([getDoc(auditDocRef), getDoc(restoreDocRef), getDoc(lockDocRef)])
@@ -3415,6 +3444,7 @@
                 saveMainLocal(false);
 
                 isInitialCloudSyncDone = true;
+                isCloudConnected = true;
                 updateCloudBadge("online", "☁️ Đã kết nối Firebase • Cần kiểm tra phân quyền");
                 refreshActiveViews();
 
@@ -3428,7 +3458,7 @@
                         if (rawPayload === lastMainPayloadHash) return;
                         lastMainPayloadHash = rawPayload;
                         let incoming;
-                        try { incoming = parseMainStrict(rawPayload); } catch(e) { updateCloudBadge("error","MAIN không hợp lệ; đã chặn đồng bộ"); return; }
+                        try { incoming = parseMainStrict(rawPayload); } catch(e) { isInitialCloudSyncDone = false; isCloudConnected = false; updateCloudBadge("error","MAIN không hợp lệ; đã chặn đồng bộ quản lý. Tải lại sau khi dữ liệu được xác minh."); return; }
                         if (incoming && Array.isArray(incoming.classes)) {
                             delete incoming.auditLogs;
                             delete incoming.restoreRequests;
@@ -3495,14 +3525,11 @@
 
             } catch (err) {
                 isCloudConnected = false;
-                const reason = String(err?.code || err?.message || "unknown");
                 console.error("[Firebase] Không thể đồng bộ:", err);
-                const label = reason.includes("permission-denied") ? "❌ Firebase Rules từ chối quyền"
-                    : reason.includes("AUTH:") ? "❌ Lỗi Firebase Authentication"
-                    : reason.includes("FIREBASE_TIMEOUT") ? "❌ Firebase phản hồi quá chậm"
-                    : reason.includes("not-found") ? "❌ Chưa tạo Firestore Database"
-                    : "❌ Firebase chưa kết nối (mở F12 → Console)";
-                updateCloudBadge("error", label);
+                isInitialCloudSyncDone = false;
+                if (!parentReadState && parentReadError.startsWith("Đang tải")) parentReadError = iproConnectionError(err);
+                updateCloudBadge("error", iproConnectionError(err));
+                refreshParentReadUI();
             }
         }
 
@@ -3512,8 +3539,15 @@
             const txt = $id("cloudStatusText");
             if (!badge || !dot || !txt) return;
 
-            const cleanText = String(text || "").replace(/^☁️\s*/, "").trim();
+            const baseText = String(text || "").replace(/^☁️\s*/, "").trim();
+            const cleanText = status === "error" && parentReadState ? "Tra cứu phụ huynh sẵn sàng • Quản lý: " + baseText : baseText;
             txt.textContent = cleanText;
+            iproConnectionLabel = cleanText;
+            const homeHelp = $id("iproHomeConnectionHelp");
+            if (homeHelp) homeHelp.classList.toggle("hidden", status !== "error" || !!parentReadState);
+            const parentHelp = $id("iproParentConnectionHelp");
+            if (parentHelp) parentHelp.classList.toggle("hidden", !!parentReadState || status === "loading");
+            const info = $id("iproParentConnectionText"); if (info) info.textContent = parentReadError;
             if (status === "online") {
                 badge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E8FFF4]/95 border border-[#6EE7B7] text-xs sm:text-[13px] font-extrabold text-[#064E3B] shadow-[0_4px_14px_rgba(16,185,129,0.16)] backdrop-blur-sm";
                 dot.className = "w-5 h-5 rounded-full bg-[#10B981] text-white inline-flex items-center justify-center shrink-0 shadow-xs";
@@ -3712,6 +3746,7 @@
             $id("staffDashboardView")?.classList.add("hidden");
             $id("parentView")?.classList.remove("hidden");
             resetParentLookup();
+            refreshParentReadUI();
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
@@ -3720,10 +3755,10 @@
             const term = removeAccents(searchText).replace(/\s+/g, " ").trim();
             if (term.length < 2) return [];
             const results = [];
-            (coreState.classes || []).forEach(cls => (cls.students || []).forEach(st => {
+            (parentReadState?.classes || []).forEach(cls => (cls.students || []).forEach(st => {
                 const searchable = removeAccents(`${st.name || ""} ${st.englishName || ""}`);
                 if (searchable.includes(term)) results.push({classId:cls.id,studentId:st.id,studentName:st.name,
-                    className:cls.name,centerName:cls.centerName || coreState.centerName || "Trung tâm"});
+                    className:cls.name,centerName:cls.centerName || parentReadState?.centerName || "Trung tâm"});
             }));
             return results.sort((a,b)=>a.studentName.localeCompare(b.studentName,"vi")).slice(0,60);
         }
@@ -3762,6 +3797,13 @@
             const query = $id("parentDobInput")?.value.trim() || "";
             $id("clearParentDobBtn")?.classList.toggle("hidden", query.length === 0);
             $id("parentLoginError")?.classList.add("hidden");
+            if (!parentReadState) {
+                $id("parentDobMatchedSection")?.classList.add("hidden");
+                $id("parentSelectedInfoCard")?.classList.add("hidden");
+                selectedParentClassId=""; selectedParentStudentId="";
+                $id("parentDobHintText").textContent = "Chưa tải được dữ liệu máy chủ. " + parentReadError;
+                return;
+            }
             const matches = findParentStudentsByName(query);
             const panel = $id("parentDobMatchedSection"), list=$id("parentDobMatchedList");
             if (query.length < 2) {
@@ -3799,13 +3841,13 @@
         };
         window.clearParentSelectedStudentOnly = function(){selectedParentClassId="";selectedParentStudentId="";onParentDobInput();};
         function updateParentConfirmedInfoCard() {
-            const cls=(coreState.classes||[]).find(c=>c.id===selectedParentClassId);
+            const cls=(parentReadState?.classes||[]).find(c=>c.id===selectedParentClassId);
             const st=cls?.students.find(s=>s.id===selectedParentStudentId);
             const card=$id("parentSelectedInfoCard");
             if(!st||!cls){card?.classList.add("hidden");return;}
             $id("parentConfirmedStudentName").textContent=st.englishName?`${st.name} (${st.englishName})`:st.name;
             $id("parentConfirmedClassName").textContent=cls.name;
-            $id("parentConfirmedCenterName").textContent=cls.centerName||coreState.centerName||"Trung tâm";
+            $id("parentConfirmedCenterName").textContent=cls.centerName||parentReadState?.centerName||"Trung tâm";
             card?.classList.remove("hidden");
         }
         window.clearParentDobAndSelection = function() {
@@ -3821,12 +3863,13 @@
         window.verifyParentAccess = function() {
             const err=$id("parentLoginError"),errText=$id("parentLoginErrorText");
             err?.classList.add("hidden");
+            if (!parentReadState) { errText.textContent="Chưa kết nối dữ liệu máy chủ. "+parentReadError; err?.classList.remove("hidden"); return; }
             const lockMsg=checkRateLimit("parent");
             if(lockMsg){errText.textContent=lockMsg;err?.classList.remove("hidden");return;}
             const entered=$id("parentPasswordInput")?.value.trim()||"";
             if(!selectedParentClassId||!selectedParentStudentId){errText.textContent="Hãy chọn đúng tên học sinh, trung tâm và lớp.";err?.classList.remove("hidden");return;}
             if(!/^\d{7,8}$/.test(entered)){errText.textContent="Mật khẩu phải là ngày sinh gồm 7 hoặc 8 chữ số.";err?.classList.remove("hidden");return;}
-            const cls=(coreState.classes||[]).find(c=>c.id===selectedParentClassId);
+            const cls=(parentReadState?.classes||[]).find(c=>c.id===selectedParentClassId);
             const st=cls?.students.find(s=>s.id===selectedParentStudentId);
             if(!st||!parentDobPasswordMatches(entered,st.dob)){
                 recordLoginAttemptResult("parent",false);
@@ -4127,14 +4170,14 @@
         // RENDER PHIẾU BÁO CÁO PHỤ HUYNH & XUẤT ẢNH
         // =========================================================================
         function renderParentReportCard() {
-            const currentClass = coreState.classes.find(c => c.id === selectedParentClassId);
+            const currentClass = parentReadState?.classes.find(c => c.id === selectedParentClassId);
             const st = currentClass?.students.find(s => s.id === selectedParentStudentId);
             if (!currentClass || !st) return;
 
             const displayFullName = st.englishName ? `${st.name} (${st.englishName})` : st.name;
             $id("reportHeaderStudentName").textContent = displayFullName;
 
-            const centerDisplay = currentClass.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO";
+            const centerDisplay = currentClass.centerName || parentReadState?.centerName || "TRUNG TÂM ANH NGỮ IPRO";
             $id("card1-center-name").textContent = centerDisplay;
             $id("card2-center-name").textContent = centerDisplay;
             const activeCurriculum = (st.curriculum && st.curriculum.trim()) ? st.curriculum.trim() : currentClass.curriculum;
@@ -4203,8 +4246,8 @@
             $id("card2-class-name").textContent = currentClass.name;
             $id("card2-term-name").textContent = currentClass.term;
             $id("card2-score").textContent = `${(st.speaking?.score || "").trim() || "0"} / 10`;
-            $id("card2-en").textContent = `"${st.speaking.en}"`;
-            $id("card2-vi").textContent = `"${st.speaking.vi}"`;
+            $id("card2-en").textContent = `"${st.speaking?.en || ""}"`;
+            $id("card2-vi").textContent = `"${st.speaking?.vi || ""}"`;
 
             const videoContainer = $id("videoActionContainer");
             const videoDesc = $id("videoStatusDesc");
@@ -4299,7 +4342,7 @@
         }
 
         window.downloadReportImage = async function(elementId, prefix) {
-            const currentClass = coreState.classes.find(c => c.id === selectedParentClassId);
+            const currentClass = parentReadState?.classes.find(c => c.id === selectedParentClassId);
             const st = currentClass?.students.find(s => s.id === selectedParentStudentId);
             const el = $id(elementId);
             if (!el || !st) return;
@@ -4308,7 +4351,7 @@
         };
 
         window.downloadBothParentReportImages = async function() {
-            const currentClass = coreState.classes.find(c => c.id === selectedParentClassId);
+            const currentClass = parentReadState?.classes.find(c => c.id === selectedParentClassId);
             const st = currentClass?.students.find(s => s.id === selectedParentStudentId);
             if (!st) return;
             const cleanName = removeAccents(st.name).replace(/\s+/g, "_");
@@ -4502,6 +4545,7 @@
         };
 
         window.registerIndependentTeacherAccount = async function() {
+            if (!isInitialCloudSyncDone) { showToast("Chưa xác minh đủ dữ liệu quản lý từ Firebase. Không thể đăng nhập hoặc đăng ký lúc này.","⚠️"); return; }
             const name = $id("regTeacherNameInput")?.value.trim();
             const pass1 = $id("regTeacherPassInput")?.value.trim();
             const pass2 = $id("regTeacherPassConfirmInput")?.value.trim();
@@ -4541,24 +4585,13 @@
                 assignedCenters: []
             };
 
-            try {
-                if (!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
-                await mainSyncQueue;
-                await runTransaction(db, async tx => {
-                    const m = await tx.get(mainDocRef), st = await tx.get(staffDocRef);
-                    if (!m.exists()) throw new Error("MAIN_MISSING");
-                    const cloud = parseMainStrict(m.data().payload), staff = parseArrayStrict(st,"STAFF");
-                    if ([...cloud.teachers,...staff].some(t=>t.id===newTeacher.id || String(t.name).trim().toLowerCase()===name.toLowerCase())) throw new Error("Tên tài khoản đã tồn tại");
-                    cloud.teachers.push(newTeacher); staff.push(newTeacher);
-                    const stamp = new Date().toISOString();
-                    tx.update(mainDocRef,{payload:JSON.stringify(cloud),updatedAt:stamp});
-                    tx.update(staffDocRef,{payload:JSON.stringify(staff),updatedAt:stamp});
-                });
-            } catch(e) { console.error(e); if(errBox){errBox.textContent="Chưa tạo được tài khoản: "+dojoClassError(e);errBox.classList.remove("hidden");} return; }
-            if (!coreState.teachers.some(t=>t.id===newTeacher.id)) coreState.teachers.push(newTeacher);
+            coreState.teachers.push(newTeacher);
+            markTeacherRecentlySaved(newTeacher.id);
             currentSessionRole = "independent_teacher";
             loggedInTeacherId = newTeacher.id;
+
             closeStaffLoginModal();
+            await persistAllSegments(false, "", { syncMain: true, syncAudit: false, syncRestore: false });
             showToast(`Chào mừng ${name}! Đã tạo tài khoản Điểm tích lũy riêng.`, "🥚");
             openDojoClassPointsPortal();
         };
@@ -4631,6 +4664,7 @@
         };
 
         window.verifyAdminRoleLogin = async function() {
+            if (!isInitialCloudSyncDone) { showToast("Chưa xác minh đủ dữ liệu quản lý từ Firebase. Không thể đăng nhập hoặc đăng ký lúc này.","⚠️"); return; }
             const passInput = $id("loginAdminPassInput")?.value.trim();
             const errBox = $id("loginAdminError");
             errBox?.classList.add("hidden");
@@ -7405,242 +7439,110 @@
             $id("createDojoOnlyClassModal")?.classList.add("hidden");
         };
 
-        function canManageDojoOnlyClass(cls, role = currentSessionRole, teacherId = loggedInTeacherId) {
-            return !!cls && (role === "admin" || (!!role && !!teacherId && teacherId !== "guest" && cls.ownerTeacherId === teacherId));
-        }
-        function dojoClassError(e) {
-            const key = e?.code || e?.message || "UNKNOWN";
-            return ({"permission-denied":"Firebase từ chối quyền ghi (kiểm tra phiên kết nối).", "unavailable":"Mất kết nối Firebase.", "NO_CLASS_ACCESS":"Tài khoản không phải chủ sở hữu trên Firebase.", "CLOUD_NOT_READY":"Chưa kết nối dữ liệu máy chủ.", "OWNER_MISSING":"Tài khoản chủ sở hữu chưa tồn tại trên máy chủ.", "CLASS_MISSING":"Không tìm thấy lớp trên MAIN.", "DOJO_NOT_SAVED":"Điểm đang chờ lưu; hãy sao lưu trước.", "DOJO_INVALID":"Dữ liệu điểm lớp không hợp lệ.", "CLASS_ID_EXISTS":"ID lớp đã tồn tại; thử tạo lại."})[key] || "Lỗi: " + key;
-        }
-        let editingDojoOnlyClassId = "";
-        let selectedDojoOnlyOwnerId = "admin";
-        let dojoOnlySaving = false;
-
-        function getSortedDojoOwnerOptions() {
-            const teachersSorted = [...(coreState?.teachers || [])].sort((a, b) =>
-                String(a.name || "").localeCompare(String(b.name || ""), "vi", { numeric: true, sensitivity: "base" })
-            );
-            return [
-                { id: "admin", name: "Admin (Quản trị viên)" },
-                ...teachersSorted.map(t => ({ id: t.id, name: t.name }))
-            ];
-        }
-
-        function updateDojoOnlyOwnerLabel() {
-            const lbl = $id("editDojoOnlyOwnerSelectedLabel");
-            if (!lbl) return;
-            const opts = getSortedDojoOwnerOptions();
-            const found = opts.find(o => o.id === selectedDojoOnlyOwnerId);
-            lbl.textContent = found ? found.name : "Admin (Quản trị viên)";
-        }
-
-        window.renderDojoOnlyOwnerDropdown = function(showAllIfEmpty = true) {
-            const dd = $id("editDojoOnlyOwnerDropdown");
-            const inp = $id("editDojoOnlyOwnerSearchInput");
-            if (!dd) return;
-            const kw = removeAccents(inp?.value || "");
-            const opts = getSortedDojoOwnerOptions();
-            const matched = (!kw && showAllIfEmpty)
-                ? opts
-                : opts.filter(o => removeAccents(o.name).includes(kw));
-
-            if (matched.length === 0) {
-                dd.innerHTML = `<div class="px-3.5 py-3 text-xs font-bold text-slate-400 text-center">Không tìm thấy giáo viên phù hợp</div>`;
-                return;
-            }
-
-            dd.innerHTML = matched.map(o => {
-                const isSel = o.id === selectedDojoOnlyOwnerId;
-                return `
-                    <button type="button" onclick="selectDojoOnlyOwner('${o.id.replace(/'/g, "\'")}')"
-                        class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition-colors ${
-                            isSel ? "bg-purple-600 text-white" : "bg-white hover:bg-purple-50 text-slate-900"
-                        }">
-                        <span class="text-xs sm:text-sm font-black truncate">${o.id === "admin" ? "👑 " : "👩‍🏫 "}${parentSafeText(o.name)}</span>
-                        <span class="text-[11px] font-extrabold shrink-0 ${isSel ? "text-purple-100" : "text-purple-600"}">${isSel ? "✓ Đã chọn" : "Chọn"}</span>
-                    </button>
-                `;
-            }).join("");
-        };
-
-        window.onDojoOnlyOwnerSearchInput = function() {
-            renderDojoOnlyOwnerDropdown(true);
-        };
-
-        window.selectDojoOnlyOwner = function(ownerId) {
-            selectedDojoOnlyOwnerId = ownerId || "admin";
-            updateDojoOnlyOwnerLabel();
-            renderDojoOnlyOwnerDropdown(true);
-        };
-
-        window.closeEditDojoOnlyClassModal = function() {
-            editingDojoOnlyClassId = "";
-            $id("editDojoOnlyClassModal")?.classList.add("hidden");
-        };
-
-        window.editCurrentDojoOnlyClass = function() {
+        window.editCurrentDojoOnlyClass = async function() {
             const id = activeDojoClassId;
-            const cls = (coreState.dojoOnlyClasses || []).find(c => c.id === id);
-            if (!canManageDojoOnlyClass(cls)) {
-                showToast("Chỉ chủ sở hữu hoặc Admin được sửa lớp riêng.", "🔒");
-                return;
+            const cls = (coreState.dojoOnlyClasses || []).find(c=>c.id===id);
+            if (!cls || !(currentSessionRole === "admin" || cls.ownerTeacherId === loggedInTeacherId)) return;
+            const name = window.prompt("Tên lớp tích điểm riêng:", cls.name);
+            if (name === null || !name.trim()) return;
+            // Names are rendered in existing HTML templates; disallow markup.
+            if (/[<>&]/.test(name) || name.trim().length > 100) { showToast("Tên lớp không hợp lệ (tối đa 100 ký tự, không dùng < > &).","⚠️"); return; }
+            const note = window.prompt("Ghi chú / giáo trình:", cls.curriculum || "Lớp tích điểm riêng");
+            if (note === null) return;
+            if (/[<>&]/.test(note) || note.length > 200) { showToast("Ghi chú không hợp lệ.","⚠️"); return; }
+            let owner = cls.ownerTeacherId;
+            if (currentSessionRole === "admin" && window.confirm("Có chuyển chủ sở hữu lớp này sang giáo viên khác không?")) {
+                const options = (coreState.teachers || []).map((t,i)=>`${i+1}. ${t.name}`).join("\n");
+                const v = window.prompt("Nhập 0 để chọn Admin hoặc số thứ tự giáo viên:\n0. Admin\n"+options, "0");
+                if (v === null) return;
+                const i = Number(v); if (!/^\d+$/.test(v.trim()) || !Number.isInteger(i) || i<0 || i>coreState.teachers.length) { showToast("Chủ sở hữu không hợp lệ.","⚠️"); return; }
+                owner = i===0 ? "admin" : coreState.teachers[i-1].id;
             }
-            editingDojoOnlyClassId = id;
-            selectedDojoOnlyOwnerId = cls.ownerTeacherId || "admin";
-
-            if ($id("editDojoOnlyClassNameInput")) $id("editDojoOnlyClassNameInput").value = cls.name || "";
-            if ($id("editDojoOnlyClassNoteInput")) $id("editDojoOnlyClassNoteInput").value = cls.curriculum || "Lớp tích điểm riêng";
-
-            const ownerBox = $id("editDojoOnlyOwnerPickerBox");
-            if (currentSessionRole === "admin") {
-                ownerBox?.classList.remove("hidden");
-                if ($id("editDojoOnlyOwnerSearchInput")) $id("editDojoOnlyOwnerSearchInput").value = "";
-                updateDojoOnlyOwnerLabel();
-                renderDojoOnlyOwnerDropdown(true);
-            } else {
-                ownerBox?.classList.add("hidden");
-            }
-
-            $id("editDojoOnlyClassModal")?.classList.remove("hidden");
-            setTimeout(() => $id("editDojoOnlyClassNameInput")?.focus(), 60);
-        };
-
-        window.confirmEditDojoOnlyClass = async function() {
-            if (dojoOnlySaving) return;
-            const id = editingDojoOnlyClassId || activeDojoClassId;
-            const cls = (coreState.dojoOnlyClasses || []).find(c => c.id === id);
-            if (!canManageDojoOnlyClass(cls)) {
-                showToast("Chỉ chủ sở hữu hoặc Admin được sửa lớp riêng.", "🔒");
-                return;
-            }
-            const name = ($id("editDojoOnlyClassNameInput")?.value || "").trim();
-            const note = ($id("editDojoOnlyClassNoteInput")?.value || "").trim();
-            if (!name || /[<>&]/.test(name) || name.length > 100) {
-                showToast("Tên lớp không hợp lệ (tối đa 100 ký tự, không dùng < > &).", "⚠️");
-                return;
-            }
-            if (/[<>&]/.test(note) || note.length > 200) {
-                showToast("Ghi chú không hợp lệ.", "⚠️");
-                return;
-            }
-            const actorRole = currentSessionRole, actorId = loggedInTeacherId;
-            let owner = currentSessionRole === "admin" ? (selectedDojoOnlyOwnerId || "admin") : cls.ownerTeacherId;
-
-            dojoOnlySaving = true;
-            const saveBtn = $id("btnConfirmEditDojoOnlyClass");
-            if (saveBtn) saveBtn.disabled = true;
-
             try {
                 if (!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
-                if (dojoDirtyClassIds.has(id)) {
-                    if (!(await pushDojoClassToFirebase(id))) throw new Error("DOJO_NOT_SAVED");
-                }
+                if (dojoDirtyClassIds.has(id)) { if (!(await pushDojoClassToFirebase(id))) throw new Error("DOJO_NOT_SAVED"); }
                 await mainSyncQueue;
-                const updated = await runTransaction(db, async tx => {
+                const updated = await runTransaction(db, async tx=>{
                     const m = await tx.get(mainDocRef);
-                    const ref = doc(db, COLLECTION_NAME, `dojo_class_${id}`), d = await tx.get(ref);
-                    if (!m.exists()) throw new Error("CLASS_MISSING");
-                    const cloud = parseMainStrict(m.data().payload), row = cloud.dojoOnlyClasses.find(c => c.id === id);
-                    if (!canManageDojoOnlyClass(row, actorRole, actorId) || currentSessionRole !== actorRole || loggedInTeacherId !== actorId) throw new Error("NO_CLASS_ACCESS");
-                    if (actorRole !== "admin") owner = row.ownerTeacherId;
-                    if (owner !== "admin" && !cloud.teachers.some(t => t.id === owner)) throw new Error("OWNER_MISSING");
-                    if (d.exists()) {
-                        const payload = JSON.parse(d.data().payload);
-                        if (!Array.isArray(payload.students)) throw new Error("DOJO_INVALID");
-                    }
-                    const before = createCoreSnapshot(cloud);
-                    Object.assign(row, { name: name, curriculum: note || "Lớp tích điểm riêng", ownerTeacherId: owner });
-                    const stamp = new Date().toISOString();
-                    tx.update(mainDocRef, { payload: JSON.stringify(cloud), updatedAt: stamp });
-                    if (d.exists()) tx.update(ref, { classMeta: row });
-                    return { row, before };
-                });
-                const target = coreState.dojoOnlyClasses.find(c => c.id === id);
-                if (target) Object.assign(target, updated.row);
-                saveMainLocal(false);
-                closeEditDojoOnlyClassModal();
-                populateDojoCenterFilterSelect();
-                renderDojoHorizontalClasses();
-                if ($id("dojoExportClassInput")) { $id("dojoExportClassInput").value = updated.row.name; }
-                renderDojoWorkspace();
-                showToast("Đã lưu thông tin lớp; giữ nguyên điểm và ID!", "✅");
-                if (recordAuditLog("Cập nhật thông tin lớp tích điểm riêng", updated.before)) {
-                    try { await syncAuditToCloud(); } catch (e) { console.warn(e); }
-                }
-            } catch (e) {
-                console.error(e);
-                showToast("Không thể lưu tên lớp: " + dojoClassError(e), "⚠️");
-            } finally {
-                dojoOnlySaving = false;
-                if (saveBtn) saveBtn.disabled = false;
-            }
-        };
-
-        let dojoCreating = false;
-        window.confirmCreateDojoOnlyClass = async function() {
-            if (dojoCreating) return;
-            const name = $id("newDojoOnlyClassName")?.value.trim();
-            const note = $id("newDojoOnlyClassNote")?.value.trim() || "";
-            if (!name || name.length > 100 || /[<>&]/.test(name) || note.length > 200 || /[<>&]/.test(note)) { showToast("Tên lớp hoặc ghi chú chưa hợp lệ.", "⚠️"); return; }
-            const role = currentSessionRole, teacherId = loggedInTeacherId;
-            const owner = role === "admin" ? "admin" : teacherId;
-            if (!isInitialCloudSyncDone || !role || !owner || owner === "guest") { showToast("Cần đăng nhập và kết nối Firebase trước khi tạo lớp.","⚠️"); return; }
-            dojoCreating = true;
-            const row = {id:"dojo-only-"+Date.now()+"-"+Math.random().toString(36).slice(2,5), name, curriculum:note||"Lớp tích điểm riêng", ownerTeacherId:owner};
-            const data = {hatchThreshold:10,adultThreshold:20,students:[],attendance:{}};
-            const payload = JSON.stringify(data);
-            try {
-                await mainSyncQueue;
-                const ref = doc(db,COLLECTION_NAME,`dojo_class_${row.id}`);
-                await runTransaction(db, async tx => {
-                    const m = await tx.get(mainDocRef), d = await tx.get(ref);
-                    if (!m.exists()) throw new Error("MAIN_MISSING");
-                    const cloud = parseMainStrict(m.data().payload);
-                    if (currentSessionRole !== role || loggedInTeacherId !== teacherId) throw new Error("NO_CLASS_ACCESS");
+                    const ref = doc(db,COLLECTION_NAME,`dojo_class_${id}`), d = await tx.get(ref);
+                    if (!m.exists() || !d.exists()) throw new Error("CLASS_MISSING");
+                    const cloud = parseMainStrict(m.data().payload), row = cloud.dojoOnlyClasses.find(c=>c.id===id);
+                    if (!row || !(currentSessionRole === "admin" || row.ownerTeacherId === loggedInTeacherId)) throw new Error("NO_CLASS_ACCESS");
                     if (owner !== "admin" && !cloud.teachers.some(t=>t.id===owner)) throw new Error("OWNER_MISSING");
-                    if (d.exists() || cloud.dojoOnlyClasses.some(c=>c.id===row.id)) throw new Error("CLASS_ID_EXISTS");
-                    cloud.dojoOnlyClasses.push(row);
+                    const payload = JSON.parse(d.data().payload);
+                    if (!Array.isArray(payload.students)) throw new Error("DOJO_INVALID");
+                    const before=createCoreSnapshot(cloud);
+                    Object.assign(row,{name:name.trim(),curriculum:note.trim()||"Lớp tích điểm riêng",ownerTeacherId:owner});
                     const stamp = new Date().toISOString();
                     tx.update(mainDocRef,{payload:JSON.stringify(cloud),updatedAt:stamp});
-                    tx.set(ref,{payload,updatedAt:stamp,classMeta:row});
+                    // Metadata is independent of points, attendance and creature state.
+                    tx.update(ref,{classMeta:row});
+                    return {row,before};
                 });
-                if (!coreState.dojoOnlyClasses.some(c=>c.id===row.id)) coreState.dojoOnlyClasses.push(row);
-                dojoStoreByClass[row.id] = data; dojoCloudBase.set(row.id,payload); saveDojoClassLocal(row.id);
-                activeDojoCenterFilter = "ALL"; activeDojoClassId = row.id;
-                if ($id("dojoClassSearchInput")) $id("dojoClassSearchInput").value = "";
-                closeCreateDojoOnlyClassModal(); populateDojoCenterFilterSelect(); renderDojoHorizontalClasses(); renderDojoWorkspace();
-                showToast("Đã tạo lớp riêng; bạn tự động là chủ sở hữu!", "🥚");
-                await loadAndSubscribeDojoClassFromCloud(row.id);
-            } catch(e) { console.error(e); showToast("Chưa tạo được lớp: " + dojoClassError(e),"⚠️"); }
-            finally { dojoCreating = false; }
+                const target = coreState.dojoOnlyClasses.find(c=>c.id===id); if(target) Object.assign(target,updated.row);
+                saveMainLocal(false); populateDojoCenterFilterSelect(); renderDojoHorizontalClasses();
+                if ($id("dojoExportClassInput")) { $id("dojoExportClassInput").value=updated.row.name; }
+                renderDojoWorkspace(); showToast("Đã lưu thông tin lớp; giữ nguyên điểm và ID!","✅");
+                if(recordAuditLog("Cập nhật thông tin lớp tích điểm riêng",updated.before)) {try{await syncAuditToCloud();}catch(e){console.warn(e);}}
+            } catch(e) { console.error(e); showToast("Không thể lưu tên lớp; kiểm tra Firebase và thử lại.","⚠️"); }
+        };
+
+        window.confirmCreateDojoOnlyClass = async function() {
+            const name = $id("newDojoOnlyClassName")?.value.trim();
+            const note = $id("newDojoOnlyClassNote")?.value.trim();
+            if (!name) {
+                showToast("Vui lòng nhập tên lớp tích điểm!", "⚠️");
+                return;
+            }
+            if (!Array.isArray(coreState.dojoOnlyClasses)) coreState.dojoOnlyClasses = [];
+            const newDojoCls = {
+                id: "dojo-only-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                name: name,
+                curriculum: note || "Lớp tích điểm riêng",
+                ownerTeacherId: currentSessionRole === "admin" ? "admin" : (loggedInTeacherId || "guest")
+            };
+            coreState.dojoOnlyClasses.push(newDojoCls);
+            newDojoOnlyClassIds.add(newDojoCls.id);
+            activeDojoCenterFilter = "ALL";
+            activeDojoClassId = newDojoCls.id;
+
+            closeCreateDojoOnlyClassModal();
+            populateDojoCenterFilterSelect();
+            renderDojoHorizontalClasses();
+            getOrInitDojoClassData(activeDojoClassId);
+            renderDojoWorkspace();
+
+            const saved = await persistAllSegments(false, "", { syncMain: true, syncAudit: false, syncRestore: false });
+            if (!saved) { showToast("Chưa tạo lớp trên Firebase. Không lưu dữ liệu lớp.", "⚠️"); return; }
+            dojoCloudBase.set(newDojoCls.id, null);
+            dojoDirtyClassIds.add(newDojoCls.id);saveDojoClassLocal(newDojoCls.id);
+            try{localStorage.setItem(DOJO_PENDING_PREFIX+newDojoCls.id,JSON.stringify({hasBase:true,base:null}));}catch(e){}
+            if (await pushDojoClassToFirebase(newDojoCls.id)) {
+                await loadAndSubscribeDojoClassFromCloud(newDojoCls.id);
+                showToast(`Đã tạo lớp tích điểm riêng "${name}"!`, "🥚");
+            }
         };
 
         window.confirmDeleteCurrentDojoOnlyClass = function() {
-            const cur = (coreState.dojoOnlyClasses || []).find(c => c.id === activeDojoClassId);
-            if (!canManageDojoOnlyClass(cur)) { showToast("Chỉ chủ sở hữu hoặc Admin được xóa lớp riêng.","🔒"); return; }
-            const role = currentSessionRole, teacherId = loggedInTeacherId;
-            openConfirmModal("Xóa lớp tích điểm riêng?", `Ẩn lớp "${cur.name}" khỏi danh sách? Dữ liệu điểm gốc vẫn được giữ trên Firebase để cứu hộ.`, async () => {
-                try {
-                    if (!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
-                    if (dojoDirtyClassIds.has(cur.id) && !(await pushDojoClassToFirebase(cur.id))) throw new Error("DOJO_NOT_SAVED");
-                    await mainSyncQueue;
-                    await runTransaction(db, async tx => {
-                        const m = await tx.get(mainDocRef);
-                        if (!m.exists()) throw new Error("MAIN_MISSING");
-                        const cloud = parseMainStrict(m.data().payload), row = cloud.dojoOnlyClasses.find(c=>c.id===cur.id);
-                        if (!canManageDojoOnlyClass(row,role,teacherId) || currentSessionRole!==role || loggedInTeacherId!==teacherId) throw new Error("NO_CLASS_ACCESS");
-                        cloud.dojoOnlyClasses = cloud.dojoOnlyClasses.filter(c=>c.id!==cur.id);
-                        tx.update(mainDocRef,{payload:JSON.stringify(cloud),updatedAt:new Date().toISOString()});
-                    });
+            const allDojo = getAccessibleDojoClasses();
+            const cur = allDojo.find(c => c.id === activeDojoClassId);
+            if (!cur || !cur.isDojoOnly || !(currentSessionRole === "admin" || cur.ownerTeacherId === loggedInTeacherId)) return;
+
+            openConfirmModal(
+                "Xóa lớp tích điểm riêng?",
+                `Bạn có chắc muốn xóa lớp tích điểm riêng "${cur.name}" không?`,
+                async () => {
                     deletedDojoOnlyClassIds.add(cur.id);
-                    newDojoOnlyClassIds.delete(cur.id);
-                    coreState.dojoOnlyClasses = coreState.dojoOnlyClasses.filter(c=>c.id!==cur.id);
-                    if(activeDojoClassId===cur.id) activeDojoClassId="";
-                    populateDojoCenterFilterSelect(); renderDojoHorizontalClasses(); renderDojoWorkspace();
-                    if(activeDojoClassId) await loadAndSubscribeDojoClassFromCloud(activeDojoClassId);
-                    showToast("Đã xóa lớp khỏi danh sách; giữ dữ liệu gốc.","✅");
-                } catch(e) { console.error(e); showToast("Chưa xóa được lớp: "+dojoClassError(e),"⚠️"); }
-            });
+                    coreState.dojoOnlyClasses = (coreState.dojoOnlyClasses || []).filter(dc => dc.id !== cur.id);
+                    delete dojoStoreByClass[cur.id];
+                    try { localStorage.removeItem(DOJO_LOCAL_PREFIX + cur.id); } catch (e) {}
+                    activeDojoClassId = "";
+                    populateDojoCenterFilterSelect();
+                    renderDojoHorizontalClasses();
+                    renderDojoWorkspace();
+                    await persistAllSegments(true, `Đã xóa lớp tích điểm riêng "${cur.name}".`, { syncMain: true, syncAudit: false, syncRestore: false });
+                }
+            );
         };
 
         function populateDojoCenterFilterSelect() {
@@ -7776,7 +7678,6 @@
                 rowEl.innerHTML = "";
                 $id("dojoNoClassNotice")?.classList.remove("hidden");
                 $id("dojoActiveClassWorkspace")?.classList.add("hidden");
-                $id("dojoPrivateManageBar")?.classList.add("hidden");
                 return;
             }
 
@@ -7791,16 +7692,8 @@
             if ($id("dojoCenterBannerTitle")) {
                 $id("dojoCenterBannerTitle").textContent = activeCls?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO";
             }
-            const privateClass = !!activeCls?.isDojoOnly;
-            const canManage = privateClass && canManageDojoOnlyClass(activeCls);
-            $id("dojoPrivateManageBar")?.classList.toggle("hidden", !privateClass);
-            for (const key of ["btnDeleteDojoOnlyClass", "btnEditDojoOnlyClass"]) {
-                const btn = $id(key); if (btn) { btn.disabled = !canManage; btn.title = canManage ? "" : "Chỉ chủ sở hữu hoặc Admin được quản lý lớp"; }
-            }
-            if ($id("dojoPrivateOwnerHint")) {
-                const ownerName = activeCls.ownerTeacherId === "admin" ? "Admin" : (coreState.teachers || []).find(t => t.id === activeCls.ownerTeacherId)?.name || "Chưa xác định";
-                $id("dojoPrivateOwnerHint").textContent = canManage ? `Chủ sở hữu: ${ownerName} • Bạn có quyền đổi tên / xóa lớp` : `Chủ sở hữu: ${ownerName} • Bạn chỉ được phân công giảng dạy`;
-            }
+            $id("btnDeleteDojoOnlyClass")?.classList.toggle("hidden", !activeCls?.isDojoOnly || !(currentSessionRole === "admin" || activeCls.ownerTeacherId === loggedInTeacherId));
+            $id("btnEditDojoOnlyClass")?.classList.toggle("hidden", !activeCls?.isDojoOnly || !(currentSessionRole === "admin" || activeCls.ownerTeacherId === loggedInTeacherId));
 
             rowEl.innerHTML = filtered.map(cls => {
                 const isSelected = cls.id === activeDojoClassId;
