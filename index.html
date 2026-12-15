@@ -313,6 +313,53 @@
     </div>
 
     <!-- ========================================================================= -->
+    <!-- MODAL SỬA LỚP TÍCH ĐIỂM RIÊNG (HIỆN GIỮA MÀN HÌNH + TÌM/CHỌN GV A-Z)      -->
+    <!-- ========================================================================= -->
+    <div id="editDojoOnlyClassModal" class="fixed inset-0 z-[9945] hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-sky-300 space-y-4 my-auto">
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                <div>
+                    <span class="text-[11px] font-black uppercase text-sky-600">Chỉnh sửa thông tin lớp riêng</span>
+                    <h3 class="font-display text-xl font-black text-[#0B2259]">✏️ Sửa Lớp Tích Điểm Riêng</h3>
+                </div>
+                <button type="button" onclick="closeEditDojoOnlyClassModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Tên lớp tích điểm riêng *</label>
+                    <input type="text" id="editDojoOnlyClassNameInput" maxlength="100"
+                        onkeydown="if(event.key==='Enter') confirmEditDojoOnlyClass()"
+                        class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none font-bold text-slate-900">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Ghi chú / Giáo trình</label>
+                    <input type="text" id="editDojoOnlyClassNoteInput" maxlength="200"
+                        onkeydown="if(event.key==='Enter') confirmEditDojoOnlyClass()"
+                        class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 focus:border-sky-500 focus:outline-none font-bold text-slate-900">
+                </div>
+                <div id="editDojoOnlyOwnerPickerBox" class="hidden space-y-2 pt-1 border-t border-slate-100">
+                    <label class="block text-xs font-extrabold uppercase text-purple-900">👤 Chủ sở hữu lớp (Gõ tên để tìm, để trống hiện A–Z)</label>
+                    <div class="relative">
+                        <input type="text" id="editDojoOnlyOwnerSearchInput" autocomplete="off"
+                            onfocus="renderDojoOnlyOwnerDropdown(true)"
+                            oninput="onDojoOnlyOwnerSearchInput()"
+                            placeholder="Gõ tên giáo viên hoặc Admin để lọc..."
+                            class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none bg-purple-50/40 focus:bg-white font-bold text-sm text-slate-900">
+                        <div id="editDojoOnlyOwnerDropdown" class="mt-1.5 bg-white rounded-2xl border-2 border-purple-200 max-h-48 overflow-y-auto divide-y divide-slate-100 shadow-inner"></div>
+                    </div>
+                    <div class="text-xs font-extrabold text-purple-900 bg-purple-50 px-3 py-2 rounded-xl border border-purple-200">
+                        Đang chọn: <span id="editDojoOnlyOwnerSelectedLabel" class="font-black">Admin</span>
+                    </div>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeEditDojoOnlyClassModal()" class="flex-1 min-h-[46px] py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm text-slate-700">Hủy</button>
+                    <button type="button" id="btnConfirmEditDojoOnlyClass" onclick="confirmEditDojoOnlyClass()" class="flex-1 min-h-[46px] py-2.5 rounded-xl cta-btn-blue text-white font-black text-sm">💾 Lưu thay đổi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
     <!-- MODAL QUẢN LÝ TRUNG TÂM / CƠ SỞ (ADMIN & TRƯỞNG PHÒNG)                    -->
     <!-- ========================================================================= -->
     <div id="centerManagerModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
@@ -7365,54 +7412,168 @@
             const key = e?.code || e?.message || "UNKNOWN";
             return ({"permission-denied":"Firebase từ chối quyền ghi (kiểm tra phiên kết nối).", "unavailable":"Mất kết nối Firebase.", "NO_CLASS_ACCESS":"Tài khoản không phải chủ sở hữu trên Firebase.", "CLOUD_NOT_READY":"Chưa kết nối dữ liệu máy chủ.", "OWNER_MISSING":"Tài khoản chủ sở hữu chưa tồn tại trên máy chủ.", "CLASS_MISSING":"Không tìm thấy lớp trên MAIN.", "DOJO_NOT_SAVED":"Điểm đang chờ lưu; hãy sao lưu trước.", "DOJO_INVALID":"Dữ liệu điểm lớp không hợp lệ.", "CLASS_ID_EXISTS":"ID lớp đã tồn tại; thử tạo lại."})[key] || "Lỗi: " + key;
         }
-        window.editCurrentDojoOnlyClass = async function() {
-            const id = activeDojoClassId;
-            const cls = (coreState.dojoOnlyClasses || []).find(c=>c.id===id);
-            if (!canManageDojoOnlyClass(cls)) { showToast("Chỉ chủ sở hữu hoặc Admin được sửa lớp riêng.", "🔒"); return; }
-            const name = window.prompt("Tên lớp tích điểm riêng:", cls.name);
-            if (name === null || !name.trim()) return;
-            // Names are rendered in existing HTML templates; disallow markup.
-            if (/[<>&]/.test(name) || name.trim().length > 100) { showToast("Tên lớp không hợp lệ (tối đa 100 ký tự, không dùng < > &).","⚠️"); return; }
-            const note = window.prompt("Ghi chú / giáo trình:", cls.curriculum || "Lớp tích điểm riêng");
-            if (note === null) return;
-            if (/[<>&]/.test(note) || note.length > 200) { showToast("Ghi chú không hợp lệ.","⚠️"); return; }
-            const actorRole = currentSessionRole, actorId = loggedInTeacherId;
-            let owner = cls.ownerTeacherId;
-            if (currentSessionRole === "admin" && window.confirm("Có chuyển chủ sở hữu lớp này sang giáo viên khác không?")) {
-                const options = (coreState.teachers || []).map((t,i)=>`${i+1}. ${t.name}`).join("\n");
-                const v = window.prompt("Nhập 0 để chọn Admin hoặc số thứ tự giáo viên:\n0. Admin\n"+options, "0");
-                if (v === null) return;
-                const i = Number(v); if (!/^\d+$/.test(v.trim()) || !Number.isInteger(i) || i<0 || i>coreState.teachers.length) { showToast("Chủ sở hữu không hợp lệ.","⚠️"); return; }
-                owner = i===0 ? "admin" : coreState.teachers[i-1].id;
+        let editingDojoOnlyClassId = "";
+        let selectedDojoOnlyOwnerId = "admin";
+        let dojoOnlySaving = false;
+
+        function getSortedDojoOwnerOptions() {
+            const teachersSorted = [...(coreState?.teachers || [])].sort((a, b) =>
+                String(a.name || "").localeCompare(String(b.name || ""), "vi", { numeric: true, sensitivity: "base" })
+            );
+            return [
+                { id: "admin", name: "Admin (Quản trị viên)" },
+                ...teachersSorted.map(t => ({ id: t.id, name: t.name }))
+            ];
+        }
+
+        function updateDojoOnlyOwnerLabel() {
+            const lbl = $id("editDojoOnlyOwnerSelectedLabel");
+            if (!lbl) return;
+            const opts = getSortedDojoOwnerOptions();
+            const found = opts.find(o => o.id === selectedDojoOnlyOwnerId);
+            lbl.textContent = found ? found.name : "Admin (Quản trị viên)";
+        }
+
+        window.renderDojoOnlyOwnerDropdown = function(showAllIfEmpty = true) {
+            const dd = $id("editDojoOnlyOwnerDropdown");
+            const inp = $id("editDojoOnlyOwnerSearchInput");
+            if (!dd) return;
+            const kw = removeAccents(inp?.value || "");
+            const opts = getSortedDojoOwnerOptions();
+            const matched = (!kw && showAllIfEmpty)
+                ? opts
+                : opts.filter(o => removeAccents(o.name).includes(kw));
+
+            if (matched.length === 0) {
+                dd.innerHTML = `<div class="px-3.5 py-3 text-xs font-bold text-slate-400 text-center">Không tìm thấy giáo viên phù hợp</div>`;
+                return;
             }
+
+            dd.innerHTML = matched.map(o => {
+                const isSel = o.id === selectedDojoOnlyOwnerId;
+                return `
+                    <button type="button" onclick="selectDojoOnlyOwner('${o.id.replace(/'/g, "\'")}')"
+                        class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition-colors ${
+                            isSel ? "bg-purple-600 text-white" : "bg-white hover:bg-purple-50 text-slate-900"
+                        }">
+                        <span class="text-xs sm:text-sm font-black truncate">${o.id === "admin" ? "👑 " : "👩‍🏫 "}${parentSafeText(o.name)}</span>
+                        <span class="text-[11px] font-extrabold shrink-0 ${isSel ? "text-purple-100" : "text-purple-600"}">${isSel ? "✓ Đã chọn" : "Chọn"}</span>
+                    </button>
+                `;
+            }).join("");
+        };
+
+        window.onDojoOnlyOwnerSearchInput = function() {
+            renderDojoOnlyOwnerDropdown(true);
+        };
+
+        window.selectDojoOnlyOwner = function(ownerId) {
+            selectedDojoOnlyOwnerId = ownerId || "admin";
+            updateDojoOnlyOwnerLabel();
+            renderDojoOnlyOwnerDropdown(true);
+        };
+
+        window.closeEditDojoOnlyClassModal = function() {
+            editingDojoOnlyClassId = "";
+            $id("editDojoOnlyClassModal")?.classList.add("hidden");
+        };
+
+        window.editCurrentDojoOnlyClass = function() {
+            const id = activeDojoClassId;
+            const cls = (coreState.dojoOnlyClasses || []).find(c => c.id === id);
+            if (!canManageDojoOnlyClass(cls)) {
+                showToast("Chỉ chủ sở hữu hoặc Admin được sửa lớp riêng.", "🔒");
+                return;
+            }
+            editingDojoOnlyClassId = id;
+            selectedDojoOnlyOwnerId = cls.ownerTeacherId || "admin";
+
+            if ($id("editDojoOnlyClassNameInput")) $id("editDojoOnlyClassNameInput").value = cls.name || "";
+            if ($id("editDojoOnlyClassNoteInput")) $id("editDojoOnlyClassNoteInput").value = cls.curriculum || "Lớp tích điểm riêng";
+
+            const ownerBox = $id("editDojoOnlyOwnerPickerBox");
+            if (currentSessionRole === "admin") {
+                ownerBox?.classList.remove("hidden");
+                if ($id("editDojoOnlyOwnerSearchInput")) $id("editDojoOnlyOwnerSearchInput").value = "";
+                updateDojoOnlyOwnerLabel();
+                renderDojoOnlyOwnerDropdown(true);
+            } else {
+                ownerBox?.classList.add("hidden");
+            }
+
+            $id("editDojoOnlyClassModal")?.classList.remove("hidden");
+            setTimeout(() => $id("editDojoOnlyClassNameInput")?.focus(), 60);
+        };
+
+        window.confirmEditDojoOnlyClass = async function() {
+            if (dojoOnlySaving) return;
+            const id = editingDojoOnlyClassId || activeDojoClassId;
+            const cls = (coreState.dojoOnlyClasses || []).find(c => c.id === id);
+            if (!canManageDojoOnlyClass(cls)) {
+                showToast("Chỉ chủ sở hữu hoặc Admin được sửa lớp riêng.", "🔒");
+                return;
+            }
+            const name = ($id("editDojoOnlyClassNameInput")?.value || "").trim();
+            const note = ($id("editDojoOnlyClassNoteInput")?.value || "").trim();
+            if (!name || /[<>&]/.test(name) || name.length > 100) {
+                showToast("Tên lớp không hợp lệ (tối đa 100 ký tự, không dùng < > &).", "⚠️");
+                return;
+            }
+            if (/[<>&]/.test(note) || note.length > 200) {
+                showToast("Ghi chú không hợp lệ.", "⚠️");
+                return;
+            }
+            const actorRole = currentSessionRole, actorId = loggedInTeacherId;
+            let owner = currentSessionRole === "admin" ? (selectedDojoOnlyOwnerId || "admin") : cls.ownerTeacherId;
+
+            dojoOnlySaving = true;
+            const saveBtn = $id("btnConfirmEditDojoOnlyClass");
+            if (saveBtn) saveBtn.disabled = true;
+
             try {
                 if (!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
-                if (dojoDirtyClassIds.has(id)) { if (!(await pushDojoClassToFirebase(id))) throw new Error("DOJO_NOT_SAVED"); }
+                if (dojoDirtyClassIds.has(id)) {
+                    if (!(await pushDojoClassToFirebase(id))) throw new Error("DOJO_NOT_SAVED");
+                }
                 await mainSyncQueue;
-                const updated = await runTransaction(db, async tx=>{
+                const updated = await runTransaction(db, async tx => {
                     const m = await tx.get(mainDocRef);
-                    const ref = doc(db,COLLECTION_NAME,`dojo_class_${id}`), d = await tx.get(ref);
+                    const ref = doc(db, COLLECTION_NAME, `dojo_class_${id}`), d = await tx.get(ref);
                     if (!m.exists()) throw new Error("CLASS_MISSING");
-                    const cloud = parseMainStrict(m.data().payload), row = cloud.dojoOnlyClasses.find(c=>c.id===id);
+                    const cloud = parseMainStrict(m.data().payload), row = cloud.dojoOnlyClasses.find(c => c.id === id);
                     if (!canManageDojoOnlyClass(row, actorRole, actorId) || currentSessionRole !== actorRole || loggedInTeacherId !== actorId) throw new Error("NO_CLASS_ACCESS");
                     if (actorRole !== "admin") owner = row.ownerTeacherId;
-                    if (owner !== "admin" && !cloud.teachers.some(t=>t.id===owner)) throw new Error("OWNER_MISSING");
-                    // Rename is independent of points; never create an empty replacement document.
-                    if (d.exists()) { const payload = JSON.parse(d.data().payload); if (!Array.isArray(payload.students)) throw new Error("DOJO_INVALID"); }
-                    const before=createCoreSnapshot(cloud);
-                    Object.assign(row,{name:name.trim(),curriculum:note.trim()||"Lớp tích điểm riêng",ownerTeacherId:owner});
+                    if (owner !== "admin" && !cloud.teachers.some(t => t.id === owner)) throw new Error("OWNER_MISSING");
+                    if (d.exists()) {
+                        const payload = JSON.parse(d.data().payload);
+                        if (!Array.isArray(payload.students)) throw new Error("DOJO_INVALID");
+                    }
+                    const before = createCoreSnapshot(cloud);
+                    Object.assign(row, { name: name, curriculum: note || "Lớp tích điểm riêng", ownerTeacherId: owner });
                     const stamp = new Date().toISOString();
-                    tx.update(mainDocRef,{payload:JSON.stringify(cloud),updatedAt:stamp});
-                    // Metadata is independent of points, attendance and creature state.
-                    if (d.exists()) tx.update(ref,{classMeta:row});
-                    return {row,before};
+                    tx.update(mainDocRef, { payload: JSON.stringify(cloud), updatedAt: stamp });
+                    if (d.exists()) tx.update(ref, { classMeta: row });
+                    return { row, before };
                 });
-                const target = coreState.dojoOnlyClasses.find(c=>c.id===id); if(target) Object.assign(target,updated.row);
-                saveMainLocal(false); populateDojoCenterFilterSelect(); renderDojoHorizontalClasses();
-                if ($id("dojoExportClassInput")) { $id("dojoExportClassInput").value=updated.row.name; }
-                renderDojoWorkspace(); showToast("Đã lưu thông tin lớp; giữ nguyên điểm và ID!","✅");
-                if(recordAuditLog("Cập nhật thông tin lớp tích điểm riêng",updated.before)) {try{await syncAuditToCloud();}catch(e){console.warn(e);}}
-            } catch(e) { console.error(e); showToast("Không thể lưu tên lớp: " + dojoClassError(e),"⚠️"); }
+                const target = coreState.dojoOnlyClasses.find(c => c.id === id);
+                if (target) Object.assign(target, updated.row);
+                saveMainLocal(false);
+                closeEditDojoOnlyClassModal();
+                populateDojoCenterFilterSelect();
+                renderDojoHorizontalClasses();
+                if ($id("dojoExportClassInput")) { $id("dojoExportClassInput").value = updated.row.name; }
+                renderDojoWorkspace();
+                showToast("Đã lưu thông tin lớp; giữ nguyên điểm và ID!", "✅");
+                if (recordAuditLog("Cập nhật thông tin lớp tích điểm riêng", updated.before)) {
+                    try { await syncAuditToCloud(); } catch (e) { console.warn(e); }
+                }
+            } catch (e) {
+                console.error(e);
+                showToast("Không thể lưu tên lớp: " + dojoClassError(e), "⚠️");
+            } finally {
+                dojoOnlySaving = false;
+                if (saveBtn) saveBtn.disabled = false;
+            }
         };
 
         let dojoCreating = false;
