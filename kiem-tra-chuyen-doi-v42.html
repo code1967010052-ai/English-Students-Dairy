@@ -1,0 +1,70 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>English Students Diary V4.2 – Rà soát trước chuyển đổi</title><style>body{font:16px system-ui;background:#eaf2fa;color:#17344b;padding:24px;margin:0}main{max-width:780px;margin:auto;background:#fff;padding:28px;border-radius:18px;box-shadow:0 8px 30px #1232}h1{font-size:26px}label{display:block;margin:16px 0 5px}input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #9bb1c3;border-radius:8px;font:inherit}button{margin-top:16px;background:#0867bf;color:white;padding:13px 18px;border:0;border-radius:8px;font:inherit;cursor:pointer}button:disabled{opacity:.5}table{border-collapse:collapse;width:100%;margin:16px 0}td{padding:9px;border-bottom:1px solid #ddd}td:last-child{text-align:right;font-weight:600}.ok{color:#176a46}.warn{color:#955500}.fail{color:#a12626}small{color:#546777}li{margin:8px 0}</style></head><body><main><h1>English Students Diary V4.2</h1><h2>Rà soát dữ liệu trước chuyển đổi (chỉ đọc)</h2><p>Đọc dữ liệu hiện tại từ Firebase bằng tài khoản Admin đã được cấp quyền. Tách và ghép thử trong bộ nhớ, chỉ hiển thị số lượng và cảnh báo. Không tạo collection, không ghi dữ liệu, không nhập lại bản sao lưu.</p><label for="email">Email Admin Firebase</label><input id="email" type="email" autocomplete="username"><label for="password">Mật khẩu Admin Firebase</label><input id="password" type="password" autocomplete="current-password"><button id="run">Kiểm tra dữ liệu hiện tại</button><p id="status" role="status">Chưa kiểm tra.</p><table id="summary"></table><ul id="issues"></ul><small>Phiên xác thực độc lập, chỉ lưu trong bộ nhớ; đăng xuất sau khi kiểm tra. Không hiển thị tên, ngày sinh, mật khẩu hoặc nội dung hồ sơ. Đây không phải công cụ di chuyển dữ liệu chính thức.</small></main><script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, setPersistence, inMemoryPersistence, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, getDocFromServer } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+function inspectBackup(b) {
+  const must=(ok,msg)=>{if(!ok)throw new Error(msg)};
+  const arr=(v,msg)=>{must(Array.isArray(v),msg);return v};
+  const obj=(v,msg)=>{must(v&&typeof v==='object'&&!Array.isArray(v),msg);return v};
+  const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v);
+  const same=(a,b)=>stable(a)===stable(b);
+  const safeId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,200}$/.test(s)&&!/^__.*__$/.test(s);
+  const distinct=(rows,label)=>{must(rows.every(x=>x&&safeId(x.id)),label+': ID không hợp lệ');must(new Set(rows.map(x=>x.id)).size===rows.length,label+': trùng ID')};
+  must(b.schemaVersion===2&&b.projectId==='project-001-95a04','Không đúng schema/dự án');
+  const c=obj(b.coreState,'Thiếu coreState'), classes=arr(c.classes,'Thiếu lớp'), priv=arr(c.dojoOnlyClasses,'Thiếu lớp riêng'), staff=arr(b.staffAccounts,'Thiếu staff'), centers=arr(c.centers,'Thiếu trung tâm'), dojo=obj(b.dojoByClass,'Thiếu Dojo');
+  arr(c.teachers,'Thiếu giáo viên core');arr(b.auditLogs,'Thiếu nhật ký');arr(b.restoreRequests,'Thiếu yêu cầu khôi phục');
+  distinct([...classes,...priv],'Lớp');distinct(staff,'Nhân sự');
+  must(centers.every(x=>typeof x==='string'&&x.trim())&&new Set(centers).size===centers.length,'Danh mục trung tâm không hợp lệ');
+  const ids=new Set([...classes,...priv].map(x=>x.id)), teacherIds=new Set(staff.map(x=>x.id));
+  const errors=[],warnings=[];
+  if(!same(c.teachers,staff))warnings.push('Hai bản danh sách nhân sự không giống nhau; cần đối chiếu trước chuyển đổi.');
+  if(classes.some(x=>!centers.includes(x.centerName)))errors.push('Có lớp đánh giá chưa xác định được trung tâm.');
+  if(priv.some(x=>!teacherIds.has(x.ownerTeacherId)))errors.push('Có lớp riêng không xác định được chủ sở hữu.');
+  if(staff.some(x=>!Array.isArray(x.assignedClassIds)||x.assignedClassIds.some(id=>!ids.has(id))||!Array.isArray(x.assignedCenters)||x.assignedCenters.some(n=>!centers.includes(n))))errors.push('Có phân công không khớp danh mục lớp/trung tâm.');
+  if([...ids].some(id=>!dojo[id]||!Array.isArray(dojo[id].students))||Object.keys(dojo).some(id=>!ids.has(id)))errors.push('Dữ liệu Dojo không khớp danh mục lớp.');
+  // Rehearsal only: partition class metadata and per-student records without changing their values.
+  const classDocs=[], studentDocs=[];
+  for(const [order,cl] of classes.entries()){
+    const {students,...metadata}=cl;arr(students,'Thiếu học sinh của lớp');distinct(students,'Học sinh trong lớp');
+    classDocs.push({id:cl.id,kind:'academic',order,metadata});
+    students.forEach((record,order)=>studentDocs.push({classId:cl.id,id:record.id,order,record}));
+  }
+  priv.forEach((metadata,order)=>classDocs.push({id:metadata.id,kind:'dojo_only',order,metadata}));
+  const rebuilt=classDocs.filter(x=>x.kind==='academic').sort((a,b)=>a.order-b.order).map(x=>({...x.metadata,students:studentDocs.filter(s=>s.classId===x.id).sort((a,b)=>a.order-b.order).map(s=>s.record)}));
+  const privateRebuilt=classDocs.filter(x=>x.kind==='dojo_only').sort((a,b)=>a.order-b.order).map(x=>x.metadata);
+  const dojoDocs=Object.entries(dojo).map(([id,record])=>({id,record}));
+  const dojoRebuilt=Object.fromEntries(dojoDocs.map(x=>[x.id,x.record]));
+  const profileDocs=staff.map(({password,...metadata})=>metadata);
+  const withoutPasswords=staff.map(({password,...rest})=>rest);
+  const roundtrip=same(rebuilt,classes)&&same(privateRebuilt,priv)&&same(dojoRebuilt,dojo)&&same(profileDocs,withoutPasswords);
+  if(!roundtrip)errors.push('Không khớp dữ liệu sau khi ghép ngược.');
+  const dobLengths={};let rawSix=0,other=0;const enc=new TextEncoder();
+  for(const {record:s} of studentDocs){const raw=String(s.dob??'').trim(), n=raw.replace(/\D/g,'').length;dobLengths[n]=(dobLengths[n]||0)+1;if(/^\d{6}$/.test(raw))rawSix++;else if(n<6||n>8)other++;}
+  if(rawSix)warnings.push(`${rawSix} hồ sơ có ngày sinh chỉ gồm 6 chữ số liền: cần xác minh, không tự đoán ngày/tháng.`);
+  if(other)warnings.push(`${other} hồ sơ có độ dài ngày sinh bất thường.`);
+  const legacyPlain=staff.filter(x=>typeof x.password==='string'&&x.password&&!/^[a-f0-9]{64}$/i.test(x.password)).length;
+  if(legacyPlain)warnings.push(`${legacyPlain} tài khoản có mật khẩu cũ dạng văn bản; không đưa mật khẩu vào hồ sơ V4.2.`);
+  const maxRecord=Math.max(0,...classDocs.map(x=>enc.encode(JSON.stringify(x)).length),...studentDocs.map(x=>enc.encode(JSON.stringify(x)).length),...dojoDocs.map(x=>enc.encode(JSON.stringify(x)).length));
+  return {roundtrip,errors,warnings,centers:centers.length,academicClasses:classes.length,privateClasses:priv.length,students:studentDocs.length,dojoClasses:dojoDocs.length,dojoEntries:dojoDocs.reduce((n,x)=>n+(Array.isArray(x.record.students)?x.record.students.length:0),0),staff:staff.length,audit:b.auditLogs.length,restore:b.restoreRequests.length,legacyPlain,rawSix,maxRecord};
+}
+
+const app=initializeApp({apiKey:'AIzaSyArZOM-89N9Uac_wF5482xWRkKnssDH5_U',authDomain:'project-001-95a04.firebaseapp.com',projectId:'project-001-95a04',appId:'1:459741960386:web:d81750f91b117b1eed035b'},'diary-v42-migration-preflight');
+const auth=getAuth(app), db=getFirestore(app); const $=id=>document.getElementById(id);
+const read=async id=>{const s=await getDocFromServer(doc(db,'ipro_portal_records',id));if(!s.exists())throw new Error('Thiếu tài liệu bắt buộc');const data=s.data();if(typeof data.payload!=='string')throw new Error('Payload không hợp lệ');return data.payload;};
+const add=(label,value)=>{const tr=document.createElement('tr');for(const v of [label,value]){const td=document.createElement('td');td.textContent=String(v);tr.append(td)}$('summary').append(tr)};
+const issue=(message,cls)=>{const li=document.createElement('li');li.textContent=message;li.className=cls;$('issues').append(li)};
+$('run').onclick=async()=>{const btn=$('run');btn.disabled=true;$('summary').replaceChildren();$('issues').replaceChildren();$('status').textContent='Đang xác thực và đọc dữ liệu…';$('status').className='';try{
+ await setPersistence(auth,inMemoryPersistence);await signOut(auth);const u=await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';
+ const r=await getDocFromServer(doc(db,'ipro_staff_roles',u.user.uid));if(!r.exists()||r.data().enabled!==true||r.data().role!=='admin')throw new Error('Tài khoản không có vai trò Admin');
+ const names=['main_database_v1','staff_accounts_v1','audit_logs_v1','restore_requests_v1'];const vals=await Promise.all(names.map(read));const [coreState,staffAccounts,auditLogs,restoreRequests]=vals.map(v=>JSON.parse(v));
+ const ids=[...new Set([...coreState.classes,...coreState.dojoOnlyClasses].map(c=>c.id))];if(ids.some(id=>typeof id!=='string'||! /^[A-Za-z0-9_-]{1,200}$/.test(id)))throw new Error('ID lớp không hợp lệ');
+ const dojoByClass=Object.create(null); const dojoRaw=Object.create(null);for(let i=0;i<ids.length;i+=10){await Promise.all(ids.slice(i,i+10).map(async id=>{const raw=await read('dojo_class_'+id);dojoRaw[id]=raw;dojoByClass[id]=JSON.parse(raw)}));}
+ const report=inspectBackup({schemaVersion:2,projectId:'project-001-95a04',coreState,staffAccounts,auditLogs,restoreRequests,dojoByClass});
+ // Repeat the reads to flag edits observed while the check ran; not an atomic export.
+ let changed=false;const again=await Promise.all(names.map(read));if(again.some((v,i)=>v!==vals[i]))changed=true;
+ for(let i=0;i<ids.length;i+=10){await Promise.all(ids.slice(i,i+10).map(async id=>{if(await read('dojo_class_'+id)!==dojoRaw[id])changed=true}));}
+ for(const [k,v] of [['Trung tâm',report.centers],['Lớp đánh giá',report.academicClasses],['Hồ sơ đánh giá',report.students],['Lớp tích điểm riêng',report.privateClasses],['Lớp có dữ liệu tích điểm',report.dojoClasses],['Mục học sinh trong các lớp tích điểm',report.dojoEntries],['Tài khoản nhân sự',report.staff],['Nhật ký',report.audit],['Yêu cầu khôi phục',report.restore],['Tách và ghép ngược dữ liệu học tập/Dojo',report.roundtrip?'KHỚP':'KHÔNG KHỚP'],['Kiểm tra thay đổi giữa hai lượt đọc',changed?'CÓ THAY ĐỔI':'KHÔNG PHÁT HIỆN']])add(k,v);
+ report.errors.forEach(x=>issue(x,'fail'));report.warnings.forEach(x=>issue(x,'warn'));if(changed)issue('Có thay đổi trong khi kiểm tra. Chạy lại khi giáo viên không chỉnh sửa.','warn');
+ $('status').textContent=report.errors.length||changed?'Cần đối chiếu trước chuyển đổi.':'ĐẠT kiểm tra cấu trúc và tách thử. Chưa chuyển đổi dữ liệu.';$('status').className=report.errors.length||changed?'warn':'ok';
+ }catch(e){$('status').className='fail';const code=typeof e?.code==='string'?e.code:''; $('status').textContent='Không hoàn tất. '+(code||'Kiểm tra quyền Admin, tài liệu nguồn và cấu trúc dữ liệu.');}finally{$('password').value='';try{await signOut(auth)}catch{}btn.disabled=false;}};
+</script></body></html>
