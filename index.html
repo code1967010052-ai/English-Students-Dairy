@@ -179,6 +179,65 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #60A5FA;
         }
+    /* Nút biểu tượng nổi góc phải */
+.status-fab-wrap {
+  position: fixed;
+  top: 60px; /* Nằm gọn dưới nút VN/EN */
+  right: 14px;
+  z-index: 9999;
+}
+.status-fab-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #bbf7d0;
+  background: #ffffff;
+  color: #16a34a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.status-popover {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  width: 260px;
+  background: #ffffff;
+  border: 1px solid #d1fae5;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+  text-align: center;
+  display: none;
+}
+.status-popover.show {
+  display: block;
+}
+.status-badge-mini {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.status-meta-mini {
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+.status-uid-link {
+  font-size: 12px;
+  color: #334155;
+  text-decoration: underline;
+  cursor: pointer;
+}
     </style>
 </head>
 <body class="antialiased selection:bg-sky-200 selection:text-sky-900 relative">
@@ -9229,5 +9288,33 @@
             console.error("[App] Không thể khôi phục phiên sau F5:", err);
         });
     </script>
+<!-- Nút biểu tượng nổi góc phải -->
+<div class="status-fab-wrap" id="statusFabWrap">
+  <button type="button" class="status-fab-btn" id="statusFabBtn" title="Trạng thái hệ thống">✓</button>
+  <div class="status-popover" id="statusPopover">
+    <div class="status-badge-mini">Đã kết nối Firebase • Sẵn sàng</div>
+    <div class="status-meta-mini">iPro · Guard V3 · 2026-12-16</div>
+    <a href="javascript:void(0)" class="status-uid-link" onclick="alert('Kiểm tra mã thiết bị trong mục Quản lý')">
+      Mã thiết bị quản lý (UID)
+    </a>
+  </div>
+</div>
+
+<script>
+  const fabBtn = document.getElementById('statusFabBtn');
+  const popover = document.getElementById('statusPopover');
+  const fabWrap = document.getElementById('statusFabWrap');
+
+  fabBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    popover.classList.toggle('show');
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!fabWrap.contains(e.target)) {
+      popover.classList.remove('show');
+    }
+  });
+</script>
 </body>
 </html>
