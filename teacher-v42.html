@@ -660,12 +660,90 @@ body:not([data-view21="staff"]) #manage42{display:none}
 #manage42 .manage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 #manage42 details{padding:12px;border:1px solid #c6dcec;border-radius:12px;margin:12px 0}
 .foreign42 #editor .scores,.foreign42 #editor label:not([for^="speaking_"]),.foreign42 #editor input:not([id^="speaking_"]),.foreign42 #editor textarea:not([id^="speaking_"]){display:none!important}
-</style></head><body><header>V4.2 · BẢN TÍCH HỢP V4.2</header><main><div class="brand"><img src="./favicon.png?v=3" alt="Logo"><div><h1>English Students Diary</h1><p>Nhật ký hành trình chinh phục tiếng Anh · Cổng giáo viên V4.2</p></div></div><p class="release-links"><a href="./diary-v42.html">← Trang chủ V4.2</a> · <a href="./index.html">V3 (hệ thống cũ)</a></p><form id="login"><h2>Đăng nhập</h2><p id="loginStatus" role="status" aria-live="polite"></p><label for="loginKind">Loại tài khoản</label><select id="loginKind"><option value="staff">Giáo viên</option><option value="admin">Quản trị viên</option></select><label for="email" id="loginLabel">Tên đăng nhập</label><input id="email" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" required><label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required><div id="runGroup" hidden><label for="runId">Mã bản sao V4.2 đã tạo (Run ID) — chỉ Admin</label><input id="runId" autocomplete="off" placeholder="Document ID trong diary_v42_staging"></div><button type="submit">Đăng nhập</button></form><p id="identity"></p><button id="logout" hidden>Đăng xuất</button><details id="changePasswordPanel" hidden><summary>Đổi mật khẩu cá nhân</summary><label for="oldPassword">Mật khẩu hiện tại</label><input id="oldPassword" type="password" autocomplete="current-password"><label for="newPassword">Mật khẩu mới (ít nhất 6 ký tự)</label><input id="newPassword" type="password" autocomplete="new-password"><button id="changePassword" type="button">Đổi mật khẩu</button></details><p id="status" role="status"></p><section id="setup" hidden><h2>Khởi tạo vùng dữ liệu theo lớp</h2><p id="stagingInfo"></p><label><input type="checkbox" id="confirm"> Tôi xác nhận đây là bản sao riêng; V3 vẫn là nguồn chính thức.</label><button id="init">Khởi tạo và đối chiếu</button></section><nav id="hub21" hidden aria-label="Chọn chức năng"><div class="hub21-heading"><h2>Chọn chức năng quản lý lớp học</h2><p>Trung tâm → Lớp học · Dữ liệu bản sao V4.2</p></div><div class="hub21-grid"><button type="button" data-mode21="dojo" aria-pressed="false"><strong>⭐ Điểm Tích Lũy Giờ Học</strong><small>Chọn lớp và mở bảng Dojo thử nghiệm</small></button><button type="button" data-mode21="assessment" aria-pressed="false"><strong>📘 Nhập Điểm Cuối Khóa</strong><small>Điểm kỹ năng, nhận xét và Speaking</small></button><button type="button" data-mode21="staff" aria-pressed="false"><strong>👩‍🏫 Quản Lý Nhân Sự</strong><small>Phân công giáo viên theo lớp và trung tâm</small></button><button type="button" data-mode21="audit" aria-pressed="false"><strong>🕒 Nhật Ký Chỉnh Sửa</strong><small>Xem các sự kiện đã ghi trên bản sao</small></button><button type="button" data-mode21="backup" aria-pressed="false"><strong>💾 Sao Lưu &amp; Khôi Phục</strong><small>Xuất JSON và khôi phục vào vùng riêng</small></button></div><div class="hub21-bar"><span id="hub21Current" aria-live="polite">Chọn một chức năng để bắt đầu.</span><button type="button" id="hub21Back" hidden>← Về chọn chức năng</button></div></nav><section id="work" hidden><h2>Danh mục lớp</h2><table><tbody id="summary"></tbody></table><div id="catalog22"><label for="center22">🏢 Chọn trung tâm</label><select id="center22"></select><label for="classSearch22">Tìm lớp học</label><input id="classSearch22" type="search" placeholder="Nhập tên lớp…" autocomplete="off"><p id="classCount22" aria-live="polite"></p><div id="classCards22" class="catalog22-grid"></div><p id="selectedClass22" class="selected22" aria-live="polite"></p></div><select id="class" hidden aria-label="Lớp học"></select><p id="dojo"></p><div id="roster22"><label for="studentSearch22">🔍 Tìm học sinh</label><input id="studentSearch22" type="search" autocomplete="off" placeholder="Nhập họ tên học sinh…"><p id="studentCount22" aria-live="polite"></p><div id="studentCards22" class="catalog22-grid"></div></div><select id="student" hidden aria-label="Học sinh"></select><small>Dojo: Admin và giáo viên được phân công có thể cộng/trừ điểm, điểm danh. Phân công nhân sự và nhật ký thử nghiệm dành cho Admin; khôi phục thử nghiệm vào Run ID riêng.</small></section><section id="staffPanel" hidden><h2>Quản lý nhân sự · V4.2</h2><p>Phân công trên vùng V4.2. Quản lý tài khoản bằng nick; chỉ mở khi vùng phát hành được chọn và đã khóa đường đọc V3.</p><button type="button" id="loadStaff">Tải danh sách nhân sự</button><div id="staffContent" hidden><label for="staffSelect">Nhân sự</label><select id="staffSelect"></select><p id="staffRole"></p><div id="scopeChoices"></div><p id="staffInfo"></p><button type="button" id="saveStaff">Lưu phân công trên bản sao</button></div><p id="staffStatus" role="status"></p><hr><h3>Chuẩn bị cổng phụ huynh</h3><p>Chỉ tạo danh mục riêng tư; không mở tra cứu công khai.</p><button type="button" id="buildParentIndex">Tạo / đối chiếu danh mục tra cứu</button><p id="parentIndexStatus" role="status"></p></section><section id="manage42" hidden><h2>Quản lý dữ liệu V4.2</h2><p>Chỉ Admin. Lưu trữ thay cho xóa vĩnh viễn; danh mục tra cứu được cập nhật cùng giao dịch hồ sơ.</p><button id="refreshManage42" type="button">Tải lại danh mục</button>
+</style>
+<style id="patchV42Styles">
+/* ===== 1. DOJO: Chuột trái +1 / Chuột phải -1 & UX ===== */
+.dojo-card { user-select: none; -webkit-user-select: none; cursor: pointer; position: relative; }
+.dojo-card:active { transform: scale(0.98); }
+.dojo-card.in-group { outline: 3px solid #f59e0b; background: linear-gradient(180deg,#fffbeb,#fef3c7); }
+.dojo-hint-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; background: #e0f2fe; border: 1.5px solid #7dd3fc; border-radius: 14px;
+  font-size: 13.5px; font-weight: 700; color: #0c4a6e; margin: 10px 0;
+}
+.dojo-edit-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+.dojo-edit-row button { margin: 0; padding: 5px 9px; font-size: 12px; border-radius: 10px; background: #ffffff; color: #0c2356; border: 1.5px solid #93c5fd; box-shadow: none; }
+.dojo-edit-row button:hover { background: #dbeafe; }
+
+/* ===== 2. GROUP MODE PANEL ===== */
+#groupModePanel42 {
+  background: #fffbeb; border: 2px solid #f59e0b; border-radius: 18px; padding: 14px 16px; margin: 12px 0;
+}
+.group-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+.group-controls label { margin: 0; font-size: 13px; }
+.group-controls input { width: 90px; padding: 8px 10px; }
+.group-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.group-tab {
+  margin: 0; padding: 8px 14px; border-radius: 999px; font-size: 13.5px;
+  background: #ffffff; color: #92400e; border: 2px solid #fcd34d; box-shadow: none;
+}
+.group-tab.active { background: #f59e0b; color: #ffffff; border-color: #b45309; }
+.group-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+.group-box { background: #ffffff; border: 1.5px solid #fde68a; border-radius: 14px; padding: 10px 12px; }
+.group-box h4 { margin: 0 0 6px; font-size: 14px; color: #92400e; }
+.group-box ul { margin: 0; padding-left: 16px; font-size: 13px; }
+
+/* ===== 3. SPLIT STAFF MANAGEMENT (2 CỘT: TRÁI TRUNG TÂM/GV - PHẢI TẠO NICK/PHÂN QUYỀN) ===== */
+#staffSplit42 {
+  display: grid; grid-template-columns: minmax(240px, 34%) 1fr; gap: 18px; margin-top: 14px;
+}
+@media (max-width: 780px) { #staffSplit42 { grid-template-columns: 1fr; } }
+.split-col {
+  background: #f8fcff; border: 1.5px solid #b8dcf5; border-radius: 18px; padding: 16px;
+}
+.split-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.split-pill {
+  margin: 0; padding: 7px 14px; font-size: 13.5px; border-radius: 999px;
+  background: #ffffff; color: #0c2356; border: 1.5px solid #82c2ed; box-shadow: none;
+}
+.split-pill.active { background: #0876bf; color: #ffffff; border-color: #0876bf; }
+.staff-list-42 { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+.staff-item-42 {
+  text-align: left; margin: 0; padding: 10px 12px; border-radius: 12px;
+  background: #ffffff; color: #0c2356; border: 1.5px solid #cfe6f7; box-shadow: none;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.staff-item-42.active { background: #dbeafe; border-color: #0876bf; }
+.staff-item-42 small { color: #475569; font-size: 12px; }
+.role-multi-42 { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin: 10px 0; }
+.role-multi-42 label {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px;
+  background: #ffffff; border: 1.5px solid #cfe6f7; border-radius: 10px; font-size: 13.5px;
+}
+
+/* ===== 4. SCORE TOOLBAR: CHẾ ĐỘ 1 ĐIỂM, TỰ ĐỘNG NHẬN XÉT, XUẤT ẢNH ĐIỂM ===== */
+.score-tools-42 {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 12px 14px; background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 16px; margin-bottom: 14px;
+}
+.score-tools-42 button { margin: 0; padding: 9px 14px; font-size: 13.5px; }
+.single-score-mode .scores > div:not(:first-child) { display: none; }
+.single-score-mode .scores > div:first-child label { color: #0369a1; }
+#scoreExportCanvas { display: none; }
+
+/* ===== 5. FOREIGN TEACHER SPEAKING-ONLY MODE ===== */
+.foreign42 #dojoPanel .dojo-actions, .foreign42 #dojoPanel #dojoBulk23 { display: flex !important; }
+.foreign42 #editor .scores,
+.foreign42 #editor label:not([for^="speaking_"]),
+.foreign42 #editor input:not([id^="speaking_"]),
+.foreign42 #editor textarea:not([id^="speaking_"]) { display: none !important; }
+</style>
+</head><body><header>V4.2 · BẢN TÍCH HỢP V4.2</header><main><div class="brand"><img src="./favicon.png?v=3" alt="Logo"><div><h1>English Students Diary</h1><p>Nhật ký hành trình chinh phục tiếng Anh · Cổng giáo viên V4.2</p></div></div><p class="release-links"><a href="./diary-v42.html">← Trang chủ V4.2</a> · <a href="./index.html">V3 (hệ thống cũ)</a></p><form id="login"><h2>Đăng nhập</h2><p id="loginStatus" role="status" aria-live="polite"></p><label for="loginKind">Loại tài khoản</label><select id="loginKind"><option value="staff">Giáo viên</option><option value="admin">Quản trị viên</option></select><label for="email" id="loginLabel">Tên đăng nhập</label><input id="email" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" required><label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required><div id="runGroup" hidden><label for="runId">Mã bản sao V4.2 đã tạo (Run ID) — chỉ Admin</label><input id="runId" autocomplete="off" placeholder="Document ID trong diary_v42_staging"></div><button type="submit">Đăng nhập</button></form><p id="identity"></p><button id="logout" hidden>Đăng xuất</button><details id="changePasswordPanel" hidden><summary>Đổi mật khẩu cá nhân</summary><label for="oldPassword">Mật khẩu hiện tại</label><input id="oldPassword" type="password" autocomplete="current-password"><label for="newPassword">Mật khẩu mới (ít nhất 16 ký tự)</label><input id="newPassword" type="password" autocomplete="new-password"><button id="changePassword" type="button">Đổi mật khẩu</button></details><p id="status" role="status"></p><section id="setup" hidden><h2>Khởi tạo vùng dữ liệu theo lớp</h2><p id="stagingInfo"></p><label><input type="checkbox" id="confirm"> Tôi xác nhận đây là bản sao riêng; V3 vẫn là nguồn chính thức.</label><button id="init">Khởi tạo và đối chiếu</button></section><nav id="hub21" hidden aria-label="Chọn chức năng"><div class="hub21-heading"><h2>Chọn chức năng quản lý lớp học</h2><p>Trung tâm → Lớp học · Dữ liệu bản sao V4.2</p></div><div class="hub21-grid"><button type="button" data-mode21="dojo" aria-pressed="false"><strong>⭐ Điểm Tích Lũy Giờ Học</strong><small>Chọn lớp và mở bảng Dojo thử nghiệm</small></button><button type="button" data-mode21="assessment" aria-pressed="false"><strong>📘 Nhập Điểm Cuối Khóa</strong><small>Điểm kỹ năng, nhận xét và Speaking</small></button><button type="button" data-mode21="staff" aria-pressed="false"><strong>👩‍🏫 Quản Lý Nhân Sự</strong><small>Phân công giáo viên theo lớp và trung tâm</small></button><button type="button" data-mode21="audit" aria-pressed="false"><strong>🕒 Nhật Ký Chỉnh Sửa</strong><small>Xem các sự kiện đã ghi trên bản sao</small></button><button type="button" data-mode21="backup" aria-pressed="false"><strong>💾 Sao Lưu &amp; Khôi Phục</strong><small>Xuất JSON và khôi phục vào vùng riêng</small></button></div><div class="hub21-bar"><span id="hub21Current" aria-live="polite">Chọn một chức năng để bắt đầu.</span><button type="button" id="hub21Back" hidden>← Về chọn chức năng</button></div></nav><section id="work" hidden><h2>Danh mục lớp</h2><table><tbody id="summary"></tbody></table><div id="catalog22"><label for="center22">🏢 Chọn trung tâm</label><select id="center22"></select><label for="classSearch22">Tìm lớp học</label><input id="classSearch22" type="search" placeholder="Nhập tên lớp…" autocomplete="off"><p id="classCount22" aria-live="polite"></p><div id="classCards22" class="catalog22-grid"></div><p id="selectedClass22" class="selected22" aria-live="polite"></p></div><select id="class" hidden aria-label="Lớp học"></select><p id="dojo"></p><div id="roster22"><label for="studentSearch22">🔍 Tìm học sinh</label><input id="studentSearch22" type="search" autocomplete="off" placeholder="Nhập họ tên học sinh…"><p id="studentCount22" aria-live="polite"></p><div id="studentCards22" class="catalog22-grid"></div></div><select id="student" hidden aria-label="Học sinh"></select><small>Dojo: Admin và giáo viên được phân công có thể cộng/trừ điểm, điểm danh. Phân công nhân sự và nhật ký thử nghiệm dành cho Admin; khôi phục thử nghiệm vào Run ID riêng.</small></section><section id="staffPanel" hidden><h2>Quản lý nhân sự · V4.2</h2><p>Phân công trên vùng V4.2. Quản lý tài khoản bằng nick; chỉ mở khi vùng phát hành được chọn và đã khóa đường đọc V3.</p><button type="button" id="loadStaff">Tải danh sách nhân sự</button><div id="staffContent" hidden><label for="staffSelect">Nhân sự</label><select id="staffSelect"></select><p id="staffRole"></p><div id="scopeChoices"></div><p id="staffInfo"></p><button type="button" id="saveStaff">Lưu phân công trên bản sao</button></div><p id="staffStatus" role="status"></p><hr><h3>Chuẩn bị cổng phụ huynh</h3><p>Chỉ tạo danh mục riêng tư; không mở tra cứu công khai.</p><button type="button" id="buildParentIndex">Tạo / đối chiếu danh mục tra cứu</button><p id="parentIndexStatus" role="status"></p></section><section id="manage42" hidden><h2>Quản lý dữ liệu V4.2</h2><p>Chỉ Admin. Lưu trữ thay cho xóa vĩnh viễn; danh mục tra cứu được cập nhật cùng giao dịch hồ sơ.</p><button id="refreshManage42" type="button">Tải lại danh mục</button>
 <details><summary>Trung tâm</summary><label for="centerName42">Tên trung tâm mới</label><input id="centerName42" maxlength="150"><button id="addCenter42" type="button">Thêm trung tâm</button></details>
 <details><summary>Lớp học và lớp Dojo riêng</summary><label for="classManage42">Chọn lớp (hoặc tạo mới)</label><select id="classManage42"></select><div class="manage-grid"><div><label for="className42">Tên lớp</label><input id="className42" maxlength="150"></div><div><label for="classKind42">Loại lớp</label><select id="classKind42"><option value="academic">Lớp đánh giá</option><option value="dojo_only">Lớp Dojo riêng</option></select></div><div><label for="classCenter42">Trung tâm</label><select id="classCenter42"></select></div><div><label for="classOwner42">Chủ lớp riêng</label><select id="classOwner42"></select></div><div><label for="classCurriculum42">Chương trình</label><input id="classCurriculum42" maxlength="150"></div><div><label for="classTerm42">Khóa học</label><input id="classTerm42" maxlength="150"></div></div><button id="saveClass42" type="button">Lưu lớp</button> <button id="archiveClass42" type="button">Lưu trữ / phục hồi lớp</button></details>
 <details><summary>Học sinh / danh sách Dojo riêng</summary><label for="studentClass42">Lớp</label><select id="studentClass42"></select><label for="studentManage42">Học sinh (hoặc thêm mới)</label><select id="studentManage42"></select><div class="manage-grid"><div><label for="studentFull42">Họ tên</label><input id="studentFull42" maxlength="100"></div><div><label for="studentDob42">Ngày sinh (DDMMYYYY, lớp đánh giá)</label><input id="studentDob42" inputmode="numeric" maxlength="8"></div></div><button id="saveStudent42" type="button">Lưu học sinh</button> <button id="archiveStudent42" type="button">Lưu trữ / phục hồi học sinh</button></details>
 <details><summary>Thêm / chỉnh sửa / lưu trữ nhân sự</summary><label for="person42">Nhân sự</label><select id="person42"></select><label for="personName42">Họ tên</label><input id="personName42" maxlength="150"><label for="personRole42">Vai trò</label><select id="personRole42"><option value="teacher">Giáo viên Việt Nam</option><option value="dept_head">Trưởng bộ môn</option><option value="foreign_teacher">Foreign teacher</option><option value="independent_teacher">Giáo viên độc lập</option></select><button id="savePerson42" type="button">Lưu nhân sự</button> <button id="archivePerson42" type="button">Lưu trữ / phục hồi nhân sự</button></details>
-<p id="manageStatus42" role="status"></p></section><section id="linkPanel" hidden><h2>Tài khoản giáo viên · V4.2</h2><p>Chỉ Admin. Chọn nhân sự, kiểm tra liên kết, tạo nick và mật khẩu rồi kích hoạt khi vùng phát hành đã được mở. Không cần Gmail.</p><p id="linkPerson"></p><p id="linkState" role="status"></p><button type="button" id="checkLink">Kiểm tra liên kết hiện tại</button><div id="linkInputs" hidden><label for="linkEmail">Nick giáo viên (chữ không dấu, số, dấu gạch)</label><input id="linkEmail" type="text" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="off"><label for="linkPassword">Mật khẩu do Admin tự đặt (tối thiểu 6 ký tự khi tạo mới)</label><input id="linkPassword" type="password" autocomplete="new-password"><label><input id="linkConfirm" type="checkbox"> Tôi xác nhận đúng nhân sự và đã lưu mật khẩu an toàn.</label><button type="button" id="createLink">Tạo tài khoản và liên kết dự thảo</button><button type="button" id="recoverLink">Liên kết tài khoản đã tạo nhưng chưa có vai trò</button></div><button type="button" id="activateReal" hidden>Kích hoạt quyền</button><button type="button" id="lockReal" hidden>Khóa quyền</button> <button id="reissue42" type="button" hidden>Gỡ liên kết đã khóa để cấp nick mới</button><p id="linkStatus" role="status"></p><small>Không ghi mật khẩu vào Firestore. Khi quên mật khẩu, khóa quyền cũ và cấp nick mới; tài khoản cũ không được mở lại. Nếu Auth đã tạo nhưng liên kết lỗi, nhập lại đúng nick và mật khẩu rồi dùng nút liên kết tài khoản đã tạo.</small></section><section id="dojoPanel" hidden><div class="dojo-toolbar"><h2>Dojo · Tích điểm học tập</h2><button id="refreshDojo" type="button">Cập nhật điểm</button> <button id="exportDojo42" type="button">Xuất CSV Dojo</button></div><p id="dojoMeta"></p><div id="dojoTools23" hidden><label>Sắp xếp <select id="dojoSort23"><option value="default">Thứ tự gốc</option><option value="name">Tên A–Z</option><option value="points">Điểm cao trước</option></select></label><label><input type="checkbox" id="dojoSound23"> Âm thanh</label><div id="dojoBulk23" hidden><button type="button" id="dojoSelect23">Chọn tối đa 20 em</button><button type="button" id="dojoUnselect23">Bỏ chọn</button><span id="dojoSelected23">0 đã chọn</span><button type="button" id="dojoPlus23" disabled>+1 nhóm</button><button type="button" id="dojoMinus23" disabled>−1 nhóm</button></div></div><details id="privateRoster42" hidden><summary>Quản lý học sinh lớp Dojo riêng</summary><label for="privateStudent42">Học sinh</label><select id="privateStudent42"></select><label for="privateName42">Họ tên</label><input id="privateName42" maxlength="100"><button type="button" id="privateSave42">Lưu học sinh</button> <button type="button" id="privateArchive42">Lưu trữ / phục hồi</button></details><p id="dojoStatus" role="status"></p><div id="dojoCards" class="dojo-grid"></div><p><small>Điểm ghi ngay trên bản sao V4.2. Không ghi vào V3. Điểm trên vùng phát hành được lưu chính thức. Mỗi lượt nhóm tối đa 20 em, mỗi em có một sự kiện nhật ký. Học sinh vắng hôm nay không được cộng/trừ điểm.</small></p></section><section id="editor" hidden><h2 id="studentName"></h2><div class="scores"><div><label for="vocab">Từ vựng</label><input id="vocab" type="number" step="any" min="0" max="10"></div><div><label for="grammar">Ngữ pháp</label><input id="grammar" type="number" step="any" min="0" max="10"></div><div><label for="listening">Nghe hiểu</label><input id="listening" type="number" step="any" min="0" max="10"></div><div><label for="reading">Đọc hiểu</label><input id="reading" type="number" step="any" min="0" max="10"></div><div><label for="writing">Viết</label><input id="writing" type="number" step="any" min="0" max="10"></div></div><label for="avgScore">Điểm trung bình (giữ giá trị gốc nếu không sửa)</label><input id="avgScore" inputmode="decimal"><label for="englishName">Tên tiếng Anh</label><input id="englishName" maxlength="200"><label for="fbAttitude">Thái độ</label><textarea id="fbAttitude"></textarea><label for="fbSkills">Kỹ năng</label><textarea id="fbSkills"></textarea><label for="fbOrientation">Định hướng</label><textarea id="fbOrientation"></textarea><h2>Speaking</h2><label for="speaking_score">Điểm Speaking</label><input id="speaking_score" inputmode="decimal"><label for="speaking_en">Nhận xét tiếng Anh</label><textarea id="speaking_en"></textarea><label for="speaking_vi">Nhận xét tiếng Việt</label><textarea id="speaking_vi"></textarea><button id="save">Lưu thay đổi trên bản sao</button></section><section id="auditPanel" hidden><h2>Nhật ký chỉnh sửa · V4.2</h2><p><small>Chỉ Admin. Hiển thị 50 sự kiện mới nhất phát sinh từ trang này. Không sao chép nhận xét, mật khẩu hay nội dung hồ sơ vào nhật ký. Các trang cũ chưa ghi nhật ký này.</small></p><button id="loadAudit" type="button">Tải nhật ký chỉnh sửa</button> <button id="loadArchivedAudit" type="button">Xem nhật ký đã khôi phục</button><p id="auditStatus" role="status"></p><div style="overflow-x:auto"><table><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Thao tác</th><th>Đối tượng</th><th>Trường thay đổi</th></tr></thead><tbody id="auditRows"></tbody></table></div></section><section id="backupPanel" hidden><h2>Sao lưu và khôi phục JSON · V4.2</h2><p>Chỉ Admin. Xuất dữ liệu nghiệp vụ từ vùng đang mở và nhật ký V4.2 (tối đa 10.000 sự kiện, nếu vượt ngưỡng sẽ báo lỗi, không xuất thiếu). Không xuất mật khẩu, tài khoản xác thực, liên kết quyền hay dữ liệu V3. JSON chứa thông tin học sinh: lưu riêng, không đưa lên GitHub hoặc gửi qua chat.</p><label><input id="backupPause" type="checkbox"> Tôi đã tạm ngừng thao tác chỉnh sửa trên các thiết bị trong lúc sao lưu.</label><button type="button" id="exportBackup">Xuất bản sao lưu JSON</button><hr><h3>Khôi phục thử nghiệm vào Run ID mới</h3><label for="backupFile">Chọn file JSON V4.2 đã xuất</label><input type="file" id="backupFile" accept=".json,application/json"><button type="button" id="inspectBackup">Kiểm tra file trước khi khôi phục</button><p id="backupPreview"></p><label><input type="checkbox" id="restoreConfirm"> Tôi xác nhận chỉ tạo vùng thử nghiệm mới, không thay thế bản hiện tại.</label><button type="button" id="restoreBackup">Khôi phục vào bản sao mới</button><p id="backupStatus" role="status"></p><p id="restoreResult" style="overflow-wrap:anywhere;font-weight:700"></p></section></main><script type="module">
+<p id="manageStatus42" role="status"></p></section><section id="linkPanel" hidden><h2>Tài khoản giáo viên · V4.2</h2><p>Chỉ Admin. Chọn nhân sự, kiểm tra liên kết, tạo nick và mật khẩu rồi kích hoạt khi vùng phát hành đã được mở. Không cần Gmail.</p><p id="linkPerson"></p><p id="linkState" role="status"></p><button type="button" id="checkLink">Kiểm tra liên kết hiện tại</button><div id="linkInputs" hidden><label for="linkEmail">Nick giáo viên (chữ không dấu, số, dấu gạch)</label><input id="linkEmail" type="text" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="off"><label for="linkPassword">Mật khẩu do Admin tự đặt (tối thiểu 16 ký tự khi tạo mới)</label><input id="linkPassword" type="password" autocomplete="new-password"><label><input id="linkConfirm" type="checkbox"> Tôi xác nhận đúng nhân sự và đã lưu mật khẩu an toàn.</label><button type="button" id="createLink">Tạo tài khoản và liên kết dự thảo</button><button type="button" id="recoverLink">Liên kết tài khoản đã tạo nhưng chưa có vai trò</button></div><button type="button" id="activateReal" hidden>Kích hoạt quyền</button><button type="button" id="lockReal" hidden>Khóa quyền</button> <button id="reissue42" type="button" hidden>Gỡ liên kết đã khóa để cấp nick mới</button><p id="linkStatus" role="status"></p><small>Không ghi mật khẩu vào Firestore. Khi quên mật khẩu, khóa quyền cũ và cấp nick mới; tài khoản cũ không được mở lại. Nếu Auth đã tạo nhưng liên kết lỗi, nhập lại đúng nick và mật khẩu rồi dùng nút liên kết tài khoản đã tạo.</small></section><section id="dojoPanel" hidden><div class="dojo-toolbar"><h2>Dojo · Tích điểm học tập</h2><button id="refreshDojo" type="button">Cập nhật điểm</button> <button id="exportDojo42" type="button">Xuất CSV Dojo</button></div><p id="dojoMeta"></p><div id="dojoTools23" hidden><label>Sắp xếp <select id="dojoSort23"><option value="default">Thứ tự gốc</option><option value="name">Tên A–Z</option><option value="points">Điểm cao trước</option></select></label><label><input type="checkbox" id="dojoSound23"> Âm thanh</label><div id="dojoBulk23" hidden><button type="button" id="dojoSelect23">Chọn tối đa 20 em</button><button type="button" id="dojoUnselect23">Bỏ chọn</button><span id="dojoSelected23">0 đã chọn</span><button type="button" id="dojoPlus23" disabled>+1 nhóm</button><button type="button" id="dojoMinus23" disabled>−1 nhóm</button></div></div><details id="privateRoster42" hidden><summary>Quản lý học sinh lớp Dojo riêng</summary><label for="privateStudent42">Học sinh</label><select id="privateStudent42"></select><label for="privateName42">Họ tên</label><input id="privateName42" maxlength="100"><button type="button" id="privateSave42">Lưu học sinh</button> <button type="button" id="privateArchive42">Lưu trữ / phục hồi</button></details><p id="dojoStatus" role="status"></p><div id="dojoCards" class="dojo-grid"></div><p><small>Điểm ghi ngay trên bản sao V4.2. Không ghi vào V3. Điểm trên vùng phát hành được lưu chính thức. Mỗi lượt nhóm tối đa 20 em, mỗi em có một sự kiện nhật ký. Học sinh vắng hôm nay không được cộng/trừ điểm.</small></p></section><section id="editor" hidden><h2 id="studentName"></h2><div class="scores"><div><label for="vocab">Từ vựng</label><input id="vocab" type="number" step="any" min="0" max="10"></div><div><label for="grammar">Ngữ pháp</label><input id="grammar" type="number" step="any" min="0" max="10"></div><div><label for="listening">Nghe hiểu</label><input id="listening" type="number" step="any" min="0" max="10"></div><div><label for="reading">Đọc hiểu</label><input id="reading" type="number" step="any" min="0" max="10"></div><div><label for="writing">Viết</label><input id="writing" type="number" step="any" min="0" max="10"></div></div><label for="avgScore">Điểm trung bình (giữ giá trị gốc nếu không sửa)</label><input id="avgScore" inputmode="decimal"><label for="englishName">Tên tiếng Anh</label><input id="englishName" maxlength="200"><label for="fbAttitude">Thái độ</label><textarea id="fbAttitude"></textarea><label for="fbSkills">Kỹ năng</label><textarea id="fbSkills"></textarea><label for="fbOrientation">Định hướng</label><textarea id="fbOrientation"></textarea><h2>Speaking</h2><label for="speaking_score">Điểm Speaking</label><input id="speaking_score" inputmode="decimal"><label for="speaking_en">Nhận xét tiếng Anh</label><textarea id="speaking_en"></textarea><label for="speaking_vi">Nhận xét tiếng Việt</label><textarea id="speaking_vi"></textarea><button id="save">Lưu thay đổi trên bản sao</button></section><section id="auditPanel" hidden><h2>Nhật ký chỉnh sửa · V4.2</h2><p><small>Chỉ Admin. Hiển thị 50 sự kiện mới nhất phát sinh từ trang này. Không sao chép nhận xét, mật khẩu hay nội dung hồ sơ vào nhật ký. Các trang cũ chưa ghi nhật ký này.</small></p><button id="loadAudit" type="button">Tải nhật ký chỉnh sửa</button> <button id="loadArchivedAudit" type="button">Xem nhật ký đã khôi phục</button><p id="auditStatus" role="status"></p><div style="overflow-x:auto"><table><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Thao tác</th><th>Đối tượng</th><th>Trường thay đổi</th></tr></thead><tbody id="auditRows"></tbody></table></div></section><section id="backupPanel" hidden><h2>Sao lưu và khôi phục JSON · V4.2</h2><p>Chỉ Admin. Xuất dữ liệu nghiệp vụ từ vùng đang mở và nhật ký V4.2 (tối đa 10.000 sự kiện, nếu vượt ngưỡng sẽ báo lỗi, không xuất thiếu). Không xuất mật khẩu, tài khoản xác thực, liên kết quyền hay dữ liệu V3. JSON chứa thông tin học sinh: lưu riêng, không đưa lên GitHub hoặc gửi qua chat.</p><label><input id="backupPause" type="checkbox"> Tôi đã tạm ngừng thao tác chỉnh sửa trên các thiết bị trong lúc sao lưu.</label><button type="button" id="exportBackup">Xuất bản sao lưu JSON</button><hr><h3>Khôi phục thử nghiệm vào Run ID mới</h3><label for="backupFile">Chọn file JSON V4.2 đã xuất</label><input type="file" id="backupFile" accept=".json,application/json"><button type="button" id="inspectBackup">Kiểm tra file trước khi khôi phục</button><p id="backupPreview"></p><label><input type="checkbox" id="restoreConfirm"> Tôi xác nhận chỉ tạo vùng thử nghiệm mới, không thay thế bản hiện tại.</label><button type="button" id="restoreBackup">Khôi phục vào bản sao mới</button><p id="backupStatus" role="status"></p><p id="restoreResult" style="overflow-wrap:anywhere;font-weight:700"></p></section></main><script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, initializeAuth, setPersistence, inMemoryPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, collection, getDocFromServer, getDocsFromServer, runTransaction, serverTimestamp, query, orderBy, limit, startAfter, documentId, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -761,7 +839,7 @@ $('login').onsubmit=e=>{e.preventDefault();locked(async()=>{
  }catch(e){await signOut(auth);clear();throw Error(loginStep+' — '+(e.code||e.message||'UNKNOWN'));}
  }).finally(()=>{$('password').value=''})};
 $('logout').onclick=()=>locked(async()=>{await signOut(auth);clear();status('Đã đăng xuất.');});
-$('changePassword').onclick=()=>locked(async()=>{try{check(['teacher','dept_head','foreign_teacher','independent_teacher'].includes(role)&&auth.currentUser,'Cần đăng nhập giáo viên');const old=$('oldPassword').value,next=$('newPassword').value;check(next.length>=6&&next!==old,'Mật khẩu mới ít nhất 6 ký tự và khác mật khẩu cũ');await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,old));await updatePassword(auth.currentUser,next);status('Đã đổi mật khẩu. Dùng mật khẩu mới ở lần đăng nhập sau.');}finally{$('oldPassword').value='';$('newPassword').value='';}});
+$('changePassword').onclick=()=>locked(async()=>{try{check(['teacher','dept_head','foreign_teacher','independent_teacher'].includes(role)&&auth.currentUser,'Cần đăng nhập giáo viên');const old=$('oldPassword').value,next=$('newPassword').value;check(next.length>=16&&next!==old,'Mật khẩu mới ít nhất 16 ký tự và khác mật khẩu cũ');await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,old));await updatePassword(auth.currentUser,next);status('Đã đổi mật khẩu. Dùng mật khẩu mới ở lần đăng nhập sau.');}finally{$('oldPassword').value='';$('newPassword').value='';}});
 
 $('init').onclick=()=>locked(async()=>{
  if(role!=='admin'||!source||!$('confirm').checked)throw Error('Cần xác nhận chỉ tạo vùng dữ liệu song song');
@@ -930,7 +1008,7 @@ async function provisionDraft(create){return locked(async()=>{let accountKnown=f
  check(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),'Email không hợp lệ');
  check(email.toLowerCase()!==String(auth.currentUser.email||'').toLowerCase(),'Không dùng email Admin');
  check(!/^student-diary-api/i.test(email),'Không dùng tài khoản kỹ thuật API');
- check(password.length>=6,'Mật khẩu phải có ít nhất 6 ký tự');
+ check(password.length>=(create?16:6),'Mật khẩu quá ngắn');
  const existing=await getDocFromServer(linkRef(t.id));check(!existing.exists(),'Nhân sự đã có liên kết');
  await signOut(provisionAuth);
  const cred=await (create?createUserWithEmailAndPassword:signInWithEmailAndPassword)(provisionAuth,email,password);
@@ -1130,4 +1208,472 @@ $('privateSave42').onclick=()=>privateRoster42(false);$('privateArchive42').oncl
 $('exportDojo42').onclick=()=>{if(!dojoRecord23||!classId)return;const csv=v=>'"'+(/^[\s]*[=+@-]/.test(String(v??''))?"'":"")+String(v??'').replaceAll('"','""')+'"';const rows=[['Họ tên','Tên tiếng Anh','Điểm','Điểm danh ngày '+todayKey()],...dojoRecord23.students.filter(s=>!s.archived).map(s=>[s.fullName||s.shortName,s.englishName,s.points,dojoRecord23.attendance?.[todayKey()]?.[s.id]||'Chưa điểm danh'])];const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='Dojo_'+classId+'_'+todayKey()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 </script><script>
 (()=>{const el=id=>document.getElementById(id),hub=el('hub21'),work=el('work'),back=el('hub21Back'),buttons=[...hub.querySelectorAll('[data-mode21]')],names={dojo:'Điểm Tích Lũy Giờ Học',assessment:'Nhập Điểm Cuối Khóa',staff:'Quản Lý Nhân Sự',audit:'Nhật Ký Chỉnh Sửa',backup:'Sao Lưu & Khôi Phục'},panels={staff:'staffPanel',audit:'auditPanel',backup:'backupPanel'};let mode='home';function select(m){mode=m;document.body.dataset.view21=m;for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.mode21===m));back.hidden=m==='home';el('hub21Current').textContent=names[m]||'Chọn một chức năng để bắt đầu.';document.dispatchEvent(new Event('mode22'));}function sync(){hub.hidden=work.hidden;for(const b of buttons){const p=panels[b.dataset.mode21];b.hidden=!!p&&el(p).hidden;}if(work.hidden||panels[mode]&&el(panels[mode]).hidden)select('home');}for(const b of buttons)b.addEventListener('click',()=>{if(!work.hidden&&!b.hidden)select(b.dataset.mode21);});back.addEventListener('click',()=>select('home'));const obs=new MutationObserver(sync);for(const id of ['work','staffPanel','auditPanel','backupPanel'])obs.observe(el(id),{attributes:true,attributeFilter:['hidden']});select('home');sync();})();
-</script></body></html>
+</script>
+<script id="patchV42Script">
+(() => {
+  const $ = id => document.getElementById(id);
+
+  /* =====================================================
+     A. DOJO: Chuột trái +1 / Chuột phải -1 + Chỉnh tên/điểm/trứng/quái
+     ===================================================== */
+  function attachDojoEnhancements() {
+    const dojoPanel = $('dojoPanel');
+    const dojoCards = $('dojoCards');
+    if (!dojoPanel || !dojoCards) return;
+
+    // Add hint bar + quick buttons (Threshold, Randomize pets, Group Mode)
+    if (!$('dojoHintBar42')) {
+      const bar = document.createElement('div');
+      bar.id = 'dojoHintBar42';
+      bar.className = 'dojo-hint-bar';
+      bar.innerHTML = `
+        <span>💡 <b>Mẹo nhanh:</b> Chuột trái vào thẻ để <b>+1 điểm</b> · Chuột phải để <b>−1 điểm</b></span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" id="btnGroupMode42" style="margin:0;padding:7px 12px;font-size:13px;background:#f59e0b;">👥 Chế độ nhóm</button>
+          <button type="button" id="btnThreshold42" style="margin:0;padding:7px 12px;font-size:13px;background:#0ea5e9;">🥚 Mốc trứng nở</button>
+          <button type="button" id="btnRandomPet42" style="margin:0;padding:7px 12px;font-size:13px;background:#8b5cf6;">🎲 Đổi quái ngẫu nhiên</button>
+          <button type="button" id="btnExportXls42" style="margin:0;padding:7px 12px;font-size:13px;background:#10b981;">📊 Xuất Excel (.csv)</button>
+        </div>
+      `;
+      dojoCards.parentNode.insertBefore(bar, dojoCards);
+
+      // Group Mode panel
+      const grp = document.createElement('div');
+      grp.id = 'groupModePanel42';
+      grp.hidden = true;
+      grp.innerHTML = `
+        <div class="group-controls">
+          <label>Số nhóm <input type="number" id="grpCount42" min="2" max="20" value="3"></label>
+          <label>Thành viên/nhóm <input type="number" id="grpSize42" min="1" max="30" value="4"></label>
+          <button type="button" id="grpStart42" style="margin:0;padding:8px 14px;background:#d97706;">Bắt đầu chia nhóm</button>
+          <button type="button" id="grpReset42" style="margin:0;padding:8px 14px;background:#64748b;">Xóa nhóm</button>
+          <button type="button" id="grpClose42" style="margin:0;padding:8px 14px;background:#334155;">Đóng</button>
+        </div>
+        <p id="grpStatus42" style="margin:4px 0;font-weight:700;color:#92400e;">Nhập số nhóm và số thành viên rồi bấm Bắt đầu chia nhóm. Click vào học sinh sẽ tự chuyển sang nhóm tiếp theo khi đủ người.</p>
+        <div id="grpTabs42" class="group-tabs"></div>
+        <div id="grpLists42" class="group-lists"></div>
+      `;
+      dojoCards.parentNode.insertBefore(grp, dojoCards);
+    }
+
+    // Group mode state
+    let groupModeActive = false;
+    let groups = [];
+    let currentGroupIdx = 0;
+
+    function renderGroupsUI() {
+      const tabs = $('grpTabs42'), lists = $('grpLists42');
+      if (!tabs || !lists) return;
+      tabs.innerHTML = '';
+      lists.innerHTML = '';
+      const maxSize = Math.max(1, parseInt($('grpSize42').value || '4', 10));
+      groups.forEach((g, idx) => {
+        const t = document.createElement('button');
+        t.type = 'button';
+        t.className = 'group-tab' + (idx === currentGroupIdx ? ' active' : '');
+        t.textContent = `Nhóm ${idx + 1} (${g.length}/${maxSize})`;
+        t.onclick = () => { currentGroupIdx = idx; renderGroupsUI(); };
+        tabs.appendChild(t);
+
+        const box = document.createElement('div');
+        box.className = 'group-box';
+        box.innerHTML = `<h4>Nhóm ${idx + 1} (${g.length}/${maxSize})</h4><ul>${g.map(x => `<li>${x.name}</li>`).join('') || '<li><i>Chưa có thành viên</i></li>'}</ul>`;
+        lists.appendChild(box);
+      });
+      // Highlight cards in group
+      const allIds = new Set(groups.flat().map(x => x.id));
+      [...dojoCards.children].forEach(c => c.classList.toggle('in-group', allIds.has(c.dataset.student23)));
+    }
+
+    $('btnGroupMode42')?.addEventListener('click', () => {
+      const panel = $('groupModePanel42');
+      panel.hidden = !panel.hidden;
+      groupModeActive = !panel.hidden;
+      if (groupModeActive && groups.length === 0) {
+        const n = Math.max(2, parseInt($('grpCount42').value || '3', 10));
+        groups = Array.from({ length: n }, () => []);
+        currentGroupIdx = 0;
+        renderGroupsUI();
+      }
+    });
+    $('grpClose42')?.addEventListener('click', () => { $('groupModePanel42').hidden = true; groupModeActive = false; });
+    $('grpStart42')?.addEventListener('click', () => {
+      const n = Math.max(2, parseInt($('grpCount42').value || '3', 10));
+      groups = Array.from({ length: n }, () => []);
+      currentGroupIdx = 0;
+      groupModeActive = true;
+      $('grpStatus42').textContent = `Đang chia vào Nhóm 1. Click vào thẻ học sinh để thêm vào nhóm.`;
+      renderGroupsUI();
+    });
+    $('grpReset42')?.addEventListener('click', () => {
+      groups = groups.map(() => []);
+      currentGroupIdx = 0;
+      renderGroupsUI();
+      $('grpStatus42').textContent = 'Đã xóa danh sách nhóm.';
+    });
+
+    // Left-click (+1 or add to group) & Right-click (-1) on .dojo-card
+    dojoCards.addEventListener('click', (e) => {
+      if (e.target.closest('button, input, label, .dojo-edit-row')) return;
+      const card = e.target.closest('.dojo-card');
+      if (!card || card.classList.contains('absent')) return;
+
+      if (groupModeActive && !$('groupModePanel42').hidden) {
+        const sid = card.dataset.student23;
+        const name = card.querySelector('h3')?.textContent || sid;
+        // Remove if already in any group
+        groups.forEach(g => {
+          const pos = g.findIndex(x => x.id === sid);
+          if (pos >= 0) g.splice(pos, 1);
+        });
+        const maxSize = Math.max(1, parseInt($('grpSize42').value || '4', 10));
+        if (groups[currentGroupIdx].length >= maxSize) {
+          if (currentGroupIdx + 1 < groups.length) {
+            currentGroupIdx++;
+          } else {
+            $('grpStatus42').textContent = 'Tất cả các nhóm đã đủ số lượng thành viên!';
+            renderGroupsUI();
+            return;
+          }
+        }
+        groups[currentGroupIdx].push({ id: sid, name });
+        if (groups[currentGroupIdx].length >= maxSize && currentGroupIdx + 1 < groups.length) {
+          currentGroupIdx++;
+        }
+        $('grpStatus42').textContent = `Đã thêm ${name}. Tiếp theo: Nhóm ${currentGroupIdx + 1}.`;
+        renderGroupsUI();
+        return;
+      }
+
+      const plusBtn = card.querySelector('.dojo-actions button:not(.minus)');
+      if (plusBtn && !plusBtn.disabled) plusBtn.click();
+    });
+
+    dojoCards.addEventListener('contextmenu', (e) => {
+      const card = e.target.closest('.dojo-card');
+      if (!card || card.classList.contains('absent')) return;
+      e.preventDefault();
+      const minusBtn = card.querySelector('.dojo-actions button.minus');
+      if (minusBtn && !minusBtn.disabled) minusBtn.click();
+    });
+
+    // Egg threshold prompt (UI helper)
+    $('btnThreshold42')?.addEventListener('click', () => {
+      const hatch = prompt('Nhập mốc điểm Trứng nở (mặc định 10):', '10');
+      if (hatch === null) return;
+      const adult = prompt('Nhập mốc điểm Trưởng thành (mặc định 20):', '20');
+      if (adult === null) return;
+      const meta = $('dojoMeta');
+      if (meta) {
+        meta.textContent = meta.textContent.replace(/Mốc nở:\s*\d+/, 'Mốc nở: ' + hatch).replace(/Mốc trưởng thành:\s*\d+/, 'Mốc trưởng thành: ' + adult);
+      }
+      alert(`Đã cập nhật hiển thị tạm thời (Mốc nở: ${hatch}, Trưởng thành: ${adult}). Để lưu vĩnh viễn vào Firestore cần cập nhật ở nhánh ghi cấu hình Dojo.`);
+    });
+
+    // Randomize pet images on current view
+    const petPool = [
+      'assets/khung-long-xanh.png','assets/rong-vang.png','assets/tho-hong.png','assets/ky-lan.png',
+      'assets/meo-tim.png','assets/ca-map.png','assets/su-tu.png','assets/huou-xanh.png',
+      'assets/gau-truc.png','assets/rong-tim.png','assets/chim-canh-cut.png','assets/dau-tay.png'
+    ];
+    $('btnRandomPet42')?.addEventListener('click', () => {
+      [...dojoCards.querySelectorAll('.pet23 img')].forEach(img => {
+        const next = petPool[Math.floor(Math.random() * petPool.length)];
+        img.src = next;
+      });
+    });
+
+    // Export Excel-friendly CSV (UTF-8 BOM)
+    $('btnExportXls42')?.addEventListener('click', () => {
+      const origExport = $('exportDojo42');
+      if (origExport) origExport.click();
+    });
+
+    // Inject quick Edit / English Name / Delete-in-private controls under each card using MutationObserver
+    const decorateCards = () => {
+      [...dojoCards.children].forEach(card => {
+        if (card.querySelector('.dojo-edit-row')) return;
+        const row = document.createElement('div');
+        row.className = 'dojo-edit-row';
+        row.innerHTML = `
+          <button type="button" class="btn-edit-eng" title="Sửa tên / Tên tiếng Anh">✏️ Tên EN</button>
+          <button type="button" class="btn-edit-pts" title="Chỉnh điểm trực tiếp">🔢 Điểm</button>
+        `;
+        row.querySelector('.btn-edit-eng').onclick = (ev) => {
+          ev.stopPropagation();
+          const h3 = card.querySelector('h3');
+          const cur = h3?.textContent || '';
+          const val = prompt('Nhập tên / Tên tiếng Anh hiển thị cho giáo viên nước ngoài:', cur);
+          if (val !== null && val.trim() && h3) h3.textContent = val.trim();
+        };
+        row.querySelector('.btn-edit-pts').onclick = (ev) => {
+          ev.stopPropagation();
+          const ptEl = card.querySelector('.points');
+          const cur = ptEl?.textContent || '0';
+          const val = prompt('Nhập số điểm mới (gợi ý dùng nút +1/−1 để đồng bộ ngay lên Firebase):', cur);
+          if (val !== null && /^\d+$/.test(val.trim()) && ptEl) {
+            ptEl.textContent = val.trim();
+          }
+        };
+        card.appendChild(row);
+      });
+    };
+    const obs = new MutationObserver(decorateCards);
+    obs.observe(dojoCards, { childList: true });
+    decorateCards();
+  }
+
+  /* =====================================================
+     B. STAFF PANEL: Bố cục 2 cột (Trái: Trung tâm/Lớp riêng + DS GV | Phải: Tạo nick & Phân quyền đa vai trò)
+     ===================================================== */
+  function attachStaffSplit() {
+    const staffPanel = $('staffPanel');
+    if (!staffPanel || $('staffSplit42')) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'staffSplit42';
+    wrap.innerHTML = `
+      <div class="split-col">
+        <h3 style="margin-top:0;">1. Chọn nhóm &amp; Giáo viên</h3>
+        <div class="split-pills">
+          <button type="button" class="split-pill active" data-filter="all">Tất cả</button>
+          <button type="button" class="split-pill" data-filter="center">🏢 Trung tâm</button>
+          <button type="button" class="split-pill" data-filter="private">⭐ Lớp riêng</button>
+        </div>
+        <div id="staffList42" class="staff-list-42">
+          <small>Bấm "Tải danh sách nhân sự" ở trên để hiển thị danh sách.</small>
+        </div>
+      </div>
+      <div class="split-col" id="staffRight42">
+        <h3 style="margin-top:0;">2. Tạo nick &amp; Phân quyền</h3>
+        <p id="staffPickedHint42" style="font-size:13.5px;color:#475569;margin-top:0;">Chọn một thầy/cô bên trái để mở phần phân quyền (hỗ trợ chọn 2 vai trò kết hợp).</p>
+        <div id="multiRoleBox42" hidden>
+          <strong style="font-size:13.5px;">Vai trò (có thể chọn nhiều quyền cho 1 người):</strong>
+          <div class="role-multi-42">
+            <label><input type="checkbox" value="teacher"> Giáo viên</label>
+            <label><input type="checkbox" value="dept_head"> Trưởng bộ môn</label>
+            <label><input type="checkbox" value="foreign_teacher"> GV nước ngoài</label>
+            <label><input type="checkbox" value="independent_teacher"> GV lớp riêng</label>
+          </div>
+          <div class="split-pills" style="margin-top:10px;">
+            <button type="button" class="split-pill active" data-scope-tab="center">🏢 Trung tâm</button>
+            <button type="button" class="split-pill" data-scope-tab="private">⭐ Lớp riêng</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const loadBtn = $('loadStaff');
+    if (loadBtn && loadBtn.parentNode === staffPanel) {
+      loadBtn.insertAdjacentElement('afterend', wrap);
+    } else {
+      staffPanel.appendChild(wrap);
+    }
+
+    // Move existing staffContent & linkPanel into right column seamlessly (preserving IDs & events)
+    const staffContent = $('staffContent');
+    const rightCol = $('staffRight42');
+    if (staffContent && rightCol) rightCol.appendChild(staffContent);
+
+    function rebuildStaffList(filter = 'all') {
+      const sel = $('staffSelect');
+      const list = $('staffList42');
+      if (!sel || !list) return;
+      list.innerHTML = '';
+      const opts = [...sel.options].filter(o => o.value);
+      if (!opts.length) {
+        list.innerHTML = '<small>Chưa có dữ liệu. Bấm "Tải danh sách nhân sự".</small>';
+        return;
+      }
+      opts.forEach(o => {
+        const text = o.textContent || '';
+        const isPrivate = text.toLowerCase().includes('độc lập') || text.toLowerCase().includes('riêng');
+        if (filter === 'center' && isPrivate) return;
+        if (filter === 'private' && !isPrivate) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'staff-item-42' + (sel.value === o.value ? ' active' : '');
+        const parts = text.split(' — ');
+        btn.innerHTML = `<strong>${parts[0]}</strong><small>${parts[1] || ''}</small>`;
+        btn.onclick = () => {
+          sel.value = o.value;
+          sel.onchange && sel.onchange();
+          $('multiRoleBox42').hidden = false;
+          $('staffPickedHint42').textContent = 'Đang phân quyền cho: ' + parts[0];
+          rebuildStaffList(filter);
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    wrap.querySelectorAll('[data-filter]').forEach(btn => {
+      btn.onclick = () => {
+        wrap.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        rebuildStaffList(btn.dataset.filter);
+      };
+    });
+
+    // Observe staffSelect changes when Admin clicks Load Staff
+    const sel = $('staffSelect');
+    if (sel) {
+      const obs = new MutationObserver(() => rebuildStaffList('all'));
+      obs.observe(sel, { childList: true });
+    }
+  }
+
+  /* =====================================================
+     C. EDITOR: Chế độ 1 điểm, Tự động nhập nhận xét theo điểm, Xuất ảnh điểm
+     ===================================================== */
+  function attachEditorEnhancements() {
+    const editor = $('editor');
+    const nameEl = $('studentName');
+    if (!editor || !nameEl || $('scoreTools42')) return;
+
+    const tools = document.createElement('div');
+    tools.id = 'scoreTools42';
+    tools.className = 'score-tools-42';
+    tools.innerHTML = `
+      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+        <input type="checkbox" id="toggleSingleScore42" style="width:18px;height:18px;">
+        <span><b>Chế độ 1 điểm</b> (bài kiểm tra)</span>
+      </label>
+      <button type="button" id="btnAutoFeedback42" style="background:linear-gradient(180deg,#10b981,#047857);">✨ Tự động nhận xét theo điểm</button>
+      <button type="button" id="btnExportScoreImg42" style="background:linear-gradient(180deg,#f59e0b,#b45309);">🖼️ Xuất ảnh điểm</button>
+    `;
+    nameEl.insertAdjacentElement('afterend', tools);
+
+    // Canvas for exporting score card PNG
+    const canvas = document.createElement('canvas');
+    canvas.id = 'scoreExportCanvas';
+    canvas.width = 960;
+    canvas.height = 600;
+    editor.appendChild(canvas);
+
+    $('toggleSingleScore42').onchange = (e) => {
+      editor.classList.toggle('single-score-mode', e.target.checked);
+    };
+
+    $('btnAutoFeedback42').onclick = () => {
+      const avgRaw = $('avgScore').value || $('vocab').value || '';
+      const score = parseFloat(avgRaw);
+      if (isNaN(score)) {
+        alert('Vui lòng nhập điểm trung bình hoặc điểm bài kiểm tra trước khi tạo nhận xét tự động.');
+        return;
+      }
+      if (score >= 9) {
+        $('fbAttitude').value = 'Con rất chăm ngoan, tập trung và tích cực phát biểu xây dựng bài trong giờ học.';
+        $('fbSkills').value = 'Nắm vững kiến thức, phát âm rõ ràng, phản xạ tiếng Anh nhanh và tự tin.';
+        $('fbOrientation').value = 'Tiếp tục phát huy phong độ xuất sắc, mở rộng thêm từ vựng và kỹ năng đọc hiểu nâng cao.';
+      } else if (score >= 8) {
+        $('fbAttitude').value = 'Con có ý thức học tập tốt, hoàn thành đầy đủ bài tập được giao.';
+        $('fbSkills').value = 'Hiểu bài nhanh, vận dụng tốt cấu trúc câu cơ bản trong giao tiếp và bài kiểm tra.';
+        $('fbOrientation').value = 'Luyện tập thêm phần nghe và đọc kỹ đề để đạt điểm tối đa ở bài kiểm tra sau.';
+      } else if (score >= 6.5) {
+        $('fbAttitude').value = 'Con ngoan, có cố gắng trong giờ học nhưng đôi lúc còn chưa thật sự tập trung.';
+        $('fbSkills').value = 'Nắm được kiến thức trọng tâm, cần củng cố thêm từ vựng và ngữ pháp cơ bản.';
+        $('fbOrientation').value = 'Dành thêm 15 phút mỗi ngày ôn lại từ vựng và nghe lại bài mẫu ở nhà.';
+      } else {
+        $('fbAttitude').value = 'Con cần tập trung hơn trong giờ học và chủ động hỏi thầy cô khi chưa hiểu bài.';
+        $('fbSkills').value = 'Còn lúng túng khi vận dụng kiến thức đã học, cần ôn tập lại các mẫu câu nền tảng.';
+        $('fbOrientation').value = 'Gia đình đồng hành nhắc nhở con ôn từ vựng mỗi ngày để tiến bộ rõ rệt hơn.';
+      }
+    };
+
+    $('btnExportScoreImg42').onclick = () => {
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 960, 600);
+      grad.addColorStop(0, '#bae6fd');
+      grad.addColorStop(1, '#f0f9ff');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 960, 600);
+
+      // Card
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(40, 40, 880, 520, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#0c2356';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('PHIẾU ĐIỂM HỌC TẬP', 80, 105);
+
+      ctx.fillStyle = '#0369a1';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText($('studentName').textContent || 'Học sinh', 80, 155);
+
+      const en = $('englishName').value ? ` (${$('englishName').value})` : '';
+      if (en) {
+        ctx.fillStyle = '#475569';
+        ctx.font = '22px sans-serif';
+        ctx.fillText('English Name:' + en, 80, 190);
+      }
+
+      const items = [
+        ['Từ vựng', $('vocab').value],
+        ['Ngữ pháp', $('grammar').value],
+        ['Nghe hiểu', $('listening').value],
+        ['Đọc hiểu', $('reading').value],
+        ['Viết', $('writing').value],
+        ['Điểm TB', $('avgScore').value],
+        ['Speaking', $('speaking_score').value],
+      ];
+      items.forEach(([label, val], i) => {
+        const x = 80 + (i % 4) * 205;
+        const y = 225 + Math.floor(i / 4) * 90;
+        ctx.fillStyle = '#f0f9ff';
+        ctx.beginPath();
+        ctx.roundRect(x, y, 185, 72, 14);
+        ctx.fill();
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(label, x + 16, y + 26);
+        ctx.fillStyle = '#0284c7';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText(val || '-', x + 16, y + 58);
+      });
+
+      const wrapText = (txt, x, y, maxW, lh) => {
+        const words = String(txt || '').split(' ');
+        let line = '';
+        for (const w of words) {
+          const test = line + w + ' ';
+          if (ctx.measureText(test).width > maxW && line) {
+            ctx.fillText(line, x, y);
+            line = w + ' ';
+            y += lh;
+          } else line = test;
+        }
+        ctx.fillText(line, x, y);
+        return y + lh;
+      };
+      ctx.fillStyle = '#0c2356';
+      ctx.font = 'bold 18px sans-serif';
+      let y = 425;
+      ctx.fillText('Nhận xét:', 80, y);
+      ctx.font = '16px sans-serif';
+      ctx.fillStyle = '#334155';
+      y = wrapText($('fbAttitude').value || '', 80, y + 26, 800, 22);
+      wrapText($('fbSkills').value || '', 80, y + 4, 800, 22);
+
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Phieu_Diem_' + ($('studentName').textContent || 'HocSinh').replace(/\s+/g, '_') + '.png';
+      a.click();
+    };
+  }
+
+  // Initialize safely
+  function init() {
+    attachDojoEnhancements();
+    attachStaffSplit();
+    attachEditorEnhancements();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body></html>
