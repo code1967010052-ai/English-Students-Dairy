@@ -1,1 +1,273 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>English Students Diary | V4.2</title><link rel="icon" href="./favicon.png?v=3"><style> *{box-sizing:border-box}body{margin:0;min-height:100vh;font:16px system-ui,sans-serif;color:#0c2356;background:linear-gradient(150deg,#9ad7ff,#f5fbff)}main{max-width:1000px;margin:auto;padding:28px 18px}header{text-align:center;background:#fff;border-radius:24px;padding:28px;box-shadow:0 10px 30px #163a6e15}img{width:104px;height:104px;object-fit:contain}h1{font-size:clamp(26px,5vw,42px);margin:12px 0}p{line-height:1.55}aside{margin:18px 0;background:#fff3cc;border:1px solid #edc76b;border-radius:14px;padding:14px;color:#78350f}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px}article{background:#fff;border:2px solid #82c2ed;border-radius:22px;padding:24px;box-shadow:0 8px 22px #163a6e14}article:nth-child(2){border-color:#efc34d}a.btn{display:inline-block;text-decoration:none;color:white;background:#0876bf;padding:12px 18px;border-radius:12px;font-weight:700}a:focus-visible{outline:3px solid #0c2356;outline-offset:3px}footer{text-align:center;margin:24px 0}footer a{color:#0c2356}</style></head><body><main><header><img src="./favicon.png?v=3" alt="Logo"><h1>Nhật ký hành trình<br>chinh phục tiếng Anh</h1><p>English Students Diary · V4.2</p></header><aside><strong>English Students Diary V4.2.</strong> Cổng phụ huynh chỉ tra cứu được khi quản trị viên hoàn tất chuyển đổi và bật phát hành.</aside><div class="grid"><article><h2>👩‍🏫 Cổng giáo viên</h2><p>Quản lý lớp, điểm, Dojo, nhân sự, nhật ký, sao lưu và khôi phục. Đăng nhập bằng nick và mật khẩu.</p><a class="btn" href="./teacher-v42.html">Mở cổng giáo viên</a></article><article><h2>👨‍👩‍👧 Cổng phụ huynh</h2><p>Tra cứu bằng họ tên và ngày sinh, không cần tài khoản. Tra cứu chỉ mở khi Admin hoàn tất chuyển đổi.</p><a class="btn" href="./parent-v42.html">Mở cổng phụ huynh</a></article></div><footer>English Students Diary · V4.2</footer></main></body></html>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087acb">
+<title>Nhật ký hành trình chinh phục tiếng Anh</title>
+<link rel="icon" href="./favicon.png">
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #102d61;
+    background: linear-gradient(180deg,#87cefa,#edf8ff 75%,#fff);
+}
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 20px 24px;
+}
+header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 25px;
+}
+.logo {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+}
+.heading {
+    text-align: center;
+}
+.eyebrow {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 30px;
+    background: white;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+h1 {
+    margin: 15px 0;
+    font-size: clamp(27px,4.5vw,55px);
+    font-weight: 900;
+    text-shadow: 2px 2px white;
+}
+.highlight {
+    display: block;
+    padding: 12px 24px;
+    background: linear-gradient(#ffe660,#ffc000);
+    border: 3px solid white;
+    border-radius: 18px;
+    box-shadow: 0 5px 0 #d48a00;
+    margin-top: 10px;
+}
+.intro {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin: 25px auto 35px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 26px;
+}
+.card {
+    background: rgba(255,255,255,.95);
+    border: 2px solid #6cb8ff;
+    border-radius: 30px;
+    padding: 26px;
+    box-shadow: 0 12px 30px #123c7015;
+    display: flex;
+    flex-direction: column;
+    transition: transform .2s,box-shadow .2s;
+}
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 36px #123c7025;
+}
+.teacher {
+    border-color: #eebc42;
+    background: linear-gradient(150deg,#fff,#fff9e7);
+}
+.content {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: 1;
+}
+.illustration {
+    width: 44%;
+    max-height: 240px;
+    object-fit: contain;
+}
+.info {
+    flex: 1;
+}
+.tag {
+    display: inline-block;
+    background: #e0f2ff;
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.teacher .tag {
+    background: #fff0bd;
+    color: #825200;
+}
+h2 {
+    font-size: clamp(24px,3vw,34px);
+    line-height: 1.2;
+    margin: 14px 0;
+}
+.description {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #43516b;
+}
+.btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    padding: 18px 12px;
+    border-radius: 40px;
+    background: linear-gradient(#16a5ff,#0064ce);
+    box-shadow: 0 5px 0 #004b9b;
+    color: white;
+    font-size: 17px;
+    font-weight: 800;
+    margin-top: 24px;
+}
+.teacher .btn {
+    background: linear-gradient(#ffcc3c,#ef9400);
+    box-shadow: 0 5px 0 #b66d00;
+}
+.btn:hover {
+    filter: brightness(1.08);
+}
+.btn:focus-visible {
+    outline: 3px solid #102d61;
+    outline-offset: 5px;
+}
+footer {
+    text-align: center;
+    margin-top: 38px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #526984;
+}
+@media(max-width:760px) {
+    main {
+        padding: 24px 14px;
+    }
+    header {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .logo {
+        width: 110px;
+        height: 110px;
+    }
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    .card {
+        padding: 20px;
+    }
+    .intro {
+        font-size: 15px;
+        margin: 20px 0;
+    }
+    .description {
+        font-size: 14px;
+    }
+    .illustration {
+        width: 40%;
+    }
+    .highlight {
+        padding: 10px;
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    .card {
+        transition: none;
+    }
+}
+</style>
+</head>
+<body>
+<main>
+    <header>
+        <img class="logo" src="./favicon.png"
+             alt="Logo Nhật ký hành trình">
+        <div class="heading">
+            <span class="eyebrow">
+                ★ CỔNG THÔNG TIN &amp; ĐÁNH GIÁ HỌC TẬP
+            </span>
+            <h1>
+                NHẬT KÝ HÀNH TRÌNH
+                <span class="highlight">
+                    CHINH PHỤC TIẾNG ANH
+                </span>
+            </h1>
+        </div>
+    </header>
+
+    <p class="intro">
+        Đồng hành cùng sự tiến bộ mỗi ngày của con
+        – Vui lòng chọn vai trò của bạn để tiếp tục.
+    </p>
+
+    <section class="grid">
+        <article class="card">
+            <div class="content">
+                <img class="illustration"
+                     src="./assets/ui/card-parent.png"
+                     alt="Phụ huynh và học sinh">
+                <div class="info">
+                    <span class="tag">Tra cứu nhanh</span>
+                    <h2>Bạn là<br>Phụ huynh</h2>
+                    <p class="description">
+                        Theo dõi kết quả học tập, điểm số
+                        và nhận xét của giáo viên.
+                        Tra cứu bằng họ tên và ngày sinh.
+                    </p>
+                </div>
+            </div>
+            <a class="btn" href="./parent-v42.html">
+                Tra cứu kết quả của con →
+            </a>
+        </article>
+
+        <article class="card teacher">
+            <div class="content">
+                <img class="illustration"
+                     src="./assets/ui/card-teacher.png"
+                     alt="Giáo viên">
+                <div class="info">
+                    <span class="tag">Khu vực nội bộ</span>
+                    <h2>Bạn là<br>Giáo viên</h2>
+                    <p class="description">
+                        Quản lý lớp học, điểm số, Dojo,
+                        nhật ký học tập, nhân sự
+                        và sao lưu dữ liệu.
+                    </p>
+                </div>
+            </div>
+            <a class="btn" href="./teacher-v42.html">
+                Đăng nhập chế độ Giáo viên →
+            </a>
+        </article>
+    </section>
+
+    <footer>
+        English Students Diary · V4.2<br>
+        Đồng hành – Khích lệ – Tiến bộ mỗi ngày
+    </footer>
+</main>
+</body>
+</html>
