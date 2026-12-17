@@ -182,8 +182,8 @@
     /* Nút biểu tượng nổi góc phải */
 .status-fab-wrap {
   position: fixed;
-  top: 60px; /* Nằm gọn dưới nút VN/EN */
-  right: 14px;
+  top: 14px; 
+  left: 14px;
   z-index: 9999;
 }
 .status-fab-btn {
@@ -204,8 +204,11 @@
 .status-popover {
   position: absolute;
   top: 46px;
-  right: 0;
+  left: 0; /* Hoặc right: 0 nếu bạn để nút bên phải */
   width: 260px;
+  max-width: calc(100vw - 28px); /* Không bao giờ rộng vượt quá màn hình điện thoại */
+  max-height: 60vh;              /* Giới hạn chiều cao tối đa */
+  overflow-y: auto;              /* Nếu lỗi quá dài sẽ hiện thanh cuộn gọn gàng */
   background: #ffffff;
   border: 1px solid #d1fae5;
   border-radius: 14px;
@@ -214,19 +217,20 @@
   text-align: center;
   display: none;
 }
-.status-popover.show {
-  display: block;
-}
+
 .status-badge-mini {
   background: #ecfdf5;
   color: #065f46;
   border: 1px solid #6ee7b7;
-  border-radius: 999px;
+  border-radius: 14px;           /* Đổi từ 999px thành 14px để khi rớt nhiều dòng vẫn đẹp */
   padding: 6px 10px;
   font-size: 12px;
   font-weight: 700;
   margin-bottom: 8px;
+  word-wrap: break-word;         /* Tự ngắt dòng nếu gặp mã lỗi dài liền nhau */
+  overflow-wrap: anywhere;
 }
+
 .status-meta-mini {
   font-size: 11px;
   color: #64748b;
@@ -9290,7 +9294,11 @@
     </script>
 <!-- Nút biểu tượng nổi góc phải -->
 <div class="status-fab-wrap" id="statusFabWrap">
-  <button type="button" class="status-fab-btn" id="statusFabBtn" title="Trạng thái hệ thống">✓</button>
+  <button type="button" class="status-fab-btn" id="statusFabBtn" title="Trạng thái hệ thống">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+    </svg>
+  </button>
   <div class="status-popover" id="statusPopover">
     <div class="status-badge-mini">Đã kết nối Firebase • Sẵn sàng</div>
     <div class="status-meta-mini">iPro · Guard V3 · 2026-12-16</div>
