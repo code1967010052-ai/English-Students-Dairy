@@ -1,13 +1,657 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>English Students Diary V4.2 | Dojo nâng cao</title><link rel="icon" href="./favicon.png?v=3"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"><style>
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#a6d9f4,#eef7ff);min-height:100vh;color:#16344c;font:16px system-ui,sans-serif}header{background:#fff2cb;color:#7a4800;padding:12px;text-align:center;font-weight:700}main{max-width:1000px;margin:24px auto;padding:0 16px}section,form{background:white;border:1px solid #a6cfe7;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #174b7510}h1{font-size:26px;margin:10px 0}h2{font-size:20px}label{display:block;margin:12px 0 4px;font-weight:600}input,textarea,select{width:100%;padding:11px;border:1px solid #abc4d6;border-radius:8px;background:#fff;font:inherit;color:inherit}textarea{min-height:85px;resize:vertical}button{background:#0876bf;color:white;border:0;border-radius:8px;padding:12px 18px;font-weight:700;margin:12px 0;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.ok{color:#166534}.bad{color:#b91c1c}.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #dae7ef}td:last-child{text-align:right;font-weight:700}small{color:#516579}a{color:#0876bf}[hidden]{display:none!important}input[type=checkbox]{width:auto}
-body{background:linear-gradient(180deg,#87D0FF 0%,#B8E3FF 32%,#E2F3FF 68%,#F4FAFF 100%);background-attachment:fixed;font-family:Nunito,system-ui,sans-serif;color:#0e2356}main{max-width:1120px}h1,h2{font-family:"Baloo 2",Nunito,sans-serif}h1{font-size:30px;line-height:1.2}section,form{border-radius:22px;border-color:#8bc7ec;box-shadow:0 9px 24px #174b7512}button{background:linear-gradient(180deg,#16a4f6,#075cc7);border-radius:12px}button:focus-visible{outline:3px solid #16344c;outline-offset:3px}.brand{display:flex;align-items:center;gap:16px}.brand img{width:72px;height:72px;object-fit:contain}.brand p{margin:4px 0}.dojo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}.dojo-card{padding:14px;border:1px solid #b9ddf5;border-radius:16px;background:#f3faff;display:flex;flex-direction:column;gap:8px;min-width:0}.dojo-card h3{margin:0;overflow-wrap:anywhere;font-size:16px}.dojo-card .points{font-size:30px;font-weight:900;color:#0876bf}.dojo-actions{display:flex;gap:8px}.dojo-actions button{flex:1;margin:0;padding:10px}.dojo-actions .minus{background:#8b4350}.dojo-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.dojo-toolbar button{margin:0}.dojo-stage{font-size:13px;color:#516579}.dojo-card.absent{background:#f0f1f4}.dojo-card.absent .points{color:#516579}button:disabled{cursor:not-allowed}#status{overflow-wrap:anywhere}@media(max-width:520px){.dojo-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}section,form{padding:16px}.brand img{width:56px;height:56px}h1{font-size:24px}}
-#scopeChoices label{display:flex;align-items:center;gap:10px;font-weight:600;padding:8px;border-bottom:1px solid #dae7ef}#scopeChoices input{width:auto;flex:none}#staffInfo{color:#516579} 
-#hub21{background:transparent;border:0;box-shadow:none;padding:0;margin:20px 0} .hub21-heading{text-align:center;margin:12px 0 18px}.hub21-heading h2{font-size:clamp(23px,4vw,34px);margin:0}.hub21-heading p{margin:6px 0;color:#355878}.hub21-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.hub21-grid button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:center;gap:7px;padding:22px;margin:0;min-height:116px;border:2px solid #fff;border-radius:22px;box-shadow:0 8px 22px #135fa526;white-space:normal;color:#fff}.hub21-grid strong{font-family:'Baloo 2',Nunito,sans-serif;font-size:23px;line-height:1.15}.hub21-grid small{color:inherit;font-size:14px;font-weight:600}.hub21-grid [data-mode21=dojo]{background:linear-gradient(140deg,#008b66,#046248)}.hub21-grid [data-mode21=assessment]{background:linear-gradient(140deg,#147cdd,#084da4)}.hub21-grid [data-mode21=staff]{background:linear-gradient(140deg,#7457cf,#4932a3)}.hub21-grid [data-mode21=audit]{background:linear-gradient(140deg,#a85510,#8e3c09)}.hub21-grid [data-mode21=backup]{background:linear-gradient(140deg,#147f92,#16536d)}.hub21-grid [aria-pressed=true]{outline:3px solid #143c7e;outline-offset:3px}.hub21-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}.hub21-bar button{margin:0}#hub21Current{font-weight:800;color:#133e72}#linkPanel{display:none!important}
-body[data-view21] #work,body[data-view21] #staffPanel,body[data-view21] #dojoPanel,body[data-view21] #editor,body[data-view21] #auditPanel,body[data-view21] #backupPanel{display:none}
-body[data-view21=assessment] #work:not([hidden]),body[data-view21=assessment] #editor:not([hidden]),body[data-view21=dojo] #work:not([hidden]),body[data-view21=dojo] #dojoPanel:not([hidden]),body[data-view21=staff] #staffPanel:not([hidden]),body[data-view21=audit] #auditPanel:not([hidden]),body[data-view21=backup] #backupPanel:not([hidden]){display:block}
-@media(max-width:540px){.hub21-grid{grid-template-columns:1fr;gap:10px}.hub21-grid button{min-height:88px;padding:15px}.hub21-grid strong{font-size:21px}main{padding:0 10px}section,form{padding:15px}.brand img{width:56px;height:56px}}
+:root {
+  --sky-1: #7dcaff;
+  --sky-2: #b8e3ff;
+  --sky-3: #e3f4ff;
+  --sky-4: #f5fbff;
+  --navy-900: #0c2356;
+  --navy-700: #163a6e;
+  --navy-500: #355878;
+  --muted: #5a728a;
+  --blue-600: #0876bf;
+  --blue-500: #1496eb;
+  --blue-400: #56aeff;
+  --emerald-600: #047857;
+  --emerald-500: #10b981;
+  --emerald-bg: #ecfdf5;
+  --amber-700: #92400e;
+  --amber-bg: #fff6d6;
+  --amber-border: #f5d376;
+  --purple-600: #6d28d9;
+  --purple-bg: #f3f0ff;
+  --rose-600: #be123c;
+  --rose-bg: #fff1f2;
+  --cyan-700: #0e7490;
+  --cyan-bg: #ecfeff;
+  --border: #b8dcf5;
+  --border-strong: #82c2ed;
+  --card-bg: rgba(255, 255, 255, 0.96);
+  --shadow-sm: 0 4px 12px rgba(12, 35, 86, 0.06);
+  --shadow-md: 0 10px 28px rgba(12, 74, 130, 0.10);
+  --shadow-lg: 0 16px 38px rgba(12, 74, 130, 0.14);
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+}
 
-.catalog22-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.catalog22-grid button{margin:0;text-align:left;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:13px;background:linear-gradient(180deg,#fff,#e1f2ff);color:#0b2259;border:2px solid #56aeff;border-radius:18px;box-shadow:0 8px 16px #174b7515;overflow-wrap:anywhere}.catalog22-grid button small{font-size:12px;font-weight:700;color:#355878}.catalog22-grid button[aria-pressed=true]{border-color:#075cc7;outline:2px solid #075cc7;background:#d5ecff}.catalog22-grid button:disabled{cursor:wait}.selected22{font-weight:800;color:#0b2259}.catalog22-grid button strong{font-size:16px}#classCount22,#studentCount22{font-size:14px;color:#355878;font-weight:700}#roster22{border-top:1px solid #b9ddf5;margin-top:18px;padding-top:8px}body[data-view21=dojo] #roster22{display:none}body[data-view21=assessment] #dojo{display:none}.hub21-heading h2{color:#0c2566;-webkit-text-stroke:4px white;paint-order:stroke fill;filter:drop-shadow(0 2px 6px #0c52b433)}.hub21-grid [data-mode21=dojo]{background:linear-gradient(180deg,#fff,#def9ec);color:#065b40;border-color:#35d399}.hub21-grid [data-mode21=assessment]{background:linear-gradient(180deg,#fff,#e1f2ff);color:#0b2259;border-color:#56aeff}.hub21-grid button:hover{filter:brightness(.98)}.dojo-card .stage22{font-size:40px;line-height:1.2;text-align:center}.dojo-card .points{text-align:center}.dojo-card h3{text-align:center}.dojo-card .dojo-stage{text-align:center}@media(max-width:450px){.catalog22-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.catalog22-grid button{padding:10px;min-height:72px}.catalog22-grid button strong{font-size:14px}}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255,255,255,0.65) 0%, transparent 32%),
+    radial-gradient(circle at 88% 14%, rgba(255,255,255,0.55) 0%, transparent 28%),
+    linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 30%, var(--sky-3) 68%, var(--sky-4) 100%);
+  background-attachment: fixed;
+  font-family: "Nunito", system-ui, -apple-system, sans-serif;
+  color: var(--navy-900);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top notice bar */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: linear-gradient(90deg, #fff3cc, #ffeaa8, #fff3cc);
+  color: var(--amber-700);
+  border-bottom: 1.5px solid var(--amber-border);
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 14px rgba(146, 64, 14, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+main {
+  max-width: 1160px;
+  margin: 24px auto 48px;
+  padding: 0 20px;
+}
+
+/* Brand Hero Header */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: var(--card-bg);
+  border: 2px solid #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 14px;
+  backdrop-filter: blur(10px);
+}
+.brand img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #e0f2fe, #ffffff);
+  padding: 6px;
+  box-shadow: 0 6px 16px rgba(8, 118, 191, 0.16);
+  flex-shrink: 0;
+}
+.brand h1 {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1.15;
+  margin: 0;
+  color: var(--navy-900);
+}
+.brand p {
+  margin: 4px 0 0;
+  color: var(--navy-500);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* Back to V3 link */
+main > p > a[href="./index.html"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid var(--border-strong);
+  color: var(--blue-600);
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+}
+main > p > a[href="./index.html"]:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Cards & Panels */
+section, form {
+  background: var(--card-bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  margin: 18px 0;
+  box-shadow: var(--shadow-md);
+  transition: box-shadow .2s ease;
+}
+form#login {
+  max-width: 520px;
+  margin: 24px auto;
+  border: 2px solid #ffffff;
+  box-shadow: var(--shadow-lg);
+}
+
+h1, h2, h3 {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  color: var(--navy-900);
+  margin-top: 0;
+}
+h2 {
+  font-size: clamp(20px, 2.8vw, 25px);
+  margin-bottom: 12px;
+  line-height: 1.25;
+}
+h3 { font-size: 18px; margin-bottom: 8px; }
+
+p { margin: 8px 0; }
+small { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+a { color: var(--blue-600); font-weight: 700; }
+
+/* Status & Identity feedback */
+#identity {
+  font-weight: 800;
+  color: var(--navy-700);
+  padding: 4px 2px;
+}
+#status:not(:empty),
+#staffStatus:not(:empty),
+#dojoStatus:not(:empty),
+#auditStatus:not(:empty),
+#backupStatus:not(:empty),
+#linkStatus:not(:empty) {
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  background: #f0f9ff;
+  border: 1.5px solid var(--border);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+.ok { color: #166534 !important; }
+.bad { color: #b91c1c !important; }
+
+/* Form Inputs */
+label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--navy-700);
+}
+input, textarea, select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #f9fcff;
+  font: inherit;
+  font-weight: 600;
+  color: var(--navy-900);
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--blue-600);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(8, 118, 191, 0.14);
+}
+textarea { min-height: 92px; resize: vertical; }
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue-600);
+  vertical-align: middle;
+  margin-right: 6px;
+  cursor: pointer;
+}
+
+/* Buttons */
+button {
+  appearance: none;
+  background: linear-gradient(180deg, #1aa3f7 0%, #0761c9 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 14px;
+  padding: 12px 20px;
+  font-family: "Nunito", sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  margin: 10px 6px 10px 0;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(7, 92, 199, 0.24), inset 0 1px 0 rgba(255,255,255,0.35);
+  transition: transform .14s ease, filter .14s ease, box-shadow .14s ease;
+}
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: 0 9px 18px rgba(7, 92, 199, 0.30);
+}
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+button:focus-visible {
+  outline: 3px solid var(--navy-900);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+#logout {
+  background: linear-gradient(180deg, #ffffff, #eef6fc);
+  color: var(--navy-700);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Hub V4.2 Navigation Grid */
+#hub21 {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 22px 0;
+}
+.hub21-heading {
+  text-align: center;
+  margin: 12px 0 22px;
+}
+.hub21-heading h2 {
+  font-size: clamp(25px, 4.2vw, 36px);
+  margin: 0;
+  color: var(--navy-900);
+  -webkit-text-stroke: 5px #ffffff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 3px 8px rgba(12, 82, 180, 0.22));
+}
+.hub21-heading p {
+  margin: 8px 0 0;
+  color: var(--navy-700);
+  font-weight: 700;
+  font-size: 15px;
+}
+.hub21-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+.hub21-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  justify-content: center;
+  gap: 8px;
+  padding: 22px 20px;
+  margin: 0;
+  min-height: 124px;
+  border-radius: 22px;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 10px 24px rgba(16, 72, 128, 0.14);
+  white-space: normal;
+  transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease, filter .15s ease;
+}
+.hub21-grid button:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(16, 72, 128, 0.20);
+}
+.hub21-grid strong {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: 21px;
+  line-height: 1.18;
+}
+.hub21-grid small {
+  color: inherit;
+  opacity: 0.9;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.hub21-grid [data-mode21="dojo"] {
+  background: linear-gradient(155deg, #ffffff 0%, #d8f9ea 100%);
+  color: #065b40;
+  border-color: #34d399;
+}
+.hub21-grid [data-mode21="assessment"] {
+  background: linear-gradient(155deg, #ffffff 0%, #dcedff 100%);
+  color: #0b2b6b;
+  border-color: #56aeff;
+}
+.hub21-grid [data-mode21="staff"] {
+  background: linear-gradient(155deg, #ffffff 0%, #ece6ff 100%);
+  color: #4527a0;
+  border-color: #a78bfa;
+}
+.hub21-grid [data-mode21="audit"] {
+  background: linear-gradient(155deg, #ffffff 0%, #ffedd5 100%);
+  color: #9a3412;
+  border-color: #fb923c;
+}
+.hub21-grid [data-mode21="backup"] {
+  background: linear-gradient(155deg, #ffffff 0%, #cffafe 100%);
+  color: #155e75;
+  border-color: #22d3ee;
+}
+.hub21-grid [aria-pressed="true"] {
+  outline: 3.5px solid var(--navy-900);
+  outline-offset: 3px;
+  transform: translateY(-2px);
+}
+
+.hub21-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 12px 18px;
+  background: rgba(255,255,255,0.82);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+}
+.hub21-bar button { margin: 0; padding: 9px 16px; font-size: 14px; }
+#hub21Current { font-weight: 800; color: var(--navy-900); }
+
+/* View switching rules (preserved) */
+#linkPanel { display: none !important; }
+body[data-view21] #work,
+body[data-view21] #staffPanel,
+body[data-view21] #dojoPanel,
+body[data-view21] #editor,
+body[data-view21] #auditPanel,
+body[data-view21] #backupPanel { display: none; }
+
+body[data-view21="assessment"] #work:not([hidden]),
+body[data-view21="assessment"] #editor:not([hidden]),
+body[data-view21="dojo"] #work:not([hidden]),
+body[data-view21="dojo"] #dojoPanel:not([hidden]),
+body[data-view21="staff"] #staffPanel:not([hidden]),
+body[data-view21="audit"] #auditPanel:not([hidden]),
+body[data-view21="backup"] #backupPanel:not([hidden]) { display: block; }
+
+body[data-view21="dojo"] #roster22 { display: none; }
+body[data-view21="assessment"] #dojo { display: none; }
+
+/* Catalog Cards (Classes & Students) */
+.catalog22-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.catalog22-grid button {
+  margin: 0;
+  text-align: left;
+  min-height: 78px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6f4ff 100%);
+  color: var(--navy-900);
+  border: 2px solid #82c4f8;
+  border-radius: 18px;
+  box-shadow: 0 6px 14px rgba(17, 74, 128, 0.08);
+  overflow-wrap: anywhere;
+}
+.catalog22-grid button strong { font-size: 16px; line-height: 1.25; }
+.catalog22-grid button small { font-size: 12.5px; font-weight: 700; color: var(--navy-500); }
+.catalog22-grid button[aria-pressed="true"] {
+  border-color: var(--blue-600);
+  outline: 2.5px solid var(--blue-600);
+  background: linear-gradient(180deg, #d7edff 0%, #c1e3ff 100%);
+}
+.selected22 {
+  font-weight: 800;
+  color: var(--blue-600);
+  background: #eff8ff;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 14px;
+}
+#classCount22, #studentCount22 {
+  font-size: 14px;
+  color: var(--navy-500);
+  font-weight: 800;
+  margin: 10px 0 6px;
+}
+#roster22 {
+  border-top: 1.5px dashed var(--border-strong);
+  margin-top: 22px;
+  padding-top: 12px;
+}
+
+/* Dojo Panel & Student Cards */
+.dojo-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.dojo-toolbar button { margin: 0; }
+#dojoTools23 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: #f2f9ff;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  margin: 12px 0;
+}
+#dojoTools23 label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+#dojoTools23 select { width: auto; padding: 8px 12px; }
+#dojoBulk23 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#dojoBulk23 button { margin: 0; padding: 8px 14px; font-size: 13.5px; }
+#dojoSelected23 { font-weight: 800; color: var(--navy-700); padding: 0 4px; }
+
+.dojo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.dojo-card {
+  padding: 16px 14px;
+  border: 2px solid #b9ddf5;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f9ff 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  box-shadow: var(--shadow-sm);
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.dojo-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--blue-400);
+}
+.dojo-card .stage22 {
+  font-size: 44px;
+  line-height: 1.15;
+  text-align: center;
+  filter: drop-shadow(0 4px 6px rgba(12,35,86,0.12));
+}
+.dojo-card h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  text-align: center;
+  color: var(--navy-900);
+}
+.dojo-card .points {
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--blue-600);
+  text-align: center;
+}
+.dojo-card .dojo-stage {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+.dojo-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+.dojo-actions button {
+  flex: 1;
+  margin: 0;
+  padding: 10px 8px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+.dojo-actions .minus {
+  background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%);
+  box-shadow: 0 4px 10px rgba(190, 18, 60, 0.22);
+}
+.dojo-card.absent {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  opacity: 0.78;
+}
+.dojo-card.absent .points { color: #64748b; }
+
+/* Score Grid inside Assessment Editor */
+.scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 12px;
+  background: #f4faff;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  margin: 12px 0 16px;
+}
+.scores label { margin-top: 2px; }
+
+/* Staff Choices */
+#scopeChoices label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  padding: 10px 12px;
+  margin: 0;
+  border-bottom: 1px solid #e1edf6;
+  border-radius: 8px;
+}
+#scopeChoices label:hover { background: #f2f9ff; }
+#scopeChoices input { width: auto; flex: none; margin: 0; }
+#staffInfo { color: var(--muted); font-weight: 700; }
+
+/* Tables (Summary & Audit Log) */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+th {
+  background: #e7f4ff;
+  color: var(--navy-900);
+  font-weight: 800;
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--border-strong);
+  white-space: nowrap;
+}
+th:first-child { border-top-left-radius: 12px; }
+th:last-child { border-top-right-radius: 12px; }
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #dcebf6;
+  vertical-align: top;
+}
+tbody tr:nth-child(even) { background: #f8fcff; }
+tbody tr:hover { background: #edf7ff; }
+#summary td:last-child { text-align: right; font-weight: 800; color: var(--blue-600); }
+
+hr {
+  border: 0;
+  border-top: 1.5px dashed var(--border-strong);
+  margin: 22px 0;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
+  main { padding: 0 14px; margin: 16px auto 36px; }
+  section, form { padding: 18px 18px; border-radius: 20px; }
+  .brand { padding: 16px 18px; gap: 14px; }
+  .brand img { width: 64px; height: 64px; }
+  .hub21-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .hub21-grid button { min-height: 102px; padding: 16px; }
+  .hub21-grid strong { font-size: 18px; }
+}
+
+@media (max-width: 520px) {
+  header { font-size: 11.5px; padding: 8px 10px; }
+  main { padding: 0 10px; }
+  section, form { padding: 16px 14px; border-radius: 18px; }
+  .brand { flex-direction: row; padding: 14px; }
+  .brand img { width: 54px; height: 54px; border-radius: 14px; }
+  .brand h1 { font-size: 22px; }
+  .brand p { font-size: 13px; }
+  .hub21-grid { grid-template-columns: 1fr; gap: 10px; }
+  .hub21-grid button { min-height: 82px; padding: 14px 16px; }
+  .catalog22-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .catalog22-grid button { padding: 10px 12px; min-height: 70px; }
+  .catalog22-grid button strong { font-size: 14.5px; }
+  .dojo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dojo-card { padding: 12px 10px; }
+  .dojo-card .stage22 { font-size: 36px; }
+  .dojo-card .points { font-size: 26px; }
+  .scores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+}
 </style><style>
 #dojoTools23{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:12px;background:#eef7ff;border-radius:16px}#dojoTools23[hidden],#dojoBulk23[hidden]{display:none!important}#dojoBulk23{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#dojoTools23 label{display:inline-flex;align-items:center;gap:6px;margin:0}#dojoTools23 input[type=checkbox],.dojo-check23 input{width:20px;height:20px;accent-color:#1767cd;margin:0}.dojo-card{position:relative}.dojo-card.selected23{outline:3px solid #2467d8;background:#eaf4ff}.dojo-card .pet23{height:112px;display:flex;align-items:center;justify-content:center;font-size:56px}.pet23 img{width:108px;height:108px;object-fit:contain;filter:drop-shadow(0 4px 5px #1b355326)}.dojo-check23{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#174c95}.dojo-progress23{height:9px;width:100%;border-radius:9px;background:#dbeafe;overflow:hidden;margin:7px 0}.dojo-progress23 span{display:block;height:100%;background:#20a779;border-radius:9px}.dojo-card .dojo-stage{min-height:32px}.dojo-card .points{font-variant-numeric:tabular-nums}#dojoSelected23{font-weight:700;font-size:13px}.dojo-card.absent{opacity:.65}.dojo-card.absent .pet23{filter:grayscale(1)}
 </style></head><body><header>V4.2 · BƯỚC 22 — DANH MỤC LỚP VÀ HỌC SINH TRÊN BẢN SAO</header><main><div class="brand"><img src="./favicon.png?v=3" alt="Logo"><div><h1>English Students Diary</h1><p>Nhật ký hành trình chinh phục tiếng Anh · Cổng giáo viên V4.2</p></div></div><p><a href="./index.html">Về V3 chính thức</a></p><form id="login"><h2>Đăng nhập Firebase</h2><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required><label for="runId">Mã bản sao V4.2 đã tạo (Run ID)</label><input id="runId" required autocomplete="off" placeholder="Sao chép Document ID trong diary_v42_staging"><button type="submit">Đăng nhập</button></form><p id="identity"></p><button id="logout" hidden>Đăng xuất</button><p id="status" role="status"></p><section id="setup" hidden><h2>Khởi tạo vùng dữ liệu theo lớp</h2><p id="stagingInfo"></p><label><input type="checkbox" id="confirm"> Tôi xác nhận đây là bản sao riêng; V3 vẫn là nguồn chính thức.</label><button id="init">Khởi tạo và đối chiếu</button></section><nav id="hub21" hidden aria-label="Chọn chức năng"><div class="hub21-heading"><h2>Chọn chức năng quản lý lớp học</h2><p>Trung tâm → Lớp học · Dữ liệu bản sao V4.2</p></div><div class="hub21-grid"><button type="button" data-mode21="dojo" aria-pressed="false"><strong>⭐ Điểm Tích Lũy Giờ Học</strong><small>Chọn lớp và mở bảng Dojo thử nghiệm</small></button><button type="button" data-mode21="assessment" aria-pressed="false"><strong>📘 Nhập Điểm Cuối Khóa</strong><small>Điểm kỹ năng, nhận xét và Speaking</small></button><button type="button" data-mode21="staff" aria-pressed="false"><strong>👩‍🏫 Quản Lý Nhân Sự</strong><small>Phân công giáo viên theo lớp và trung tâm</small></button><button type="button" data-mode21="audit" aria-pressed="false"><strong>🕒 Nhật Ký Chỉnh Sửa</strong><small>Xem các sự kiện đã ghi trên bản sao</small></button><button type="button" data-mode21="backup" aria-pressed="false"><strong>💾 Sao Lưu &amp; Khôi Phục</strong><small>Xuất JSON và khôi phục vào vùng riêng</small></button></div><div class="hub21-bar"><span id="hub21Current" aria-live="polite">Chọn một chức năng để bắt đầu.</span><button type="button" id="hub21Back" hidden>← Về chọn chức năng</button></div></nav><section id="work" hidden><h2>Danh mục lớp</h2><table><tbody id="summary"></tbody></table><div id="catalog22"><label for="center22">🏢 Chọn trung tâm</label><select id="center22"></select><label for="classSearch22">Tìm lớp học</label><input id="classSearch22" type="search" placeholder="Nhập tên lớp…" autocomplete="off"><p id="classCount22" aria-live="polite"></p><div id="classCards22" class="catalog22-grid"></div><p id="selectedClass22" class="selected22" aria-live="polite"></p></div><select id="class" hidden aria-label="Lớp học"></select><p id="dojo"></p><div id="roster22"><label for="studentSearch22">🔍 Tìm học sinh</label><input id="studentSearch22" type="search" autocomplete="off" placeholder="Nhập họ tên học sinh…"><p id="studentCount22" aria-live="polite"></p><div id="studentCards22" class="catalog22-grid"></div></div><select id="student" hidden aria-label="Học sinh"></select><small>Dojo thử nghiệm: Admin được cộng/trừ điểm trên bản sao; giáo viên chỉ xem. Phân công nhân sự và nhật ký thử nghiệm dành cho Admin; khôi phục thử nghiệm vào Run ID riêng.</small></section><section id="staffPanel" hidden><h2>Quản lý nhân sự · V4.2</h2><p>Phân công trên bản sao riêng. Liên kết tài khoản dự thảo không cấp quyền quản lý, không ghi vào V3.</p><button type="button" id="loadStaff">Tải danh sách nhân sự</button><div id="staffContent" hidden><label for="staffSelect">Nhân sự</label><select id="staffSelect"></select><p id="staffRole"></p><div id="scopeChoices"></div><p id="staffInfo"></p><button type="button" id="saveStaff">Lưu phân công trên bản sao</button></div><p id="staffStatus" role="status"></p></section><section id="linkPanel" hidden><h2>Liên kết tài khoản Firebase · V4.2</h2><p>Chỉ Admin. Chọn nhân sự ở phần trên. Bản này chỉ chuẩn bị liên kết chưa kích hoạt; không gửi thông tin đăng nhập cho giáo viên.</p><p id="linkPerson"></p><p id="linkState" role="status"></p><button type="button" id="checkLink">Kiểm tra liên kết hiện tại</button><div id="linkInputs" hidden><label for="linkEmail">Email của tài khoản giáo viên</label><input id="linkEmail" type="email" autocomplete="off"><label for="linkPassword">Mật khẩu do Admin tự đặt (tối thiểu 16 ký tự khi tạo mới)</label><input id="linkPassword" type="password" autocomplete="new-password"><label><input id="linkConfirm" type="checkbox"> Tôi đã lưu mật khẩu riêng, xác nhận đúng nhân sự và chưa chia sẻ thông tin đăng nhập.</label><button type="button" id="createLink">Tạo tài khoản và liên kết dự thảo</button><button type="button" id="recoverLink">Liên kết tài khoản đã tạo nhưng chưa có vai trò</button></div><p id="linkStatus" role="status"></p><small>Không kích hoạt quyền, không đổi mật khẩu cũ, không ghi đè UID đã có vai trò. Giáo viên nước ngoài chưa hỗ trợ ở bước này. Nếu đã tạo tài khoản nhưng liên kết lỗi, dùng nút liên kết tài khoản đã tạo với đúng email và mật khẩu; không tạo nhiều tài khoản.</small></section><section id="dojoPanel" hidden><div class="dojo-toolbar"><h2>Dojo · Tích điểm học tập</h2><button id="refreshDojo" type="button">Cập nhật điểm</button></div><p id="dojoMeta"></p><div id="dojoTools23" hidden><label>Sắp xếp <select id="dojoSort23"><option value="default">Thứ tự gốc</option><option value="name">Tên A–Z</option><option value="points">Điểm cao trước</option></select></label><label><input type="checkbox" id="dojoSound23"> Âm thanh</label><div id="dojoBulk23" hidden><button type="button" id="dojoSelect23">Chọn tối đa 20 em</button><button type="button" id="dojoUnselect23">Bỏ chọn</button><span id="dojoSelected23">0 đã chọn</span><button type="button" id="dojoPlus23" disabled>+1 nhóm</button><button type="button" id="dojoMinus23" disabled>−1 nhóm</button></div></div><p id="dojoStatus" role="status"></p><div id="dojoCards" class="dojo-grid"></div><p><small>Điểm ghi ngay trên bản sao V4.2. Không ghi vào V3. Thử cộng/trừ rồi trả lại điểm gốc. Mỗi lượt nhóm tối đa 20 em, mỗi em có một sự kiện nhật ký. Học sinh vắng hôm nay không được cộng/trừ điểm.</small></p></section><section id="editor" hidden><h2 id="studentName"></h2><div class="scores"><div><label for="vocab">Từ vựng</label><input id="vocab" type="number" step="any" min="0" max="10"></div><div><label for="grammar">Ngữ pháp</label><input id="grammar" type="number" step="any" min="0" max="10"></div><div><label for="listening">Nghe hiểu</label><input id="listening" type="number" step="any" min="0" max="10"></div><div><label for="reading">Đọc hiểu</label><input id="reading" type="number" step="any" min="0" max="10"></div><div><label for="writing">Viết</label><input id="writing" type="number" step="any" min="0" max="10"></div></div><label for="avgScore">Điểm trung bình (giữ giá trị gốc nếu không sửa)</label><input id="avgScore" inputmode="decimal"><label for="englishName">Tên tiếng Anh</label><input id="englishName" maxlength="200"><label for="fbAttitude">Thái độ</label><textarea id="fbAttitude"></textarea><label for="fbSkills">Kỹ năng</label><textarea id="fbSkills"></textarea><label for="fbOrientation">Định hướng</label><textarea id="fbOrientation"></textarea><h2>Speaking</h2><label for="speaking_score">Điểm Speaking</label><input id="speaking_score" inputmode="decimal"><label for="speaking_en">Nhận xét tiếng Anh</label><textarea id="speaking_en"></textarea><label for="speaking_vi">Nhận xét tiếng Việt</label><textarea id="speaking_vi"></textarea><button id="save">Lưu thay đổi trên bản sao</button></section><section id="auditPanel" hidden><h2>Nhật ký chỉnh sửa · V4.2</h2><p><small>Chỉ Admin. Hiển thị 50 sự kiện mới nhất phát sinh từ trang này. Không sao chép nhận xét, mật khẩu hay nội dung hồ sơ vào nhật ký. Các trang cũ chưa ghi nhật ký này.</small></p><button id="loadAudit" type="button">Tải nhật ký chỉnh sửa</button> <button id="loadArchivedAudit" type="button">Xem nhật ký đã khôi phục</button><p id="auditStatus" role="status"></p><div style="overflow-x:auto"><table><thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Thao tác</th><th>Đối tượng</th><th>Trường thay đổi</th></tr></thead><tbody id="auditRows"></tbody></table></div></section><section id="backupPanel" hidden><h2>Sao lưu và khôi phục JSON · V4.2</h2><p>Chỉ Admin. Xuất dữ liệu nghiệp vụ từ vùng đang mở và nhật ký V4.2 (tối đa 200 sự kiện). Không xuất mật khẩu, tài khoản xác thực, liên kết quyền hay dữ liệu V3. JSON chứa thông tin học sinh: lưu riêng, không đưa lên GitHub hoặc gửi qua chat.</p><label><input id="backupPause" type="checkbox"> Tôi đã tạm ngừng thao tác chỉnh sửa trên các thiết bị trong lúc sao lưu.</label><button type="button" id="exportBackup">Xuất bản sao lưu JSON</button><hr><h3>Khôi phục thử nghiệm vào Run ID mới</h3><label for="backupFile">Chọn file JSON V4.2 đã xuất</label><input type="file" id="backupFile" accept=".json,application/json"><button type="button" id="inspectBackup">Kiểm tra file trước khi khôi phục</button><p id="backupPreview"></p><label><input type="checkbox" id="restoreConfirm"> Tôi xác nhận chỉ tạo vùng thử nghiệm mới, không thay thế bản hiện tại.</label><button type="button" id="restoreBackup">Khôi phục vào bản sao mới</button><p id="backupStatus" role="status"></p><p id="restoreResult" style="overflow-wrap:anywhere;font-weight:700"></p></section></main><script type="module">
