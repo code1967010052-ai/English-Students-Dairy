@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English Students Diary · Cổng phụ huynh V4.2 TEST</title>
+    <title>English Students Diary · Cổng phụ huynh V4.2</title>
     <!-- Logo hiển thị trên tab trình duyệt -->
     <link rel="icon" type="image/png" href="./favicon.png?v=3">
     <link rel="shortcut icon" type="image/png" href="./favicon.png?v=3">
@@ -180,9 +180,9 @@
         }
     </style>
 </head><body class="antialiased selection:bg-sky-200 selection:text-sky-900">
-<div style="background:#fef3c7;color:#78350f;text-align:center;padding:8px;font:bold 13px system-ui">V4.2 THỬ NGHIỆM — CHỈ DỮ LIỆU GIẢ LẬP. <a href="./diary-v42.html">Về trang chủ V4.2</a> · <a href="./index.html">V3 chính thức</a></div>
+<div style="background:#fef3c7;color:#78350f;text-align:center;padding:8px;font:bold 13px system-ui">V4.2 — Chỉ mở tra cứu sau khi quản trị viên hoàn tất chuyển đổi. <a href="./diary-v42.html">Về trang chủ V4.2</a> · <a href="./index.html">V3 chính thức</a></div>
 <main class="min-h-screen px-4 py-6 sm:py-8 max-w-4xl mx-auto space-y-5">
-<header class="flex flex-wrap items-center justify-between gap-3"><p class="font-black text-sky-900">English Students Diary · Cổng phụ huynh V4.2 TEST</p><button id="reset" class="hidden bg-sky-100 p-3 rounded-xl font-bold" onclick="resetLookup()">Tra cứu khác / Thoát</button></header>
+<header class="flex flex-wrap items-center justify-between gap-3"><p class="font-black text-sky-900">English Students Diary · Cổng phụ huynh V4.2</p><button id="reset" class="hidden bg-sky-100 p-3 rounded-xl font-bold" onclick="resetLookup()">Tra cứu khác / Thoát</button></header>
 <section id="lookup" class="hero-card-blue max-w-xl mx-auto rounded-3xl p-6 sm:p-8 space-y-5">
   <img src="./favicon.png?v=3" alt="English Students Diary" class="w-20 mx-auto"><h1 class="text-center text-2xl font-display font-extrabold text-sky-950">Tra cứu phiếu đánh giá học tập</h1>
   <p class="text-sm text-slate-700 font-semibold">Ba/mẹ nhập họ tên và ngày sinh của con để xem kết quả học tập.</p>
@@ -309,13 +309,13 @@
     </main><div id="notice" role="status" class="fixed bottom-3 left-3 right-3 text-center text-white bg-slate-800 rounded-xl p-3 hidden"></div>
 <script>
 const $id=id=>document.getElementById(id);
-const API="https://student-diary-api.code1967010052.workers.dev/lookup-test";
+const API="https://student-diary-api.code1967010052.workers.dev/lookup";
 let parentReadState=null, selectedParentClassId="",selectedParentStudentId="",activeQuery=null,generation=0;
 function parentSafeText(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function removeAccents(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D");}
 let toastTimer;function showToast(m){$id("notice").textContent=m;$id("notice").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$id("notice").classList.add("hidden"),3500);}
 function resetLookup(){generation++;activeQuery=null;parentReadState=null;selectedParentClassId="";selectedParentStudentId="";$id("lookupForm").reset();$id("extraLookup").classList.add("hidden");$id("lookupError").textContent="";$id("lookup").classList.remove("hidden");$id("parentReportResult").classList.add("hidden");$id("refreshBar").classList.add("hidden");$id("reset").classList.add("hidden");document.querySelectorAll("#parentReportResult [id]").forEach(el=>{if(/^card[12]-|^reportHeaderStudentName$|^videoActionContainer$|^videoStatusDesc$/.test(el.id)&&!el.id.endsWith("wrapper")&&(!el.children.length||["card1-skills-grid","card1-custom-notes-container","videoActionContainer"].includes(el.id)))el.textContent="";});}
-async function getReport(query){const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(query),cache:"no-store",credentials:"omit"});if(!res.ok){const e=new Error(res.status===429?"Quá nhiều lượt tra cứu. Ba/mẹ vui lòng thử lại sau 10 phút.":res.status===409?"Thông tin trùng. Vui lòng nhập thêm lớp hoặc trung tâm.":res.status===403?"Họ tên hoặc ngày sinh chưa chính xác. Ba/mẹ vui lòng kiểm tra lại.":"Chưa kết nối được dịch vụ tra cứu.");e.status=res.status;throw e;}return res.json();}
+async function getReport(query){const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(query),cache:"no-store",credentials:"omit"});if(!res.ok){const e=new Error(res.status===429?"Quá nhiều lượt tra cứu. Ba/mẹ vui lòng thử lại sau hoặc liên hệ giáo viên.":res.status===409?"Thông tin trùng. Vui lòng nhập thêm lớp hoặc trung tâm.":res.status===403?"Họ tên hoặc ngày sinh chưa chính xác. Ba/mẹ vui lòng kiểm tra lại.":"Cổng tra cứu chưa mở hoặc tạm thời không khả dụng.");e.status=res.status;throw e;}return res.json();}
 async function lookup(query){const ticket=++generation; $id("submit").disabled=true;$id("refreshBtn").disabled=true;try{const data=await getReport(query);if(ticket!==generation)return; const c=data.classes?.[0],st=c?.students?.[0];if(!st||c.students.length!==1)throw new Error("Dữ liệu phiếu không hợp lệ.");parentReadState=data;selectedParentClassId=c.id;selectedParentStudentId=st.id;activeQuery={...query};renderParentReportCard();$id("lookupForm").reset();$id("extraLookup").classList.add("hidden");$id("lookupError").textContent="";$id("lookup").classList.add("hidden");$id("parentReportResult").classList.remove("hidden");$id("refreshBar").classList.remove("hidden");$id("reset").classList.remove("hidden");$id("freshness").textContent="Đã tải: "+new Date().toLocaleString("vi-VN");}catch(e){if(ticket!==generation)return;resetLookup();$id("parentDobInput").value=query.name||"";if(e.status===409){$id("extraLookup").classList.remove("hidden");$id("parentClassInput").value=query.className||"";$id("parentCenterInput").value=query.centerName||"";} $id("lookupError").textContent=e.message||"Không thể tra cứu.";}finally{$id("submit").disabled=false;$id("refreshBtn").disabled=false;}}
 $id("lookupForm").addEventListener("submit",e=>{e.preventDefault();lookup({name:$id("parentDobInput").value.trim(),dob:$id("parentPasswordInput").value.trim(),className:$id("parentClassInput").value.trim(),centerName:$id("parentCenterInput").value.trim()});});
 function refreshReport(){if(activeQuery)lookup(activeQuery);}
