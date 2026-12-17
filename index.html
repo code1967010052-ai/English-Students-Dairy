@@ -201,17 +201,15 @@
   align-items: center;
   justify-content: center;
 }
+
 .status-popover {
-.status-popover.show {
-  display: block;
-}
   position: absolute;
   top: 46px;
-  left: 0; /* Hoặc right: 0 nếu bạn để nút bên phải */
+  left: 0;
   width: 260px;
-  max-width: calc(100vw - 28px); /* Không bao giờ rộng vượt quá màn hình điện thoại */
-  max-height: 60vh;              /* Giới hạn chiều cao tối đa */
-  overflow-y: auto;              /* Nếu lỗi quá dài sẽ hiện thanh cuộn gọn gàng */
+  max-width: calc(100vw - 28px);
+  max-height: 60vh;
+  overflow-y: auto;
   background: #ffffff;
   border: 1px solid #d1fae5;
   border-radius: 14px;
@@ -1175,7 +1173,6 @@
                 </span>
                 <span id="cloudStatusText">Đang kết nối Đám mây Firebase...</span>
             </div>
-        </div>
 
         <div id="iproHomeConnectionHelp" class="hidden relative z-10 mx-auto max-w-xl text-center bg-white/95 rounded-2xl border border-amber-300 p-3 text-xs font-bold text-slate-700 space-y-2">
             <p>Chưa tải được dữ liệu. Nếu mở trong Zalo, hãy thử kết nối tương thích hoặc sao chép liên kết để mở bằng Chrome/Safari.</p>
@@ -3347,7 +3344,7 @@
             const result = await runTransaction(db, async tx => {
                 const m = await tx.get(mainDocRef), st = await tx.get(staffDocRef);
                 if (!m.exists()) throw new Error("MAIN_MISSING");
-                const cloud = parseMainStrict(m.data().payload), staff = parseArrayStrict(st,"STAFF");
+                const cloud = parseMainForManagement(m.data().payload), staff = parseArrayStrict(st,"STAFF");
                 const a = cloud.teachers.find(t=>t.id===teacherId), b = staff.find(t=>t.id===teacherId);
                 if (!a || !b) throw new Error("TEACHER_MISSING");
                 if (a.password !== b.password || (a.displayName||"") !== (b.displayName||"")) throw new Error("STAFF_MAIN_CONFLICT");
@@ -5426,13 +5423,19 @@
             }
 
             try {
-                const changes = {displayName: newDisplayName};
+                const changes = { displayName: newDisplayName };
                 if (wantsPasswordChange) changes.password = await sha256Hex(newPass);
+                markTeacherRecentlySaved(teacher.id);
                 await updateAccountFieldsSafely(teacher.id, changes, teacher.password,
                     wantsPasswordChange ? "Nhân sự cập nhật tên hiển thị và mật khẩu" : "Nhân sự cập nhật tên hiển thị");
-                closeChangeOwnPassModal(); openStaffModeChoiceScreen();
+                markTeacherRecentlySaved(teacher.id);
+                closeChangeOwnPassModal();
+                openStaffModeChoiceScreen();
                 showToast("Đã cập nhật tài khoản trên Firebase!", "✅");
-            } catch(e) { errBox.textContent = "Không thể cập nhật tài khoản. Kiểm tra kết nối hoặc tải lại trang."; errBox.classList.remove("hidden"); }
+            } catch (e) {
+                errBox.textContent = "Không thể cập nhật tài khoản: " + (e?.message || "Kiểm tra kết nối hoặc tải lại trang.");
+                errBox.classList.remove("hidden");
+            }
 
         };
 
