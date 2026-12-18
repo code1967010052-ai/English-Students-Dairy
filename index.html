@@ -2447,6 +2447,10 @@
                                 <button type="button" onclick="autoGenerateSpeakingFromScore()" class="min-h-[38px] px-4 py-1.5 rounded-full cta-btn-amber text-white font-extrabold text-xs transition-all">
                                     ✨ Auto Comment by Score
                                 </button>
+                                <button type="button" onclick="window.generateForeignSpeakingAI()"
+                                class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs font-bold shadow hover:opacity-90 active:scale-95 transition">
+                                🤖 AI Speaking (EN + VI)
+                                </button>
                                 <label id="lblSpeakingScoreInput" class="text-xs font-extrabold text-amber-950">Speaking Score:</label>
                                 <input type="text" id="st-sp-score" oninput="scheduleSmartAutoSave()" class="w-20 min-h-[38px] px-2.5 py-1 rounded-xl border-2 border-amber-300 bg-white font-black text-center text-[#0B2259] tabular-nums">
                             </div>
@@ -5760,7 +5764,62 @@
                 showToast("Chưa gọi được AI: " + err.message, "⚠️");
             }
         };
-        
+        window.generateForeignSpeakingAI = async function() {
+            const fullName = $id("st-name")?.value.trim() || "con";
+            const scoreEl  = $id("st-sp-score");
+            const enEl     = $id("st-sp-en");
+            const viEl     = $id("st-sp-vi");
+
+            const scoreVal = scoreEl?.value.trim() || "";
+            const draftEn  = enEl?.value.trim() || "";
+
+            if (!scoreVal && !draftEn) {
+                showToast("Thầy/cô hãy nhập điểm Speaking hoặc vài ý tiếng Anh trước khi bấm nhé!", "⚠️");
+                return;
+            }
+
+            const WORKER_URL = "https://diary-ai-feedback.code1967010052.workers.dev";
+            showToast("🤖 AI đang viết nhận xét EN & chuốt bản VI mềm mại...", "⏳");
+
+            try {
+                const resp = await fetch(WORKER_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        mode: "foreign_speaking",
+                        studentName: fullName,
+                        score: scoreVal,
+                        draftEn: draftEn
+                    })
+                });
+
+                const result = await resp.json();
+                if (!resp.ok || result.error) {
+                    throw new Error(result.error || "Không thể kết nối Worker");
+                }
+
+                if (enEl && result.en) {
+                    enEl.value = result.en;
+                    if (typeof window.autoResizeTextarea === "function") {
+                        window.autoResizeTextarea(enEl);
+                    }
+                }
+                if (viEl && result.vi) {
+                    viEl.value = result.vi;
+                    if (typeof window.autoResizeTextarea === "function") {
+                        window.autoResizeTextarea(viEl);
+                    }
+                }
+
+                if (typeof scheduleSmartAutoSave === "function") {
+                    scheduleSmartAutoSave();
+                }
+                showToast(`✨ Đã tạo nhận xét Speaking (EN + VI) cho ${fullName}!`, "🎉");
+            } catch (err) {
+                console.error("Lỗi AI GVNN:", err);
+                showToast("Chưa gọi được AI: " + err.message, "⚠️");
+            }
+        };
         window.autoGenerateFeedbackFromScores = function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
