@@ -5894,11 +5894,7 @@
                 showToast("Chưa gọi được AI: " + err.message, "⚠️");
             }
         };
-<<<<<<< HEAD
         // --- CẢM ỨNG ĐIỆN THOẠI / TABLET: Chạm nhanh = Cộng | Nhấn giữ 0.45s = Trừ ---
-=======
-        // --- CẢM ỨNG ĐIỆN THOẠI / TABLET: Chạm nhanh = Cộng | Nhấn giữ 0.5s = Trừ ---
->>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
         let _dojoHoldTimer = null;
         let _dojoHoldTriggered = false;
         let _dojoHoldStartX = 0;
@@ -5915,24 +5911,15 @@
                 _dojoHoldTriggered = true;
                 if (navigator.vibrate) navigator.vibrate(40); // Rung nhẹ báo đã trừ
                 if (typeof window.onDojoEggRightClick === "function") {
-                    window.onDojoEggRightClick(e, studentId);
+ window.onDojoEggRightClick(e, studentId);
                 }
-<<<<<<< HEAD
             }, 450);
-=======
-            }, 500);
->>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
         };
 
         window.onDojoEggPointerMove = function(e) {
             if (!_dojoHoldTimer || e.pointerType === "mouse") return;
-<<<<<<< HEAD
             // Hủy nhấn giữ nếu giáo viên vuốt tay cuộn danh sách (ngưỡng 20px cho đỡ nhạy)
             if (Math.abs(e.clientX - _dojoHoldStartX) > 20 || Math.abs(e.clientY - _dojoHoldStartY) > 20) {
-=======
-            // Hủy nhấn giữ nếu giáo viên đang vuốt để cuộn danh sách
-            if (Math.abs(e.clientX - _dojoHoldStartX) > 10 || Math.abs(e.clientY - _dojoHoldStartY) > 10) {
->>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
                 clearTimeout(_dojoHoldTimer);
                 _dojoHoldTimer = null;
             }
@@ -5946,10 +5933,7 @@
         };
 
         window.onDojoEggClickSmart = function(e, studentId) {
-<<<<<<< HEAD
-=======
             // Nếu vừa nhấn giữ để trừ rồi thì bỏ qua sự kiện click cộng ngay sau đó
->>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
             if (_dojoHoldTriggered) {
                 _dojoHoldTriggered = false;
                 return;
@@ -5958,11 +5942,6 @@
                 window.onDojoEggLeftClick(e, studentId);
             }
         };
-<<<<<<< HEAD
-=======
-
->>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
-        window.autoGenerateFeedbackFromScores = function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
                 showToast(`🔒 ${foreignLock.holderName} đang sửa lớp này. Vui lòng đợi ${foreignLock.remainText}!`, "⚠️");
