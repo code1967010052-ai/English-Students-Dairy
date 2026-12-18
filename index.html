@@ -5942,6 +5942,8 @@
                 window.onDojoEggLeftClick(e, studentId);
             }
         };
+
+        window.autoGenerateFeedbackFromScores = function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
                 showToast(`🔒 ${foreignLock.holderName} đang sửa lớp này. Vui lòng đợi ${foreignLock.remainText}!`, "⚠️");
