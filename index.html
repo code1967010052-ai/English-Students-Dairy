@@ -2411,6 +2411,9 @@
                                     <button type="button" onclick="autoGenerateFeedbackFromScores()" class="min-h-[38px] px-4 py-1.5 rounded-full cta-btn-green text-white font-extrabold text-xs transition-all">
                                         ✨ Tự động viết nhận xét theo điểm
                                     </button>
+                                    <button type="button" onclick="polishTeacherFeedbackWithAI()" class="min-h-[38px] px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-extrabold text-xs transition-all">
+                                        🪄 Chỉnh lại lời văn (AI)
+                                    </button>
                                     <button type="button" onclick="addCustomNoteBlock()" class="min-h-[38px] px-4 py-1.5 rounded-full bg-[#E8F4FF] hover:bg-[#D6ECFF] text-[#0B2259] border border-sky-200 font-extrabold text-xs transition-colors">
                                         + Thêm mục nhận xét mới
                                     </button>
@@ -5700,7 +5703,65 @@
                 syncMain: true, syncAudit: logged, syncRestore: false
             });
         };
+                window.polishTeacherFeedbackWithAI = function() {
+            const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
+            if (foreignLock) {
+                showToast(`🔒 ${foreignLock.holderName} đang sửa lớp này. Vui lòng đợi ${foreignLock.remainText}!`, "⚠️");
+                return;
+            }
 
+            const fullName = $id("st-name")?.value.trim() || "con";
+            const firstName = extractStudentFirstName(fullName);
+
+            const fields = [
+                { id: "st-fb-attitude", label: "tinh thần học tập" },
+                { id: "st-fb-skills", label: "kỹ năng làm bài" },
+                { id: "st-fb-orientation", label: "định hướng phát triển" }
+            ];
+
+            let updatedCount = 0;
+
+            fields.forEach(f => {
+                const el = $id(f.id);
+                if (!el) return;
+                let txt = el.value.trim();
+                if (!txt) return;
+
+                // Chuẩn hóa khoảng trắng, dấu câu và cách viết hoa đầu câu
+                txt = txt
+                    .replace(/\s+/g, " ")
+                    .replace(/\s+([.,!?;:])/g, "$1")
+                    .replace(/([.,!?;:])([^\s\n\d])/g, "$1 $2");
+
+                // Viết hoa chữ cái đầu mỗi câu
+                txt = txt.replace(/(^|[.!?]\s+)([a-zàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ])/gi,
+                    (m, p1, p2) => p1 + p2.toUpperCase());
+
+                // Đảm bảo kết thúc câu có dấu chấm/chấm than lịch sự
+                if (!/[.!?]$/.test(txt)) txt += ".";
+
+                // Tự động chèn lời mở đầu nhẹ nhàng, mang tính động viên nếu giáo viên viết ý ngắn
+                if (f.id === "st-fb-attitude" && !/^(trong giờ|trên lớp|về ý thức|con |bé )/i.test(txt) && !txt.toLowerCase().includes(firstName.toLowerCase())) {
+                    txt = `Về tinh thần học tập trên lớp, ${firstName} ${txt.charAt(0).toLowerCase() + txt.slice(1)}`;
+                }
+                if (f.id === "st-fb-orientation" && !/(tiếp tục|cố gắng|luyện tập|gia đình|thầy\/cô)/i.test(txt)) {
+                    txt += ` Thầy/cô rất mong gia đình tiếp tục đồng hành, khích lệ ${firstName} ôn tập nhẹ nhàng mỗi ngày để con ngày càng tự tin hơn nhé!`;
+                }
+
+                el.value = txt;
+                window.autoResizeTextarea(el);
+                updatedCount++;
+            });
+
+            if (updatedCount === 0) {
+                showToast("Thầy/cô hãy nhập ít nhất vài ý nhận xét trước khi bấm chỉnh lại lời văn nhé!", "⚠️");
+                return;
+            }
+
+            scheduleSmartAutoSave();
+            showToast(`🪄 Đã chuốt lại lời văn nhận xét cho ${fullName}!`, "✨");
+        };
+        
         window.autoGenerateFeedbackFromScores = function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
@@ -6040,7 +6101,7 @@
                 id: "st-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
                 name: studentName.trim(),
                 englishName: (englishName || "").trim(),
-                dob: (rawDob || "01012018").trim(),
+                dob: (rawDob || "").trim(),
                 curriculum: (defaultCurriculum || "").trim(),
                 videoUrl: "",
                 hideVocab: false,
@@ -6051,20 +6112,21 @@
                 hideAvg: false,
                 testMode: false,
                 testScore: "",
-                avgScore: "8",
-                overallBadge: "Tốt & Chăm ngoan",
-                scores: { vocab: 8, grammar: 8, listening: 8, reading: 8, writing: 8 },
-                fbAttitude: "Con ngoan ngoãn, lễ phép và tích cực tham gia các hoạt động học tập trên lớp.",
-                fbSkills: "Con nắm vững từ vựng và các cấu trúc ngữ pháp cơ bản của chương trình.",
-                fbOrientation: "Tiếp tục phát huy tinh thần học tập tự tin và luyện nghe nói đều đặn mỗi ngày nhé!",
+                avgScore: "",
+                overallBadge: "",
+                scores: { vocab: "", grammar: "", listening: "", reading: "", writing: "" },
+                fbAttitude: "",
+                fbSkills: "",
+                fbOrientation: "",
                 customNotes: [],
                 speaking: {
-                    score: "8",
-                    en: "Good performance: Shows a good understanding of basic English.",
-                    vi: "Con đã hoàn thành tốt bài nói: Con cho thấy khả năng hiểu tốt các kiến thức tiếng Anh cơ bản."
+                    score: "",
+                    en: "",
+                    vi: ""
                 }
             };
         }
+
 
         window.deleteSelectedStudent = function() {
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
