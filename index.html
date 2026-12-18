@@ -5703,12 +5703,63 @@
                 syncMain: true, syncAudit: logged, syncRestore: false
             });
         };
-                window.polishTeacherFeedbackWithAI = function() {
+            window.polishTeacherFeedbackWithAI = async function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
                 showToast(`🔒 ${foreignLock.holderName} đang sửa lớp này. Vui lòng đợi ${foreignLock.remainText}!`, "⚠️");
                 return;
             }
+
+            const attEl = $id("st-fb-attitude");
+            const skiEl = $id("st-fb-skills");
+            const oriEl = $id("st-fb-orientation");
+
+            const attitude = attEl?.value.trim() || "";
+            const skills = skiEl?.value.trim() || "";
+            const orientation = oriEl?.value.trim() || "";
+
+            if (!attitude && !skills && !orientation) {
+                showToast("Thầy/cô hãy nhập ít nhất vài ý nhận xét trước khi bấm chỉnh lại lời văn nhé!", "⚠️");
+                return;
+            }
+
+            const fullName = $id("st-name")?.value.trim() || "con";
+            const WORKER_URL = "https://diary-ai-feedback.code1967010052.workers.dev";
+
+            showToast("🪄 AI đang chuốt lại lời văn nhận xét...", "⏳");
+
+            try {
+                const resp = await fetch(WORKER_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ studentName: fullName, attitude, skills, orientation })
+                });
+
+                const result = await resp.json();
+                if (!resp.ok || result.error) {
+                    throw new Error(result.error || "Không thể kết nối Worker");
+                }
+
+                if (attitude && result.attitude) {
+                    attEl.value = result.attitude;
+                    window.autoResizeTextarea(attEl);
+                }
+                if (skills && result.skills) {
+                    skiEl.value = result.skills;
+                    window.autoResizeTextarea(skiEl);
+                }
+                if (orientation && result.orientation) {
+                    oriEl.value = result.orientation;
+                    window.autoResizeTextarea(oriEl);
+                }
+
+                scheduleSmartAutoSave();
+                showToast(`🪄 AI đã chỉnh lại lời văn mượt mà cho ${fullName}!`, "✨");
+            } catch (err) {
+                console.error("Lỗi AI:", err);
+                showToast("Chưa gọi được AI: " + err.message, "⚠️");
+            }
+        };
 
             const fullName = $id("st-name")?.value.trim() || "con";
             const firstName = extractStudentFirstName(fullName);
