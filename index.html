@@ -7056,7 +7056,9 @@
             $id("editTeacherHeading").textContent = targetTeacher.name;
             $id("editTeacherName").value = targetTeacher.name;
             $id("editTeacherDob").value = targetTeacher.dob || "";
-
+            if ($id("editTeacherGender")) {
+                $id("editTeacherGender").value = targetTeacher.gender || "male";
+            }
             const isAdmin = currentSessionRole === "admin";
             const isTargetDeptHead = targetTeacher.role === "dept_head";
 
@@ -7215,7 +7217,7 @@
 
             const name = $id("editTeacherName")?.value.trim();
             const dob = $id("editTeacherDob")?.value.trim();
-
+            const gender = $id("editTeacherGender")?.value || "male";
             if (!name) {
                 showToast("Tên giáo viên không được để trống!", "⚠️");
                 return;
@@ -7237,6 +7239,7 @@
             const snapBefore = createCoreSnapshot(coreState);
             teacher.name = name;
             teacher.dob = dob;
+            teacher.gender = gender;
             teacher.role = newRole;
             teacher.canViewHistory = canViewHist;
             teacher.canDeleteStudents = canDelSt;
