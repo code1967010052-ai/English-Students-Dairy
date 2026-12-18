@@ -568,7 +568,12 @@
                                 <option value="foreign_teacher">🌍 Giáo viên nước ngoài</option>
                                 <option value="dept_head">🎖️ Quản trị / Trưởng phòng</option>
                             </select>
-                        </div>
+                       <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1">Giới tính (xưng hô nhận xét)</label>
+                        <select id="newTeacherGenderSelect" class="w-full min-h-[42px] px-3.5 py-1.5 rounded-xl border border-purple-200 bg-[#FAF9FF] focus:bg-white font-bold text-sm">
+                            <option value="male">👨 Nam (Thầy)</option>
+                            <option value="female">👩 Nữ (Cô)</option>
+                        </select>
                     </div>
                     <button type="button" onclick="adminCreateNewTeacher()" class="w-full min-h-[44px] py-2 rounded-full cta-btn-purple text-white font-black text-xs sm:text-sm">
                         + Tạo Tài Khoản Giáo Viên
@@ -654,6 +659,13 @@
                         <div>
                             <label class="block text-xs font-extrabold text-slate-700 mb-1">Ngày sinh (Mật khẩu gốc mặc định)</label>
                             <input type="text" id="editTeacherDob" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                        </div>
+                        <div class="sm:col-span-2"></div>
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Giới tính (xưng hô nhận xét)</label>
+                            <select id="editTeacherGender" class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                                <option value="male">👨 Nam (Thầy)</option>
+                                <option value="female">👩 Nữ (Cô)</option>
+                            </select>
                         </div>
 
                         <!-- BẢO MẬT MẬT KHẨU: KHÔNG AI XEM ĐƯỢC MK NGƯỜI KHÁC; CHỈ CÓ NÚT KHÔI PHỤC VỀ NGÀY SINH -->
@@ -5820,6 +5832,53 @@
                 showToast("Chưa gọi được AI: " + err.message, "⚠️");
             }
         };
+        // --- CẢM ỨNG ĐIỆN THOẠI / TABLET: Chạm nhanh = Cộng | Nhấn giữ 0.45s = Trừ ---
+        let _dojoHoldTimer = null;
+        let _dojoHoldTriggered = false;
+        let _dojoHoldStartX = 0;
+        let _dojoHoldStartY = 0;
+
+        window.onDojoEggPointerDown = function(e, studentId) {
+            if (e.pointerType === "mouse") return; // Máy tính giữ nguyên chuột trái/phải
+            _dojoHoldTriggered = false;
+            _dojoHoldStartX = e.clientX;
+            _dojoHoldStartY = e.clientY;
+
+            if (_dojoHoldTimer) clearTimeout(_dojoHoldTimer);
+            _dojoHoldTimer = setTimeout(() => {
+                _dojoHoldTriggered = true;
+                if (navigator.vibrate) navigator.vibrate(40); // Rung nhẹ báo đã trừ
+                if (typeof window.onDojoEggRightClick === "function") {
+                    window.onDojoEggRightClick(e, studentId);
+                }
+            }, 450);
+        };
+
+        window.onDojoEggPointerMove = function(e) {
+            if (!_dojoHoldTimer || e.pointerType === "mouse") return;
+            // Hủy nhấn giữ nếu giáo viên vuốt tay cuộn danh sách (ngưỡng 20px cho đỡ nhạy)
+            if (Math.abs(e.clientX - _dojoHoldStartX) > 20 || Math.abs(e.clientY - _dojoHoldStartY) > 20) {
+                clearTimeout(_dojoHoldTimer);
+                _dojoHoldTimer = null;
+            }
+        };
+
+        window.onDojoEggPointerEnd = function() {
+            if (_dojoHoldTimer) {
+                clearTimeout(_dojoHoldTimer);
+                _dojoHoldTimer = null;
+            }
+        };
+
+        window.onDojoEggClickSmart = function(e, studentId) {
+            if (_dojoHoldTriggered) {
+                _dojoHoldTriggered = false;
+                return;
+            }
+            if (typeof window.onDojoEggLeftClick === "function") {
+                window.onDojoEggLeftClick(e, studentId);
+            }
+        };
         window.autoGenerateFeedbackFromScores = function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
@@ -6128,7 +6187,7 @@
             await persistAllSegments(true, `Đã điền chương trình "${currVal}" cho tất cả ${currentClass.students.length} học sinh trong lớp!`, { syncMain: true, syncAudit: logged, syncRestore: false });
         };
 
-        window.addNewStudentToClass = async function() {
+            window.addNewStudentToClass = async function() {
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
             if (_fLock) {
                 showToast(`🔒 ${_fLock.holderName} đang sửa lớp này. Vui lòng đợi ${_fLock.remainText}!`, "⚠️");
@@ -6152,6 +6211,12 @@
             const logged = recordAuditLog(`Thêm học sinh mới "${newStudent.name}" vào lớp "${currentClass.name}"`, snapBefore);
             renderStaffDashboard();
             await persistAllSegments(true, "Đã thêm học sinh mới vào lớp!", { syncMain: true, syncAudit: logged, syncRestore: false });
+
+            // Đồng bộ tức thì sang bảng Điểm tích lũy (chỉ áp dụng lớp Trung tâm)
+            if (typeof renderDojoHorizontalClasses === "function") renderDojoHorizontalClasses();
+            if (typeof activeDojoClassId !== "undefined" && activeDojoClassId === currentClass.id && typeof renderDojoActiveClass === "function") {
+                renderDojoActiveClass();
+            }
         };
 
         function createDefaultStudentObject(studentName, rawDob, defaultCurriculum = "", englishName = "") {
@@ -6185,7 +6250,6 @@
             };
         }
 
-
         window.deleteSelectedStudent = function() {
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
             if (_fLock) {
@@ -6212,12 +6276,26 @@
 
                     const snapBefore = createCoreSnapshot(coreState);
                     const deletedName = st.name;
-                    deletedStudentIds.add(st.id);
-                    currentClass.students = currentClass.students.filter(s => s.id !== st.id);
+                    const deletedId = st.id;
+                    deletedStudentIds.add(deletedId);
+                    currentClass.students = currentClass.students.filter(s => s.id !== deletedId);
                     activeStaffStudentId = currentClass.students[0]?.id || "";
                     const logged = recordAuditLog(`Xóa học sinh "${deletedName}" khỏi lớp "${currentClass.name}"`, snapBefore);
                     renderStaffDashboard();
                     await persistAllSegments(true, `Đã xóa học sinh "${deletedName}"!`, { syncMain: true, syncAudit: logged, syncRestore: false });
+
+                    // Đồng bộ xóa học sinh bên Điểm tích lũy (chỉ áp dụng lớp Trung tâm)
+                    if (typeof dojoClassData !== "undefined" && dojoClassData && dojoClassData[currentClass.id]) {
+                        const d = dojoClassData[currentClass.id];
+                        if (d.scores) delete d.scores[deletedId];
+                        if (d.attendance) delete d.attendance[deletedId];
+                        if (d.monsters) delete d.monsters[deletedId];
+                        if (typeof saveDojoClassToCloud === "function") saveDojoClassToCloud(currentClass.id);
+                    }
+                    if (typeof renderDojoHorizontalClasses === "function") renderDojoHorizontalClasses();
+                    if (typeof activeDojoClassId !== "undefined" && activeDojoClassId === currentClass.id && typeof renderDojoActiveClass === "function") {
+                        renderDojoActiveClass();
+                    }
                 }
             );
         };
@@ -6344,6 +6422,21 @@
             currentClass.students.push(...createdStudents);
             if (currOverride && !currentClass.curriculum) currentClass.curriculum = currOverride;
             activeStaffStudentId = createdStudents[0].id;
+            const logged = recordAuditLog(`Nhập nhanh ${createdStudents.length} học sinh vào lớp "${currentClass.name}"`, snapBefore);
+            closeBatchAddStudentsModal();
+            renderStaffDashboard();
+            await persistAllSegments(true, `Đã thêm ${createdStudents.length} học sinh vào lớp "${currentClass.name}"!`, {
+                syncMain: true,
+                syncAudit: logged,
+                syncRestore: false
+            });
+
+            // Đồng bộ tức thì danh sách vừa nhập sang bảng Điểm tích lũy (chỉ áp dụng lớp Trung tâm)
+            if (typeof renderDojoHorizontalClasses === "function") renderDojoHorizontalClasses();
+            if (typeof activeDojoClassId !== "undefined" && activeDojoClassId === currentClass.id && typeof renderDojoActiveClass === "function") {
+                renderDojoActiveClass();
+            }
+        };
 
             // Đồng bộ và xáo ngẫu nhiên quái vật ngay cho danh sách học sinh vừa thêm
             const dData = getOrInitDojoClassData(currentClass.id);
@@ -8143,7 +8236,13 @@
                         const creatureDisplayName = isEnLang ? (creature.enLabel || creature.label) : creature.label;
 
                         return `
-                            <div onclick="onDojoEggLeftClick(event, '${st.id}')"
+                            <div onclick="onDojoEggClickSmart(event, '${st.id}')"
+                            oncontextmenu="if (event.pointerType === 'mouse' || event.button === 2) { event.preventDefault(); onDojoEggRightClick(event, '${st.id}'); } else { event.preventDefault(); }"
+                            onpointerdown="onDojoEggPointerDown(event, '${st.id}')"
+                            onpointermove="onDojoEggPointerMove(event)"
+                            onpointerup="onDojoEggPointerEnd()"
+                            onpointercancel="onDojoEggPointerEnd()"
+                            style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y;"
                                 oncontextmenu="onDojoEggRightClick(event, '${st.id}')"
                                 class="relative select-none rounded-[22px] p-3.5 border-[1.5px] transition-all flex flex-col items-center justify-between text-center min-h-[225px] sm:min-h-[245px] ${
                                     isAbsent && !dojoMonsterMode
