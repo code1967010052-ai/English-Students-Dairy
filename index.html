@@ -5764,6 +5764,68 @@
                 showToast("Chưa gọi được AI: " + err.message, "⚠️");
             }
         };
+        /**
+         * Hỗ trợ cả 2 chế độ:
+         * - Máy tính (chuột): Chuột trái (+), Chuột phải (-)
+         * - Điện thoại / Tablet (cảm ứng): Chạm nhanh (+), Nhấn giữ 500ms (-)
+         */
+        window.bindSmartScoreGesture = function(el, onAdd, onSubtract, holdMs = 500) {
+            if (!el) return;
+            let timer = null;
+            let didHold = false;
+
+            // Tránh bôi đen chữ & menu mặc định khi nhấn giữ hoặc chuột phải
+            el.style.userSelect = "none";
+            el.style.webkitUserSelect = "none";
+            el.style.webkitTouchCallout = "none";
+            el.style.touchAction = "manipulation";
+
+            // 1. MÁY TÍNH: Chuột phải -> Trừ điểm (-)
+            el.addEventListener("contextmenu", (e) => {
+                e.preventDefault();
+                onSubtract();
+            });
+
+            // 2. XỬ LÝ CHUNG (Pointer Events)
+            el.addEventListener("pointerdown", (e) => {
+                if (e.pointerType === "mouse") return;
+
+                didHold = false;
+                timer = setTimeout(() => {
+                    didHold = true;
+                    if (navigator.vibrate) navigator.vibrate(40);
+                    onSubtract();
+                }, holdMs);
+            });
+
+            const cancel = () => {
+                if (timer) {
+                    clearTimeout(timer);
+                    timer = null;
+                }
+            };
+
+            el.addEventListener("pointerup", (e) => {
+                if (e.pointerType === "mouse") {
+                    if (e.button === 0) onAdd();
+                    return;
+                }
+
+                cancel();
+                if (!didHold) {
+                    onAdd();
+                }
+            });
+
+            // Hủy nhấn giữ nếu giáo viên vuốt tay để cuộn danh sách
+            el.addEventListener("pointercancel", cancel);
+            el.addEventListener("pointermove", (e) => {
+                if (e.pointerType !== "mouse" && (Math.abs(e.movementX) > 6 || Math.abs(e.movementY) > 6)) {
+                    cancel();
+                }
+            });
+        };
+
         window.generateForeignSpeakingAI = async function() {
             const fullName = $id("st-name")?.value.trim() || "con";
             const scoreEl  = $id("st-sp-score");
@@ -5820,6 +5882,55 @@
                 showToast("Chưa gọi được AI: " + err.message, "⚠️");
             }
         };
+        // --- CẢM ỨNG ĐIỆN THOẠI / TABLET: Chạm nhanh = Cộng | Nhấn giữ 0.5s = Trừ ---
+        let _dojoHoldTimer = null;
+        let _dojoHoldTriggered = false;
+        let _dojoHoldStartX = 0;
+        let _dojoHoldStartY = 0;
+
+        window.onDojoEggPointerDown = function(e, studentId) {
+            if (e.pointerType === "mouse") return; // Máy tính giữ nguyên chuột trái/phải
+            _dojoHoldTriggered = false;
+            _dojoHoldStartX = e.clientX;
+            _dojoHoldStartY = e.clientY;
+
+            if (_dojoHoldTimer) clearTimeout(_dojoHoldTimer);
+            _dojoHoldTimer = setTimeout(() => {
+                _dojoHoldTriggered = true;
+                if (navigator.vibrate) navigator.vibrate(40); // Rung nhẹ báo đã trừ
+                if (typeof window.onDojoEggRightClick === "function") {
+                    window.onDojoEggRightClick(e, studentId);
+                }
+            }, 500);
+        };
+
+        window.onDojoEggPointerMove = function(e) {
+            if (!_dojoHoldTimer || e.pointerType === "mouse") return;
+            // Hủy nhấn giữ nếu giáo viên đang vuốt để cuộn danh sách
+            if (Math.abs(e.clientX - _dojoHoldStartX) > 10 || Math.abs(e.clientY - _dojoHoldStartY) > 10) {
+                clearTimeout(_dojoHoldTimer);
+                _dojoHoldTimer = null;
+            }
+        };
+
+        window.onDojoEggPointerEnd = function() {
+            if (_dojoHoldTimer) {
+                clearTimeout(_dojoHoldTimer);
+                _dojoHoldTimer = null;
+            }
+        };
+
+        window.onDojoEggClickSmart = function(e, studentId) {
+            // Nếu vừa nhấn giữ để trừ rồi thì bỏ qua sự kiện click cộng ngay sau đó
+            if (_dojoHoldTriggered) {
+                _dojoHoldTriggered = false;
+                return;
+            }
+            if (typeof window.onDojoEggLeftClick === "function") {
+                window.onDojoEggLeftClick(e, studentId);
+            }
+        };
+
         window.autoGenerateFeedbackFromScores = function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
@@ -8143,8 +8254,13 @@
                         const creatureDisplayName = isEnLang ? (creature.enLabel || creature.label) : creature.label;
 
                         return `
-                            <div onclick="onDojoEggLeftClick(event, '${st.id}')"
-                                oncontextmenu="onDojoEggRightClick(event, '${st.id}')"
+                            <div onclick="onDojoEggClickSmart(event, '${st.id}')"
+                            oncontextmenu="event.preventDefault(); onDojoEggRightClick(event, '${st.id}')"
+                            onpointerdown="onDojoEggPointerDown(event, '${st.id}')"
+                            onpointermove="onDojoEggPointerMove(event)"
+                            onpointerup="onDojoEggPointerEnd()"
+                            onpointercancel="onDojoEggPointerEnd()"
+                                style="-webkit-touch-callout: none; touch-action: manipulation;"
                                 class="relative select-none rounded-[22px] p-3.5 border-[1.5px] transition-all flex flex-col items-center justify-between text-center min-h-[225px] sm:min-h-[245px] ${
                                     isAbsent && !dojoMonsterMode
                                         ? "opacity-45 grayscale bg-slate-100 border-slate-300 cursor-not-allowed"
