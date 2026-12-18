@@ -5760,58 +5760,6 @@
                 showToast("Chưa gọi được AI: " + err.message, "⚠️");
             }
         };
-
-            const fullName = $id("st-name")?.value.trim() || "con";
-            const firstName = extractStudentFirstName(fullName);
-
-            const fields = [
-                { id: "st-fb-attitude", label: "tinh thần học tập" },
-                { id: "st-fb-skills", label: "kỹ năng làm bài" },
-                { id: "st-fb-orientation", label: "định hướng phát triển" }
-            ];
-
-            let updatedCount = 0;
-
-            fields.forEach(f => {
-                const el = $id(f.id);
-                if (!el) return;
-                let txt = el.value.trim();
-                if (!txt) return;
-
-                // Chuẩn hóa khoảng trắng, dấu câu và cách viết hoa đầu câu
-                txt = txt
-                    .replace(/\s+/g, " ")
-                    .replace(/\s+([.,!?;:])/g, "$1")
-                    .replace(/([.,!?;:])([^\s\n\d])/g, "$1 $2");
-
-                // Viết hoa chữ cái đầu mỗi câu
-                txt = txt.replace(/(^|[.!?]\s+)([a-zàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ])/gi,
-                    (m, p1, p2) => p1 + p2.toUpperCase());
-
-                // Đảm bảo kết thúc câu có dấu chấm/chấm than lịch sự
-                if (!/[.!?]$/.test(txt)) txt += ".";
-
-                // Tự động chèn lời mở đầu nhẹ nhàng, mang tính động viên nếu giáo viên viết ý ngắn
-                if (f.id === "st-fb-attitude" && !/^(trong giờ|trên lớp|về ý thức|con |bé )/i.test(txt) && !txt.toLowerCase().includes(firstName.toLowerCase())) {
-                    txt = `Về tinh thần học tập trên lớp, ${firstName} ${txt.charAt(0).toLowerCase() + txt.slice(1)}`;
-                }
-                if (f.id === "st-fb-orientation" && !/(tiếp tục|cố gắng|luyện tập|gia đình|thầy\/cô)/i.test(txt)) {
-                    txt += ` Thầy/cô rất mong gia đình tiếp tục đồng hành, khích lệ ${firstName} ôn tập nhẹ nhàng mỗi ngày để con ngày càng tự tin hơn nhé!`;
-                }
-
-                el.value = txt;
-                window.autoResizeTextarea(el);
-                updatedCount++;
-            });
-
-            if (updatedCount === 0) {
-                showToast("Thầy/cô hãy nhập ít nhất vài ý nhận xét trước khi bấm chỉnh lại lời văn nhé!", "⚠️");
-                return;
-            }
-
-            scheduleSmartAutoSave();
-            showToast(`🪄 Đã chuốt lại lời văn nhận xét cho ${fullName}!`, "✨");
-        };
         
         window.autoGenerateFeedbackFromScores = function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
