@@ -6486,19 +6486,13 @@
             currentClass.students.push(...createdStudents);
             if (currOverride && !currentClass.curriculum) currentClass.curriculum = currOverride;
             activeStaffStudentId = createdStudents[0].id;
-            const logged = recordAuditLog(`Nhập nhanh ${createdStudents.length} học sinh vào lớp "${currentClass.name}"`, snapBefore);
-            closeBatchAddStudentsModal();
-            renderStaffDashboard();
-            await persistAllSegments(true, `Đã thêm thành công ${createdStudents.length} học sinh vào lớp "${currentClass.name}"!`, {
-                syncMain: true, syncAudit: logged, syncRestore: false
-            });
-
+            };
+            
             // Đồng bộ tức thì danh sách vừa nhập sang bảng Điểm tích lũy (chỉ áp dụng lớp Trung tâm)
             if (typeof renderDojoHorizontalClasses === "function") renderDojoHorizontalClasses();
             if (typeof activeDojoClassId !== "undefined" && activeDojoClassId === currentClass.id && typeof renderDojoActiveClass === "function") {
                 renderDojoActiveClass();
             }
-        };
 
             // Đồng bộ và xáo ngẫu nhiên quái vật ngay cho danh sách học sinh vừa thêm
             const dData = getOrInitDojoClassData(currentClass.id);
