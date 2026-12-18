@@ -5776,6 +5776,68 @@
                 showToast("Chưa gọi được AI: " + err.message, "⚠️");
             }
         };
+        /**
+         * Hỗ trợ cả 2 chế độ:
+         * - Máy tính (chuột): Chuột trái (+), Chuột phải (-)
+         * - Điện thoại / Tablet (cảm ứng): Chạm nhanh (+), Nhấn giữ 500ms (-)
+         */
+        window.bindSmartScoreGesture = function(el, onAdd, onSubtract, holdMs = 500) {
+            if (!el) return;
+            let timer = null;
+            let didHold = false;
+
+            // Tránh bôi đen chữ & menu mặc định khi nhấn giữ hoặc chuột phải
+            el.style.userSelect = "none";
+            el.style.webkitUserSelect = "none";
+            el.style.webkitTouchCallout = "none";
+            el.style.touchAction = "manipulation";
+
+            // 1. MÁY TÍNH: Chuột phải -> Trừ điểm (-)
+            el.addEventListener("contextmenu", (e) => {
+                e.preventDefault();
+                onSubtract();
+            });
+
+            // 2. XỬ LÝ CHUNG (Pointer Events)
+            el.addEventListener("pointerdown", (e) => {
+                if (e.pointerType === "mouse") return;
+
+                didHold = false;
+                timer = setTimeout(() => {
+                    didHold = true;
+                    if (navigator.vibrate) navigator.vibrate(40);
+                    onSubtract();
+                }, holdMs);
+            });
+
+            const cancel = () => {
+                if (timer) {
+                    clearTimeout(timer);
+                    timer = null;
+                }
+            };
+
+            el.addEventListener("pointerup", (e) => {
+                if (e.pointerType === "mouse") {
+                    if (e.button === 0) onAdd();
+                    return;
+                }
+
+                cancel();
+                if (!didHold) {
+                    onAdd();
+                }
+            });
+
+            // Hủy nhấn giữ nếu giáo viên vuốt tay để cuộn danh sách
+            el.addEventListener("pointercancel", cancel);
+            el.addEventListener("pointermove", (e) => {
+                if (e.pointerType !== "mouse" && (Math.abs(e.movementX) > 6 || Math.abs(e.movementY) > 6)) {
+                    cancel();
+                }
+            });
+        };
+
         window.generateForeignSpeakingAI = async function() {
             const fullName = $id("st-name")?.value.trim() || "con";
             const scoreEl  = $id("st-sp-score");
@@ -5832,7 +5894,11 @@
                 showToast("Chưa gọi được AI: " + err.message, "⚠️");
             }
         };
+<<<<<<< HEAD
         // --- CẢM ỨNG ĐIỆN THOẠI / TABLET: Chạm nhanh = Cộng | Nhấn giữ 0.45s = Trừ ---
+=======
+        // --- CẢM ỨNG ĐIỆN THOẠI / TABLET: Chạm nhanh = Cộng | Nhấn giữ 0.5s = Trừ ---
+>>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
         let _dojoHoldTimer = null;
         let _dojoHoldTriggered = false;
         let _dojoHoldStartX = 0;
@@ -5851,13 +5917,22 @@
                 if (typeof window.onDojoEggRightClick === "function") {
                     window.onDojoEggRightClick(e, studentId);
                 }
+<<<<<<< HEAD
             }, 450);
+=======
+            }, 500);
+>>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
         };
 
         window.onDojoEggPointerMove = function(e) {
             if (!_dojoHoldTimer || e.pointerType === "mouse") return;
+<<<<<<< HEAD
             // Hủy nhấn giữ nếu giáo viên vuốt tay cuộn danh sách (ngưỡng 20px cho đỡ nhạy)
             if (Math.abs(e.clientX - _dojoHoldStartX) > 20 || Math.abs(e.clientY - _dojoHoldStartY) > 20) {
+=======
+            // Hủy nhấn giữ nếu giáo viên đang vuốt để cuộn danh sách
+            if (Math.abs(e.clientX - _dojoHoldStartX) > 10 || Math.abs(e.clientY - _dojoHoldStartY) > 10) {
+>>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
                 clearTimeout(_dojoHoldTimer);
                 _dojoHoldTimer = null;
             }
@@ -5871,6 +5946,10 @@
         };
 
         window.onDojoEggClickSmart = function(e, studentId) {
+<<<<<<< HEAD
+=======
+            // Nếu vừa nhấn giữ để trừ rồi thì bỏ qua sự kiện click cộng ngay sau đó
+>>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
             if (_dojoHoldTriggered) {
                 _dojoHoldTriggered = false;
                 return;
@@ -5879,6 +5958,10 @@
                 window.onDojoEggLeftClick(e, studentId);
             }
         };
+<<<<<<< HEAD
+=======
+
+>>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
         window.autoGenerateFeedbackFromScores = function() {
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
@@ -8237,13 +8320,21 @@
 
                         return `
                             <div onclick="onDojoEggClickSmart(event, '${st.id}')"
+<<<<<<< HEAD
                             oncontextmenu="if (event.pointerType === 'mouse' || event.button === 2) { event.preventDefault(); onDojoEggRightClick(event, '${st.id}'); } else { event.preventDefault(); }"
+=======
+                            oncontextmenu="event.preventDefault(); onDojoEggRightClick(event, '${st.id}')"
+>>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
                             onpointerdown="onDojoEggPointerDown(event, '${st.id}')"
                             onpointermove="onDojoEggPointerMove(event)"
                             onpointerup="onDojoEggPointerEnd()"
                             onpointercancel="onDojoEggPointerEnd()"
+<<<<<<< HEAD
                             style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y;"
                                 oncontextmenu="onDojoEggRightClick(event, '${st.id}')"
+=======
+                                style="-webkit-touch-callout: none; touch-action: manipulation;"
+>>>>>>> 68cb96e7b2f58354254343f96016125099246ef4
                                 class="relative select-none rounded-[22px] p-3.5 border-[1.5px] transition-all flex flex-col items-center justify-between text-center min-h-[225px] sm:min-h-[245px] ${
                                     isAbsent && !dojoMonsterMode
                                         ? "opacity-45 grayscale bg-slate-100 border-slate-300 cursor-not-allowed"
