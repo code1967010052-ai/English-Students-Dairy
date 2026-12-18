@@ -7252,7 +7252,7 @@
                 auditLogs:a.exists()?parseArrayStrict(a,"AUDIT"):[],restoreRequests:r.exists()?parseArrayStrict(r,"RESTORE"):[],dojoByClass,missingDojoClassIds,
                 missingPrivateClassIds:missingDojoClassIds.filter(id=>privateIds.has(id))};
         }
-        function downloadBackup(bundle, prefix="Sao_Luu_IPRO") {
+        function downloadBackup(bundle, prefix="Sao_Luu_He_Thong") {
             const url = URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json;charset=utf-8"}));
             const a=document.createElement("a"); a.href=url; a.download=`${prefix}_${new Date().toISOString().replace(/[:.]/g,"-")}.json`;
             document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -7265,7 +7265,7 @@
                 const academic=localStorage.getItem(LOCAL_MAIN_KEY+"_academic_only"); if(academic) recovery.academicOnly=JSON.parse(academic);
                 const rescued=localStorage.getItem(LOCAL_MAIN_KEY+"_rescue"); if(rescued) recovery.mainRescue=JSON.parse(rescued);
                 for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(DOJO_PENDING_PREFIX)){const id=k.slice(DOJO_PENDING_PREFIX.length); recovery.dojoPending[id]={marker:JSON.parse(localStorage.getItem(k)),data:JSON.parse(localStorage.getItem(DOJO_LOCAL_PREFIX+id)||"null")};}}
-                downloadBackup(recovery,"IPRO_Cuu_Ho_Cuc_Bo"); showToast("Đã xuất bản cứu hộ thiết bị; không ghi Firebase!","💾");
+                downloadBackup(recovery,"Cuu_Ho_Cuc_Bo"); showToast("Đã xuất bản cứu hộ thiết bị; không ghi Firebase!","💾");
             } catch(e){console.error(e);showToast("Không xuất được bản cứu hộ cục bộ.","⚠️");}
         };
         window.exportDataAsJson = async function() {
@@ -7308,7 +7308,7 @@
                 openConfirmModal("Khôi phục bổ sung từ bản sao lưu?", "Chỉ bổ sung dữ liệu bị thiếu. Không ghi đè điểm, mật khẩu hay lớp đã có. Bản sao lưu cũ không chứa Dojo sẽ không khôi phục được điểm tích lũy.", async()=>{
                     try {
                         if(currentSessionRole!=="admin" || !isInitialCloudSyncDone || hasUnsavedAutoChanges || dojoDirtyClassIds.size || pendingCoreSyncCount) throw new Error("PENDING_CHANGES");
-                        const before=await collectServerBackup(); downloadBackup(before,"IPRO_Truoc_Khoi_Phuc");
+                        const before=await collectServerBackup(); downloadBackup(before,"Truoc_Khoi_Phuc");
                         const readIds=[...new Set([...Object.keys(incomingDojo),...(incoming.dojoOnlyClasses||[]).map(c=>c.id)])];
                         const entries=readIds.map(id=>[id,incomingDojo[id]]);
                         if(entries.length>400) throw new Error("BACKUP_TOO_MANY_CLASSES");
@@ -9369,7 +9369,7 @@
   </button>
   <div class="status-popover" id="statusPopover">
     <div class="status-badge-mini">Đã kết nối Firebase • Sẵn sàng</div>
-    <div class="status-meta-mini">iPro · Guard V3 · 2026-12-16</div>
+    <div class="status-meta-mini">Guard V3 · 2026-12-16</div>
     <a href="javascript:void(0)" class="status-uid-link" onclick="alert('Kiểm tra mã thiết bị trong mục Quản lý')">
       Mã thiết bị quản lý (UID)
     </a>
