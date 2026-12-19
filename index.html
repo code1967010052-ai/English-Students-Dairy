@@ -7260,6 +7260,7 @@
             const logged = recordAuditLog(`Cập nhật phân quyền (${roleText}) cho "${name}"`, snapBefore);
             renderAdminTeachersModal();
             await persistAllSegments(true, `Đã lưu thông tin & phân quyền (${roleText}) cho ${name}!`, { syncMain: true, syncAudit: logged, syncRestore: false });
+        renderAdminTeachersModal();
         };
 
         window.quickDeleteTeacherById = function(teacherId) {
