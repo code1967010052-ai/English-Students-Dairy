@@ -6984,7 +6984,9 @@
             if (!filteredTeachers || filteredTeachers.length === 0) {
                 listEl.innerHTML = `<div class="text-xs text-slate-400 font-bold py-4 text-center">Chưa có giáo viên nào thuộc Trung tâm này</div>`;
             } else {
-                listEl.innerHTML = filteredTeachers.map(t => {
+                listEl.innerHTML = filteredTeachers.map(t => {const genderBadge = t.gender === "female"
+    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-100 text-pink-700">👩 Cô</span>`
+    : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">👨 Thầy</span>`;
                     const isSelected = t.id === adminEditingTeacherId;
                     const isDeptHead = t.role === "dept_head";
                     const isForeign = t.role === "foreign_teacher";
@@ -7018,7 +7020,7 @@
                             <div class="flex items-center justify-between gap-2">
                                 <button type="button" onclick="selectAdminEditingTeacher('${t.id}')" class="text-left flex-1 min-w-0 space-y-1">
                                     <div class="flex flex-wrap items-center gap-1.5">
-                                        <span class="text-sm font-black truncate">${t.name}</span>
+                                        <span class="text-sm font-black truncate">${t.name} ${genderBadge}</span>
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${badgeCls}">
                                             ${badgeText}
                                         </span>
