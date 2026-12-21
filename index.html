@@ -3419,16 +3419,34 @@
                 throw new Error("PARENT_OR_UNAUTHENTICATED_WRITE_BLOCKED");
             }
         }
-        // CHỐT CHẶN AN TOÀN: không bao giờ ghi đè classes / dojoOnlyClasses / archivedDojoOnlyClasses
-        // bằng mảng rỗng hoặc làm rơi lớp đang tồn tại trên Firestore; luôn tăng catalogVersion nguyên tử.
+        // CHỐT CHẶN AN TOÀN: không bao giờ ghi đè teachers / classes / centers / dojoOnlyClasses / archivedDojoOnlyClasses
+        // bằng mảng rỗng hoặc làm rơi dữ liệu đang tồn tại trên Firestore; luôn tăng catalogVersion nguyên tử.
         function guardMainCatalogWrite(rawPayload, out, keepSynthesizedCenters = false) {
             let raw = {};
             try { raw = JSON.parse(rawPayload) || {}; } catch (e) { raw = {}; }
+            const rawTeachers = Array.isArray(raw.teachers) ? raw.teachers : [];
+            const outTeachers = Array.isArray(out.teachers) ? out.teachers : [];
+            if (rawTeachers.length > 0) {
+                const lostTeachers = rawTeachers.filter(t => t && t.id && !deletedTeacherIds.has(t.id) && !outTeachers.some(x => x && x.id === t.id));
+                if (lostTeachers.length) throw new Error("TEACHERS_WIPE_BLOCKED");
+            }
             const rawClasses = Array.isArray(raw.classes) ? raw.classes : [];
             const outClasses = Array.isArray(out.classes) ? out.classes : [];
             if (rawClasses.length > 0) {
                 const lostCls = rawClasses.filter(c => c && c.id && !deletedClassIds.has(c.id) && !outClasses.some(x => x && x.id === c.id));
                 if (lostCls.length) throw new Error("CLASSES_WIPE_BLOCKED");
+            }
+            const rawCenters = Array.isArray(raw.centers) ? raw.centers : null;
+            const outCenters = Array.isArray(out.centers) ? out.centers : [];
+            if (rawCenters && rawCenters.length > 0) {
+                const missingCenters = rawCenters.filter(cn => {
+                    const trimmed = String(cn || "").trim();
+                    return trimmed && !deletedCenterNames.has(trimmed) && !outCenters.some(x => String(x || "").trim() === trimmed);
+                });
+                if (missingCenters.length) {
+                    if (outCenters.length === 0) throw new Error("CENTERS_WIPE_BLOCKED");
+                    out.centers = Array.from(new Set([...outCenters, ...missingCenters]));
+                }
             }
             const rawDojo = Array.isArray(raw.dojoOnlyClasses) ? raw.dojoOnlyClasses : null;
             const outDojo = Array.isArray(out.dojoOnlyClasses) ? out.dojoOnlyClasses : [];
@@ -3444,7 +3462,7 @@
             }
             if (!rawDojo && outDojo.length === 0) delete out.dojoOnlyClasses;
             if (!rawArch && outArch.length === 0) delete out.archivedDojoOnlyClasses;
-            if (!Array.isArray(raw.centers) && !keepSynthesizedCenters) delete out.centers;
+            if (!rawCenters && !keepSynthesizedCenters) delete out.centers;
             const prevVer = Number.isInteger(raw.catalogVersion) && raw.catalogVersion >= 0 ? raw.catalogVersion : 0;
             out.catalogVersion = prevVer + 1;
             return out;
@@ -3576,6 +3594,10 @@
 
         let pendingCoreSyncCount = 0;
         async function persistAllSegments(showSuccessToast = true, customMsg = "Đã lưu dữ liệu thành công!", options = { syncMain: true, syncAudit: true, syncRestore: false }) {
+            try { assertStaffWriteAuthorized(); } catch (e) {
+                console.warn("[IPRO-GUARD] Chặn ghi từ phiên phụ huynh/chưa đăng nhập.");
+                return false;
+            }
             if (options.syncMain) pendingCoreSyncCount++;
             hasUserEditedData = true;
             if (options.syncMain) saveMainLocal(true);
@@ -3595,8 +3617,16 @@
                     return true;
                 } catch (err) {
                     console.error("Lỗi ghi Firestore:", err);
-                    updateCloudBadge("error", "Chưa đẩy được lên Firebase (Kiểm tra mạng/Rules)");
-                    if (showSuccessToast) showToast("Đã lưu tạm trên máy nhưng chưa đẩy được lên Firebase!", "⚠️");
+                    const code = String(err?.message || "");
+                    const isConflict = code.includes("CONFLICT") || code.includes("WIPE_BLOCKED") || code.includes("EMPTY_MAIN_BLOCKED");
+                    updateCloudBadge("error", isConflict
+                        ? "Đã chặn xung đột/ghi đè dữ liệu trên Firebase"
+                        : "Chưa đẩy được lên Firebase (Kiểm tra mạng/Rules)");
+                    if (showSuccessToast) {
+                        showToast(isConflict
+                            ? "Có xung đột từ thiết bị khác — dữ liệu trên Firebase đã được bảo vệ! Hãy tải lại trang trước khi lưu."
+                            : "Đã lưu tạm trên máy nhưng chưa đẩy được lên Firebase!", "⚠️");
+                    }
                     if (options.syncMain) pendingCoreSyncCount = Math.max(0, pendingCoreSyncCount - 1);
                     return false;
                 }
@@ -3783,8 +3813,28 @@
                         const rawPayload = snapshot.data().payload;
                         if (rawPayload === lastMainPayloadHash) return;
                         lastMainPayloadHash = rawPayload;
-                        let incoming;
-                        try { incoming = parseMainForManagement(rawPayload); } catch(e) { isInitialCloudSyncDone = false; isCloudConnected = false; updateCloudBadge("error","MAIN không hợp lệ; đã chặn đồng bộ quản lý. Tải lại sau khi dữ liệu được xác minh."); return; }
+                        let incoming, rawIncomingObj;
+                        try {
+                            rawIncomingObj = JSON.parse(rawPayload);
+                            incoming = parseMainForManagement(rawPayload);
+                        } catch(e) { isInitialCloudSyncDone = false; isCloudConnected = false; updateCloudBadge("error","MAIN không hợp lệ; đã chặn đồng bộ quản lý. Tải lại sau khi dữ liệu được xác minh."); return; }
+                        // Nếu một trình duyệt bản cũ vừa ghi MAIN bị mất trường dojoOnlyClasses/centers, lưu ngay bản cứu hộ cục bộ trước khi cập nhật bộ nhớ.
+                        try {
+                            const prevDojo = Array.isArray(coreState?.dojoOnlyClasses) ? coreState.dojoOnlyClasses : [];
+                            const prevCenters = Array.isArray(coreState?.centers) ? coreState.centers : [];
+                            const rawMissingDojo = !Array.isArray(rawIncomingObj?.dojoOnlyClasses) && prevDojo.length > 0;
+                            const rawMissingCenters = !Array.isArray(rawIncomingObj?.centers) && prevCenters.length > 0;
+                            if (rawMissingDojo || rawMissingCenters) {
+                                localStorage.setItem(LOCAL_MAIN_KEY + "_catalog_rescue", JSON.stringify({
+                                    savedAt: new Date().toISOString(),
+                                    reason: "legacy_snapshot_missing_catalog",
+                                    centers: prevCenters,
+                                    dojoOnlyClasses: prevDojo,
+                                    archivedDojoOnlyClasses: Array.isArray(coreState?.archivedDojoOnlyClasses) ? coreState.archivedDojoOnlyClasses : []
+                                }));
+                                console.warn("[IPRO-GUARD] Phát hiện bản ghi MAIN thiếu danh mục centers/dojoOnlyClasses; đã lưu bản cứu hộ cục bộ.");
+                            }
+                        } catch (_) {}
                         if (incoming && Array.isArray(incoming.classes)) {
                             if (!hasCompleteMainMetadata(incoming)) {
                                 applyManagementSchema(incoming);
@@ -4343,7 +4393,7 @@
 
         let lastLockHeartbeatMs = 0;
         async function claimOrRefreshClassEditLock(classId, forceNow = false) {
-            if (!lockDocRef || !classId || !currentSessionRole) return;
+            if (!lockDocRef || !classId || !currentSessionRole || !$id("parentView")?.classList.contains("hidden")) return;
             const now = Date.now();
             if (!forceNow && now - lastLockHeartbeatMs < 15000) return;
             lastLockHeartbeatMs = now;
@@ -4360,7 +4410,7 @@
         }
 
         async function releaseClassEditLock(classId) {
-            if (!lockDocRef || !classId) return;
+            if (!lockDocRef || !classId || !currentSessionRole || !$id("parentView")?.classList.contains("hidden")) return;
             const lock = activeEditLocks[classId];
             if (lock && lock.holderSessionId === TAB_SESSION_ID) {
                 delete activeEditLocks[classId];
@@ -7829,6 +7879,7 @@
                 const raw=localStorage.getItem(LOCAL_MAIN_KEY); if(raw && JSON.parse(raw).pendingSync) recovery.main=JSON.parse(raw);
                 const academic=localStorage.getItem(LOCAL_MAIN_KEY+"_academic_only"); if(academic) recovery.academicOnly=JSON.parse(academic);
                 const rescued=localStorage.getItem(LOCAL_MAIN_KEY+"_rescue"); if(rescued) recovery.mainRescue=JSON.parse(rescued);
+                const catRescue=localStorage.getItem(LOCAL_MAIN_KEY+"_catalog_rescue"); if(catRescue) recovery.catalogRescue=JSON.parse(catRescue);
                 for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(DOJO_PENDING_PREFIX)){const id=k.slice(DOJO_PENDING_PREFIX.length); recovery.dojoPending[id]={marker:JSON.parse(localStorage.getItem(k)),data:JSON.parse(localStorage.getItem(DOJO_LOCAL_PREFIX+id)||"null")};}}
                 downloadBackup(recovery,"Cuu_Ho_Cuc_Bo"); showToast("Đã xuất bản cứu hộ thiết bị; không ghi Firebase!","💾");
             } catch(e){console.error(e);showToast("Không xuất được bản cứu hộ cục bộ.","⚠️");}
@@ -7910,7 +7961,7 @@
 
 
         window.addEventListener("beforeunload", () => {
-            if (hasUnsavedAutoChanges) {
+            if (hasUnsavedAutoChanges && currentSessionRole && $id("parentView")?.classList.contains("hidden")) {
                 applyStudentEditorFieldsToMemory();
                 saveMainLocal(true);
             }
@@ -8126,6 +8177,96 @@
             }, 900);
         }
 
+        // Hợp nhất 3 chiều an toàn khi nhiều thiết bị cùng cộng/trừ điểm trên cùng 1 lớp Dojo (bảo toàn điểm, học sinh, linh vật).
+        function mergeDojoClassSafely(baseObj, serverObj, localObj) {
+            const safeServer = JSON.parse(JSON.stringify(serverObj));
+            const baseStudents = Array.isArray(baseObj?.students) ? baseObj.students : [];
+            const serverStudents = Array.isArray(safeServer?.students) ? safeServer.students : [];
+            const localStudents = Array.isArray(localObj?.students) ? localObj.students : [];
+
+            const baseById = new Map(baseStudents.filter(s => s && s.id).map(s => [s.id, s]));
+            const localById = new Map(localStudents.filter(s => s && s.id).map(s => [s.id, s]));
+            const mergedStudents = [];
+            const seenIds = new Set();
+
+            for (const sSt of serverStudents) {
+                if (!sSt || !sSt.id) continue;
+                seenIds.add(sSt.id);
+                const bSt = baseById.get(sSt.id);
+                const lSt = localById.get(sSt.id);
+                if (!lSt) {
+                    // Học sinh có trên server nhưng thiếu ở local: chỉ bỏ nếu đúng là vừa bị xóa từ cùng bản base chưa đổi trên server.
+                    const serverUnchangedFromBase = bSt && JSON.stringify(bSt) === JSON.stringify(sSt);
+                    if (!serverUnchangedFromBase) mergedStudents.push(sSt);
+                    continue;
+                }
+                const next = { ...sSt };
+                const basePts = parseInt(bSt?.points, 10) || 0;
+                const serverPts = parseInt(sSt.points, 10) || 0;
+                const localPts = parseInt(lSt.points, 10) || 0;
+                if (bSt) {
+                    const localDelta = localPts - basePts;
+                    next.points = serverPts + localDelta;
+                } else if (localPts !== serverPts) {
+                    next.points = Math.max(serverPts, localPts);
+                }
+                for (const key of ["shortName", "baseShortName", "fullName", "englishName", "dob", "creatureIdx"]) {
+                    if (bSt && lSt[key] !== bSt[key]) next[key] = lSt[key];
+                }
+                mergedStudents.push(next);
+            }
+
+            // Bổ sung học sinh mới thêm ở thiết bị cục bộ (chưa có trong base và chưa có trên server)
+            for (const lSt of localStudents) {
+                if (lSt && lSt.id && !seenIds.has(lSt.id) && !baseById.has(lSt.id)) {
+                    mergedStudents.push(JSON.parse(JSON.stringify(lSt)));
+                    seenIds.add(lSt.id);
+                }
+            }
+
+            // Chặn tuyệt đối việc ghi đè danh sách rỗng lên lớp đang có học sinh trên Firebase
+            if (serverStudents.length > 0 && mergedStudents.length === 0) {
+                throw new Error("DOJO_EMPTY_WIPE_BLOCKED");
+            }
+
+            const baseHatch = Math.max(1, parseInt(baseObj?.hatchThreshold, 10) || 10);
+            const serverHatch = Math.max(1, parseInt(safeServer?.hatchThreshold, 10) || 10);
+            const localHatch = Math.max(1, parseInt(localObj?.hatchThreshold, 10) || 10);
+            const mergedHatch = localHatch !== baseHatch ? localHatch : serverHatch;
+
+            const baseAdult = Math.max(baseHatch + 1, parseInt(baseObj?.adultThreshold, 10) || baseHatch * 2);
+            const serverAdult = Math.max(serverHatch + 1, parseInt(safeServer?.adultThreshold, 10) || serverHatch * 2);
+            const localAdult = Math.max(localHatch + 1, parseInt(localObj?.adultThreshold, 10) || localHatch * 2);
+            const mergedAdult = Math.max(mergedHatch + 1, localAdult !== baseAdult ? localAdult : serverAdult);
+
+            const mergedAttendance = JSON.parse(JSON.stringify(safeServer?.attendance || {}));
+            const baseAtt = baseObj?.attendance || {};
+            const localAtt = localObj?.attendance || {};
+            const allDates = new Set([...Object.keys(baseAtt), ...Object.keys(localAtt)]);
+            for (const dk of allDates) {
+                const bDay = baseAtt[dk] || {};
+                const lDay = localAtt[dk] || {};
+                const sDay = mergedAttendance[dk] ? { ...mergedAttendance[dk] } : {};
+                const sids = new Set([...Object.keys(bDay), ...Object.keys(lDay)]);
+                for (const sid of sids) {
+                    if (lDay[sid] !== bDay[sid]) {
+                        if (lDay[sid] === undefined) delete sDay[sid];
+                        else sDay[sid] = lDay[sid];
+                    }
+                }
+                if (Object.keys(sDay).length > 0) mergedAttendance[dk] = sDay;
+                else delete mergedAttendance[dk];
+            }
+
+            return {
+                ...safeServer,
+                hatchThreshold: mergedHatch,
+                adultThreshold: mergedAdult,
+                students: mergedStudents,
+                attendance: mergedAttendance
+            };
+        }
+
         async function pushDojoClassToFirebase(classId) {
             clearTimeout(dojoSaveTimersByClass[classId]);
             try { assertStaffWriteAuthorized(); } catch (e) { return false; }
@@ -8135,25 +8276,67 @@
                 if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = "⚠️ Chưa xác minh dữ liệu lớp trên máy chủ; chưa ghi";
                 return false;
             }
-            const payload = JSON.stringify(data), base = dojoCloudBase.get(classId);
+            const localSnapshotStr = JSON.stringify(data), base = dojoCloudBase.get(classId);
             const job = (async()=>{
                 try {
-                    await runTransaction(db, async tx=>{
+                    const committed = await runTransaction(db, async tx=>{
                         const ref = doc(db,COLLECTION_NAME,`dojo_class_${classId}`), snap = await tx.get(ref);
                         const actual = snap.exists() ? snap.data().payload : null;
-                        if (actual !== base) throw new Error("DOJO_CONFLICT");
+                        let finalDataObj = JSON.parse(localSnapshotStr);
+                        let wasMerged = false;
+
+                        if (actual !== base) {
+                            // Xung đột đa thiết bị: tự động hợp nhất 3 chiều an toàn nếu cả base và server đều hợp lệ
+                            if (typeof actual === "string" && typeof base === "string") {
+                                const baseObj = JSON.parse(base);
+                                const serverObj = JSON.parse(actual);
+                                if (baseObj && serverObj && Array.isArray(serverObj.students)) {
+                                    finalDataObj = mergeDojoClassSafely(baseObj, serverObj, finalDataObj);
+                                    wasMerged = true;
+                                } else {
+                                    throw new Error("DOJO_CONFLICT");
+                                }
+                            } else {
+                                throw new Error("DOJO_CONFLICT");
+                            }
+                        } else if (typeof actual === "string") {
+                            // Chặn ghi rỗng đè lên lớp đang có dữ liệu nếu bản local bất thường
+                            const serverObj = JSON.parse(actual);
+                            if (Array.isArray(serverObj?.students) && serverObj.students.length > 0 && (!Array.isArray(finalDataObj?.students) || finalDataObj.students.length === 0)) {
+                                const baseObj = typeof base === "string" ? JSON.parse(base) : null;
+                                if (!baseObj || !Array.isArray(baseObj.students) || baseObj.students.length === 0) {
+                                    throw new Error("DOJO_EMPTY_WIPE_BLOCKED");
+                                }
+                            }
+                        }
+
+                        const finalPayload = JSON.stringify(finalDataObj);
                         const meta = (coreState.dojoOnlyClasses||[]).find(c=>c.id===classId);
-                        tx.set(ref,{payload,updatedAt:new Date().toISOString(),...(!snap.exists()&&meta?{classMeta:meta}:{})},{merge:true});
+                        tx.set(ref,{payload:finalPayload,updatedAt:new Date().toISOString(),...(!snap.exists()&&meta?{classMeta:meta}:{})},{merge:true});
+                        return { finalPayload, finalDataObj, wasMerged };
                     });
-                    dojoCloudBase.set(classId,payload);
-                    if (JSON.stringify(dojoStoreByClass[classId])===payload) {
+                    dojoCloudBase.set(classId, committed.finalPayload);
+                    const currentLocalStr = JSON.stringify(dojoStoreByClass[classId]);
+                    if (currentLocalStr === localSnapshotStr) {
+                        if (committed.wasMerged) {
+                            dojoStoreByClass[classId] = committed.finalDataObj;
+                            saveDojoClassLocal(classId);
+                            if (activeDojoClassId === classId && !$id("dojoClassPointsView")?.classList.contains("hidden")) {
+                                renderDojoWorkspace();
+                            }
+                        }
                         dojoDirtyClassIds.delete(classId);
                         try {localStorage.removeItem(DOJO_PENDING_PREFIX+classId);}catch(e){}
                     } else {
+                        // Người dùng tiếp tục bấm điểm trong lúc đang lưu -> giữ cờ dirty để lưu lượt tiếp theo trên nền mới
                         dojoDirtyClassIds.add(classId);
-                        try {localStorage.setItem(DOJO_PENDING_PREFIX+classId,JSON.stringify({hasBase:true,base:payload}));}catch(e){}
+                        try {localStorage.setItem(DOJO_PENDING_PREFIX+classId,JSON.stringify({hasBase:true,base:committed.finalPayload}));}catch(e){}
                     }
-                    if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = `☁️ Đã lưu độc lập lúc ${formatTimeOnly(new Date())}`;
+                    if ($id("dojoSyncStatusBadge")) {
+                        $id("dojoSyncStatusBadge").textContent = committed.wasMerged
+                            ? `☁️ Đã hợp nhất & lưu đa thiết bị lúc ${formatTimeOnly(new Date())}`
+                            : `☁️ Đã lưu độc lập lúc ${formatTimeOnly(new Date())}`;
+                    }
                     return true;
                 } catch(err) {
                     dojoDirtyClassIds.add(classId); saveDojoClassLocal(classId);
@@ -8185,9 +8368,11 @@
                     const parsed = JSON.parse(snap.data().payload);
                     if (parsed && Array.isArray(parsed.students)) {
                         if (dojoDirtyClassIds.has(classId)) {
-                            // A matching baseline may be retried; a conflict stays in local recovery storage.
-                            if (dojoCloudBase.has(classId) && dojoCloudBase.get(classId) === snap.data().payload) await pushDojoClassToFirebase(classId);
-                            else showToast("Lớp có thay đổi chưa đồng bộ và có thể xung đột. Tải bản cứu hộ trước khi tiếp tục.","⚠️");
+                            // Nếu đã có baseline hợp lệ, thử đồng bộ (hỗ trợ tự động hợp nhất 3 chiều an toàn); chỉ khóa nếu xung đột không hợp nhất được.
+                            if (dojoCloudBase.has(classId) && typeof dojoCloudBase.get(classId) === "string") await pushDojoClassToFirebase(classId);
+                            if (dojoDirtyClassIds.has(classId)) {
+                                showToast("Lớp có thay đổi chưa đồng bộ và có thể xung đột. Tải bản cứu hộ trước khi tiếp tục.","⚠️");
+                            }
                             if (activeDojoClassId===classId && $id("dojoActiveClassWorkspace")) $id("dojoActiveClassWorkspace").inert=dojoDirtyClassIds.has(classId);
                             if(dojoDirtyClassIds.has(classId)) return;
                             // Read after successful retry; avoid installing the old snapshot.
