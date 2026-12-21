@@ -3355,6 +3355,23 @@
         function corePayload(o) {
             return JSON.stringify({ centerName: o.centerName, centers: o.centers || [], teachers: o.teachers, classes: o.classes, dojoOnlyClasses: o.dojoOnlyClasses || [] });
         }
+        // CHỐT CHẶN AN TOÀN: không bao giờ ghi đè dojoOnlyClasses thành [] hoặc làm rơi lớp riêng đang có trên Firestore.
+        // - MAIN gốc chưa có trường này + kết quả rỗng  -> không ghi trường (giữ nguyên trạng thái gốc).
+        // - MAIN gốc có lớp riêng mà kết quả thiếu lớp đó (không phải xóa chủ động) -> chặn ghi.
+        // - Chỉ bổ sung danh mục "centers" lên server khi MAIN gốc đã có hoặc là thao tác quản lý đầy đủ.
+        function guardMainCatalogWrite(rawPayload, out, keepSynthesizedCenters = false) {
+            let raw = {};
+            try { raw = JSON.parse(rawPayload) || {}; } catch (e) { raw = {}; }
+            const rawDojo = Array.isArray(raw.dojoOnlyClasses) ? raw.dojoOnlyClasses : null;
+            const outDojo = Array.isArray(out.dojoOnlyClasses) ? out.dojoOnlyClasses : [];
+            if (rawDojo && rawDojo.length > 0) {
+                const lost = rawDojo.filter(dc => dc && dc.id && !deletedDojoOnlyClassIds.has(dc.id) && !outDojo.some(x => x && x.id === dc.id));
+                if (lost.length) throw new Error("DOJO_ONLY_WIPE_BLOCKED");
+            }
+            if (!rawDojo && outDojo.length === 0) delete out.dojoOnlyClasses;
+            if (!Array.isArray(raw.centers) && !keepSynthesizedCenters) delete out.centers;
+            return out;
+        }
         let mainSyncQueue = Promise.resolve();
         async function syncMainToCloud(forceBypassGuard = false, skipMergeForRestore = false, studentTarget = null) {
             if (!mainDocRef || !staffDocRef || !isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
@@ -3378,7 +3395,8 @@
                     }
                     if (studentTarget) {
                         const result=applyAcademicStudentPatch(cloud,local,studentTarget);
-                        tx.update(mainDocRef,{payload:JSON.stringify(result),updatedAt:new Date().toISOString()});
+                        const safeResult=guardMainCatalogWrite(m.data().payload, JSON.parse(JSON.stringify(result)));
+                        tx.update(mainDocRef,{payload:JSON.stringify(safeResult),updatedAt:new Date().toISOString()});
                         return {academic:true, data:result};
                     }
                     if (!hasCompleteMainMetadata(cloud)) throw new Error("MAIN_METADATA_REQUIRED");
@@ -3386,7 +3404,8 @@
                     const merged = mergeCoreStatesSafely(cloud, local);
                     // A local empty list never removes a live class. Only explicit deletion may do so.
                     const now = new Date().toISOString();
-                    tx.update(mainDocRef, { payload: JSON.stringify({...cloud,...merged}), updatedAt: now });
+                    const safeMerged = guardMainCatalogWrite(m.data().payload, {...cloud,...merged}, true);
+                    tx.update(mainDocRef, { payload: JSON.stringify(safeMerged), updatedAt: now });
                     if (JSON.stringify(staffList) !== JSON.stringify(merged.teachers)) tx.update(staffDocRef, { payload: JSON.stringify(merged.teachers), updatedAt: now });
                     return {academic:false,data:merged};
                 });
@@ -3425,7 +3444,7 @@
                 const before = createCoreSnapshot(cloud);
                 Object.assign(a, changes); Object.assign(b, changes);
                 const now = new Date().toISOString();
-                tx.update(mainDocRef,{payload:JSON.stringify(cloud),updatedAt:now});
+                tx.update(mainDocRef,{payload:JSON.stringify(guardMainCatalogWrite(m.data().payload, JSON.parse(JSON.stringify(cloud)))),updatedAt:now});
                 tx.update(staffDocRef,{payload:JSON.stringify(staff),updatedAt:now});
                 return {before, cloud};
             });
@@ -4982,11 +5001,19 @@
         function getAccessibleDojoClasses() {
             const centerClasses = getAccessibleClasses().map(c => ({ ...c, isDojoOnly: false }));
             const allDojoOnly = Array.isArray(coreState?.dojoOnlyClasses) ? coreState.dojoOnlyClasses : [];
+            const myTeacherId = String(loggedInTeacherId || "").trim();
+            const myAssignedIds = myTeacherId
+                ? ((coreState.teachers || []).find(t => String(t?.id || "").trim() === myTeacherId)?.assignedClassIds || [])
+                : [];
 
             const myDojoOnly = allDojoOnly
-                .filter(dc => currentSessionRole === "admin" ||
-                    (loggedInTeacherId && (dc.ownerTeacherId === loggedInTeacherId ||
-                        ((coreState.teachers || []).find(t => t.id === loggedInTeacherId)?.assignedClassIds || []).includes(dc.id))))
+                .filter(dc => dc && dc.id && (
+                    currentSessionRole === "admin" ||
+                    (myTeacherId && (
+                        String(dc.ownerTeacherId || "").trim() === myTeacherId ||
+                        myAssignedIds.includes(dc.id)
+                    ))
+                ))
                 .map(dc => ({
                     id: dc.id,
                     name: dc.name,
@@ -6643,7 +6670,8 @@
                 const safeIncoming={...incoming,dojoOnlyClasses:found.filter(x=>x.snap.exists()).map(x=>x.c)};
                 const merged=mergeBackupMissing(live,safeIncoming);
                 const ids=new Set(staff.map(t=>t.id));for(const t of merged.teachers)if(!ids.has(t.id)){staff.push(t);ids.add(t.id);}
-                const now=new Date().toISOString();tx.update(mainDocRef,{payload:JSON.stringify(merged),updatedAt:now});tx.update(staffDocRef,{payload:JSON.stringify(staff),updatedAt:now});
+                const safeMerged=guardMainCatalogWrite(m.data().payload, JSON.parse(JSON.stringify(merged)), true);
+                const now=new Date().toISOString();tx.update(mainDocRef,{payload:JSON.stringify(safeMerged),updatedAt:now});tx.update(staffDocRef,{payload:JSON.stringify(staff),updatedAt:now});
                 return merged;
             });
             coreState=ensureValidCoreState(result);saveMainLocal(false);refreshActiveViews();
@@ -7309,7 +7337,7 @@
             // Không xóa quyền lớp riêng khi chuyển sang Giáo viên tự do / role khác.
             // Lớp riêng chỉ hiện trong trang tích điểm, không hiện trong bảng chấm điểm.
             const allowedStandaloneIds = new Set((coreState.dojoOnlyClasses || []).map(c => c.id));
-            const privateAssignments = checkedClasses.filter(id => allowedStandaloneIds.has(id));
+            const privateAssignments = checkedClasses.filter(id => allowedStandaloneIds.has(id) || String(id || "").startsWith("dojo-only-"));
             teacher.assignedClassIds = (newRole === "foreign_teacher" || newRole === "dept_head")
                 ? privateAssignments
                 : checkedClasses;
@@ -7587,8 +7615,9 @@
                             // Existing account records stay authoritative; add only missing IDs.
                             const staffIds=new Set(liveStaff.map(t=>t.id));
                             for(const t of result.teachers) if(!staffIds.has(t.id)){liveStaff.push(t);staffIds.add(t.id);}
+                            const safeResult=guardMainCatalogWrite(m.data().payload, JSON.parse(JSON.stringify(result)), true);
                             const stamp=new Date().toISOString();
-                            tx.update(mainDocRef,{payload:JSON.stringify(result),updatedAt:stamp});
+                            tx.update(mainDocRef,{payload:JSON.stringify(safeResult),updatedAt:stamp});
                             tx.update(staffDocRef,{payload:JSON.stringify(liveStaff),updatedAt:stamp});
                             for(const x of reads) if(!x.snap.exists() && x.data) {
                                 const meta=result.dojoOnlyClasses.find(c=>c.id===x.id);
