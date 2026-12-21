@@ -11,7 +11,7 @@ function render(source, adapter) {
   span('const initialCoreState =','let coreState = null;', 'const initialCoreState = {classes:[],centers:[],teachers:[],dojoOnlyClasses:[],archivedDojoOnlyClasses:[]};\n        ');
   span('window.addEventListener("pagehide", saveTabStaffSession);','</script>',adapter+'\n');
   span('function hasRealAcademicData(stateObj)', 'function computeCoreSignature(stateObj)', '');
-  span('window.verifyTeacherRoleLogin =','function isStaffElevated()', '');
+  span('window.verifyTeacherRoleLogin =','// Only a password-verified login', '');
   html=html.replaceAll(source.match(/projectId:\s*"([^"]+)"/)[1],'demo-esd-local-access')
     .replace(/https:\/\/[a-z0-9.-]+\.workers\.dev/g,'/disabled')
     .replaceAll('Admin Toàn Quyền','Quản trị viên')

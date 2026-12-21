@@ -42,7 +42,9 @@ service cloud.firestore {
            && (!keys.hasAny(['receipt']) || keys.hasAny(['dojoProfiles','attendance','points','hatchThreshold','adultThreshold']))));
     }
     function mayAssign(uid,cid) {
-      return gateway() && admin() && uid != request.auth.uid
+      return gateway() && uid != request.auth.uid
+        && (admin() || (me().role == 'dept_head' && row(cid).kind == 'academic'
+            && person(uid).role in ['teacher','foreign_teacher','independent_teacher']))
         && person(uid).enabled == true
         && person(uid).role in ['teacher','foreign_teacher','dept_head','independent_teacher']
         && person(uid).center == me().center && row(cid).center == me().center
@@ -62,7 +64,8 @@ service cloud.firestore {
     }
     match /esdUsers/{uid} {
       allow get: if active() && (uid == request.auth.uid ||
-        (admin() && resource.data.center == me().center && resource.data.role != 'admin'));
+        ((admin() || (gateway() && me().role == 'dept_head' && resource.data.role != 'dept_head'))
+          && resource.data.center == me().center && resource.data.role != 'admin'));
       match /classes/{cid} {
         allow get: if active() && (uid == request.auth.uid || mayAssign(uid,cid));
         allow create: if request.resource.data.keys().hasOnly(['view'])

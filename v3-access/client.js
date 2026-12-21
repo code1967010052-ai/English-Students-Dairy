@@ -54,6 +54,7 @@ function clearScopedCache(allowed=new Set()){
 function installScope(s) {
   scope=s;accessRows=new Map(s.classes.map(c=>[c.id,c]));
   currentSessionRole=s.role; loggedInTeacherId=s.role==='admin'?null:s.uid;
+  personnelLogin=s.role==='admin'?{role:'admin'}:s.role==='dept_head'?{id:s.uid,center:s.center}:null;
   DOJO_LOCAL_PREFIX='demo-local-'+s.uid+'-';DOJO_PENDING_PREFIX='demo-pending-'+s.uid+'-';
   clearScopedCache(new Set(s.classes.flatMap(c=>[DOJO_LOCAL_PREFIX+c.id,DOJO_PENDING_PREFIX+c.id])));
   const visible=s.classes.map(c=>structuredClone(c.info));
@@ -179,7 +180,7 @@ window.confirmCreateDojoOnlyClass=()=>createScoped('dojo');
 const modeButton=openStaffModeChoiceScreen,gradeButton=openFinalGradingDashboard;
 function permissionButtons(){
   for(const id of ['btnModeChoiceManageTeachers','btnAdminManageTeachers']){
-    const btn=$id(id);if(btn)btn.classList.toggle('hidden',scope?.role!=='admin');
+    const btn=$id(id);if(btn)btn.classList.toggle('hidden',!['admin','dept_head'].includes(scope?.role));
   }
 }
 window.openStaffModeChoiceScreen=(...args)=>{modeButton(...args);permissionButtons()};
@@ -229,7 +230,7 @@ function listRights(){
   const person=scope.teachers.find(t=>t.id===picker.value);
   box.replaceChildren();
   for(const row of accessRows.values()){
-    if(person&&row.info.centerName!==scope.center)continue;
+    if(person&&(row.info.centerName!==scope.center || (scope.role==='dept_head' && row.info.kind!=='academic')))continue;
     const line=document.createElement('label'),name=document.createElement('span');
     line.className='flex gap-2 items-center border-b pb-2 text-sm';
     name.textContent=row.info.name;line.append(name);
@@ -253,13 +254,13 @@ function listRights(){
 }
 picker.onchange=listRights;
 window.openTeacherManagerView=async()=>{
-  if(scope?.role!=='admin')return deny();
+  if(!['admin','dept_head'].includes(scope?.role))return deny();
   try{
     const fresh=await api({action:'snapshot'});
     if(signature(fresh)!==signature(scope))return location.reload();
     scope.teachers=fresh.teachers;
     panel.querySelector('p').textContent=scope.center+' • Chọn giáo viên để giao hoặc thu hồi lớp.';
-    picker.replaceChildren(new Option('Quyền của tôi',''),...scope.teachers.map(t=>new Option(t.name,t.id)));
+    picker.replaceChildren(new Option('Quyền của tôi',''),...scope.teachers.filter(t=>t.id!==scope.uid).map(t=>new Option(t.name,t.id)));
     listRights();panel.showModal();
   }catch(e){reportError(e)}
 };

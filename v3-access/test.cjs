@@ -96,13 +96,21 @@ async function run(){
   const b=(await login('adminB')).token,z=(await login('empty')).token;
   assert.deepEqual(list(sa),['A1','A2','A3','B2',x]);assert.deepEqual(list(st),['A1']);
   assert(!JSON.stringify(st).includes('Demo A2'));assert(!JSON.stringify(sa).includes('teacherB'));
-  assert.deepEqual(list((await login('head')).snapshot),['A1']);
+  const headView=(await login('head')).snapshot;
+  assert.deepEqual(list(headView),['A1']);
+  assert(headView.teachers.some(t=>t.id==='teacherA') && !headView.teachers.some(t=>t.id==='teacherB'));
   assert.deepEqual(list((await login('foreign')).snapshot),['A1']);
   assert.deepEqual(list((await login('solo')).snapshot),[x]);
   assert.deepEqual(list((await login('empty')).snapshot),[]);pass('one admin role; center, explicit legacy view and assignments only');
   await read(a,'B1',403);await read(b,'A1',403);await read(t,'A2',403);await read(z,x,403);pass('cross-center and unassigned reads denied');
   for(const [uid,cls] of [['adminA','A1'],['adminB','A1'],['teacherB','A1'],['teacherA','B1'],['teacherA','B2']])await assign(a,uid,cls,true,403);
   await assign(t,'empty','A1',true,403);pass('no self escalation, other admin, foreign teacher/center or teacher delegation');
+  const headToken=(await login('head')).token;
+  for(const [target,id] of [['head','A1'],['adminA','A1'],['teacherB','A1'],['teacherA','B1'],['empty',x]])
+    await assign(headToken,target,id,true,403);
+  await assign(headToken,'empty','A2',true);await read(z,'A2');
+  await assign(headToken,'empty','A2',false);await read(z,'A2',403);
+  pass('head grants and revokes in center only, no private, cross-center, admin or self grant');
   await assign(a,'empty','A2',true);await read(z,'A2');await read((await login('empty')).token,'A2');
   await assign(a,'empty','A2',false);await read(z,'A2',403);pass('two sessions, immediate revoke at API');
   const report=await request('',{action:'report',name:'Demo A1',dob:'02012016'});
@@ -140,6 +148,12 @@ async function run(){
   pass('class creation scoped; admin receives only default view and creator teacher assigned');
   const env=app.service.env;
   const direct=(uid,provider='custom')=>env.authenticatedContext(uid,{firebase:{sign_in_provider:provider}}).firestore();
+  const headGateway=app.service.client('head');
+  for(const [target,id] of [['head','A1'],['teacherB','A1'],['empty','B1'],['empty',x],['adminA','A2']])
+    await deny(setDoc(doc(headGateway,'esdUsers/'+target+'/classes/'+id),{view:true}));
+  await deny(setDoc(doc(direct('head'),'esdUsers/empty/classes/A2'),{view:true}));
+  await deny(updateDoc(doc(headGateway,'esdUsers/head'),{role:'admin'}));
+  pass('head cannot bypass gateway, modify own role, grant private or cross-center classes');
   const dt=direct('teacherA'),da=direct('adminA'),gateway=app.service.client('adminA');
   await getDocFromServer(doc(dt,'esdClasses/A1'));await getDocFromServer(doc(da,'esdClasses/B2'));
   await deny(getDocFromServer(doc(dt,'esdClasses/B1')));await deny(getDocs(collection(dt,'esdClasses')));

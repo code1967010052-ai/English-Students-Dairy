@@ -45,11 +45,12 @@ async function createService(port,passwords,policy=edges) {
       const rights=admin?['info','students','points','remove'].filter(k=>g[k]===true):me.teacherActions;
       visible.push({...project(id,c),rights});
     }
-    if(admin){
+    if(admin||me.role==='dept_head'){
+      if(!admin)teachers.push({id:uid,name:me.name,role:me.role,assignedClassIds:visible.map(v=>v.id),assignedCenters:[me.center]});
       for(const [target,p] of Object.entries(people)){
-        if(p.center!==me.center||p.role==='admin'||!p.enabled)continue;
+        if(p.center!==me.center||p.role==='admin'||!p.enabled||(!admin&&p.role==='dept_head'))continue;
         const profile=await get(user(db,target)), assigned=[];
-        for(const c of visible.filter(v=>v.info.centerName===me.center)){
+        for(const c of visible.filter(v=>v.info.centerName===me.center && (admin||v.info.kind==='academic'))){
           if((await get(grant(db,target,c.id)))?.view)assigned.push(c.id);
         }
         teachers.push({id:target,name:profile.name,role:profile.role,assignedClassIds:assigned,assignedCenters:[profile.center]});
@@ -86,8 +87,11 @@ async function createService(port,passwords,policy=edges) {
       requireValue(validId(target)&&typeof req.view==='boolean'&&uid!==target,'FORBIDDEN',403);
       return runTransaction(db,async tx=>{
         const person=(await tx.get(user(db,uid))).data();
-        requireValue(person.role==='admin','FORBIDDEN',403);
-        const teacher=(await tx.get(user(db,target))).data(),c=(await tx.get(ref)).data();
+        requireValue(['admin','dept_head'].includes(person.role),'FORBIDDEN',403);
+        const teacher=(await tx.get(user(db,target))).data();
+        // Heads need not read student records to assign a class. Rules check the live class and center.
+        const c=person.role==='admin'?(await tx.get(ref)).data():classes[id];
+        if(person.role==='dept_head')requireValue(c?.kind==='academic' && teacher?.role!=='dept_head','FORBIDDEN',403);
         requireValue(teacher?.enabled&&teacher.role!=='admin'&&teacher.center===person.center&&c?.center===person.center&&!c.archived,'FORBIDDEN',403);
         const access=grant(db,target,id),old=(await tx.get(access)).data();
         if(req.view&&!old)tx.set(access,{view:true});

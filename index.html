@@ -565,6 +565,10 @@
                                 <option value="dept_head">🎖️ Quản trị / Trưởng phòng</option>
                             </select>
                         </div>
+                        <div>
+                            <label for="newTeacherDobInput" class="block text-xs font-extrabold text-slate-700 mb-1">Ngày sinh (mật khẩu ban đầu)</label>
+                            <input type="text" id="newTeacherDobInput" placeholder="dd/mm/yyyy" class="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-purple-200 bg-[#FAF9FF] font-bold text-sm">
+                        </div>
                     </div>
                     <div>
                         <label class="block text-xs font-extrabold text-slate-700 mb-1">Giới tính (xưng hô nhận xét)</label>
@@ -580,6 +584,7 @@
 
                 <!-- 2. Lọc theo Trung tâm (A-Z) & Danh sách toàn bộ Nick Giáo viên (A-Z) -->
                 <div class="bg-white/95 backdrop-blur-sm p-4 sm:p-5 rounded-[26px] border-2 border-amber-200 soft-shadow space-y-3">
+                        <div id="tmFixedCenter" class="hidden font-black text-amber-900"></div>
                     <div class="flex items-center justify-between">
                         <h4 class="text-xs font-black uppercase text-amber-900">🏢 Lọc Theo Trung Tâm (Không bắt buộc)</h4>
                         <span id="tmAccessibleCentersCount" class="text-[11px] font-bold text-slate-500"></span>
@@ -768,6 +773,7 @@
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <span id="assignFixedCenter" class="hidden font-bold text-sky-800"></span>
                             <select id="assignClassCenterFilter" onchange="renderAssignClassesFilteredList()"
                                 class="min-h-[40px] px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50/70 font-bold text-xs text-slate-800">
                                 <option value="ALL">🏢 Tất cả Trung tâm được phép</option>
@@ -2799,6 +2805,7 @@
             // Bấm Trang chủ/Thoát là kết thúc phiên giao diện của tab này.
             clearTabStaffSession();
             currentSessionRole = null;
+            personnelLogin = null;
             loggedInTeacherId = null;
             flushDojoSyncIfPending();
             $id("parentView")?.classList.add("hidden");
@@ -3191,7 +3198,7 @@
             } catch (e) {}
         }
 
-        const deletedTeacherIds = new Set();
+
         const recentlySavedTeacherIds = new Set();
         function markTeacherRecentlySaved(teacherId) {
             if (!teacherId) return;
@@ -3204,6 +3211,7 @@
         const restoredArchivedDojoClassIds = new Set();
         const deletedStudentIds = new Set();
         const deletedCenterNames = new Set();
+        const renamedCenters = new Map();
 
         function mergeCoreStatesSafely(cloudObj, localObj) {
             const cloud = ensureValidCoreState(JSON.parse(JSON.stringify(cloudObj)));
@@ -3213,19 +3221,13 @@
 
             const mergedTeachersMap = new Map();
             (cloud.teachers || []).forEach(t => {
-                if (!deletedTeacherIds.has(t.id)) mergedTeachersMap.set(t.id, { ...t });
+                mergedTeachersMap.set(t.id, { ...t });
             });
             (local.teachers || []).forEach(t => {
-                if (deletedTeacherIds.has(t.id)) return;
                 if (mergedTeachersMap.has(t.id)) {
-                    const isBeingEdited = (t.id === adminEditingTeacherId && !$id("teacherManagerView")?.classList.contains("hidden"));
-                    const isSelfChanged = (t.id === loggedInTeacherId);
-                    const isRecentlySaved = recentlySavedTeacherIds.has(t.id);
-                    if (isRecentlySaved) {
-                        const saved = mergedTeachersMap.get(t.id);
-                        mergedTeachersMap.set(t.id, { ...saved, ...t, password: saved.password, displayName: saved.displayName });
-                    }
-                } else {
+                    // A teaching save cannot replay an obsolete role or assignment over the live account.
+                    return;
+                } else if (t.role === "independent_teacher" && t.id === loggedInTeacherId && recentlySavedTeacherIds.has(t.id)) {
                     mergedTeachersMap.set(t.id, { ...t });
                 }
             });
@@ -3425,13 +3427,13 @@
         }
         // CHỐT CHẶN AN TOÀN: không bao giờ ghi đè teachers / classes / centers / dojoOnlyClasses / archivedDojoOnlyClasses
         // bằng mảng rỗng hoặc làm rơi dữ liệu đang tồn tại trên Firestore; luôn tăng catalogVersion nguyên tử.
-        function guardMainCatalogWrite(rawPayload, out, keepSynthesizedCenters = false) {
+        function guardMainCatalogWrite(rawPayload, out, keepSynthesizedCenters = false, confirmedRemoval = null) {
             let raw = {};
             try { raw = JSON.parse(rawPayload) || {}; } catch (e) { raw = {}; }
             const rawTeachers = Array.isArray(raw.teachers) ? raw.teachers : [];
             const outTeachers = Array.isArray(out.teachers) ? out.teachers : [];
             if (rawTeachers.length > 0) {
-                const lostTeachers = rawTeachers.filter(t => t && t.id && !deletedTeacherIds.has(t.id) && !outTeachers.some(x => x && x.id === t.id));
+                const lostTeachers = rawTeachers.filter(t => t && t.id && t.id !== confirmedRemoval && !outTeachers.some(x => x && x.id === t.id));
                 if (lostTeachers.length) throw new Error("TEACHERS_WIPE_BLOCKED");
             }
             const rawClasses = Array.isArray(raw.classes) ? raw.classes : [];
@@ -3502,6 +3504,11 @@
                     if (!hasCompleteMainMetadata(cloud)) throw new Error("MAIN_METADATA_REQUIRED");
                     if (hasRealAcademicData(cloud) && isEmptyOrSkeletonOnlyState(local)) throw new Error("EMPTY_MAIN_BLOCKED");
                     const merged = mergeCoreStatesSafely(cloud, local);
+                    // Catalog edits must retain the latest server-side assignments.
+                    for (const t of merged.teachers) {
+                        if (deletedClassIds.size) t.assignedClassIds = (t.assignedClassIds||[]).filter(id=>!deletedClassIds.has(id));
+                        if (deletedCenterNames.size) t.assignedCenters = (t.assignedCenters||[]).map(c=>deletedCenterNames.has(c) ? renamedCenters.get(c) : c).filter(c=>c && !deletedCenterNames.has(c));
+                    }
                     // A local empty list never removes a live class. Only explicit deletion may do so.
                     const now = new Date().toISOString();
                     const safeMerged = guardMainCatalogWrite(m.data().payload, {...cloud,...merged}, true);
@@ -3532,6 +3539,8 @@
         // Change exactly the requested account fields in both documents, never the class list.
         async function updateAccountFieldsSafely(teacherId, changes, expectedPassword, action) {
             assertStaffWriteAuthorized();
+            if (!isPersonnelAdmin() && (teacherId !== loggedInTeacherId ||
+                Object.keys(changes).some(key=>!["displayName","password"].includes(key)))) throw new Error("ACCOUNT_SCOPE");
             if (!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
             await mainSyncQueue;
             const result = await runTransaction(db, async tx => {
@@ -3997,8 +4006,8 @@
         // QUẢN LÝ DANH SÁCH TRUNG TÂM (ADMIN & TRƯỞNG PHÒNG)
         // =========================================================================
         window.openCenterManagerModal = async function() {
-            if (!isAdminOrDeptHead()) {
-                showToast("Chỉ Admin và Trưởng phòng mới có quyền tạo/quản lý Trung tâm!", "🔒");
+            if (!isPersonnelAdmin()) {
+                showToast("Chỉ Admin được thay đổi danh mục trung tâm!", "🔒");
                 return;
             }
             await flushPendingAutoSaveAndCommitHistory();
@@ -4012,6 +4021,7 @@
         };
 
         function renderCenterManagerModal() {
+            if (!isPersonnelAdmin()) return;
             const centers = getAccessibleCentersForCurrentUser();
             if ($id("centerTotalCountBadge")) $id("centerTotalCountBadge").textContent = centers.length;
             const listEl = $id("centersManagerList");
@@ -4046,7 +4056,7 @@
 
         window.createNewCenterItem = async function() {
             if (!requireCompleteMain()) return;
-            if (!isAdminOrDeptHead()) return;
+            if (!isPersonnelAdmin()) return;
             const rawName = $id("newCenterNameInput")?.value.trim();
             if (!rawName) {
                 showToast("Vui lòng nhập tên Trung tâm / Cơ sở mới!", "⚠️");
@@ -4060,13 +4070,7 @@
             const snapBefore = createCoreSnapshot(coreState);
             deletedCenterNames.delete(rawName);
             coreState.centers = [...centers, rawName];
-            if (currentSessionRole === "dept_head" && loggedInTeacherId) {
-                const headUser = (coreState.teachers || []).find(t => t.id === loggedInTeacherId);
-                if (headUser) {
-                    if (!Array.isArray(headUser.assignedCenters)) headUser.assignedCenters = [];
-                    if (!headUser.assignedCenters.includes(rawName)) headUser.assignedCenters.push(rawName);
-                }
-            }
+
             $id("newCenterNameInput").value = "";
             const logged = recordAuditLog(`Tạo Trung tâm mới "${rawName}"`, snapBefore);
             renderCenterManagerModal();
@@ -4076,12 +4080,14 @@
 
         window.renameCenterItem = async function(oldName, newNameRaw) {
             if (!requireCompleteMain()) return;
-            if (!isAdminOrDeptHead()) return;
+            if (!isPersonnelAdmin()) return;
             const newName = String(newNameRaw || "").trim();
             if (!newName || newName === oldName) return;
 
             const snapBefore = createCoreSnapshot(coreState);
             deletedCenterNames.add(oldName);
+            for (const [key,value] of renamedCenters) if (value === oldName) renamedCenters.set(key,newName);
+            renamedCenters.set(oldName,newName);
             deletedCenterNames.delete(newName);
             const centers = getAllCentersList();
             coreState.centers = centers.map(c => c === oldName ? newName : c);
@@ -4102,7 +4108,7 @@
 
         window.deleteCenterItem = async function(centerNameToDelete) {
             if (!requireCompleteMain()) return;
-            if (!isAdminOrDeptHead()) return;
+            if (!isPersonnelAdmin()) return;
             const targetNorm = String(centerNameToDelete || "").trim();
             const classCount = (coreState.classes || []).filter(c => (c.centerName || "").trim() === targetNorm).length;
             if (classCount > 0) {
@@ -4989,6 +4995,7 @@
             markTeacherRecentlySaved(newTeacher.id);
             currentSessionRole = "independent_teacher";
             loggedInTeacherId = newTeacher.id;
+            personnelLogin = null;
 
             closeStaffLoginModal();
             await persistAllSegments(false, "", { syncMain: true, syncAudit: false, syncRestore: false });
@@ -5029,6 +5036,17 @@
                 return;
             }
 
+            if (teacher.role === "dept_head") {
+                try {
+                    const staff = parseArrayStrict(await getDocFromServer(staffDocRef),"STAFF");
+                    const matches = staff.filter(t=>t.id===teacher.id);
+                    if (matches.length !== 1 || staffVersion(matches[0]) !== staffVersion(teacher)) throw new Error("STAFF_MAIN_CONFLICT");
+                } catch (_) {
+                    errBox.textContent = "Không xác minh được tài khoản quản lý. Vui lòng tải lại trang.";
+                    errBox.classList.remove("hidden");
+                    return;
+                }
+            }
             const ok = await matchPasswordFlexible(passInput, teacher.password || teacher.dob);
             if (ok) {
                 recordLoginAttemptResult("teacher", true);
@@ -5038,6 +5056,8 @@
                 else currentSessionRole = "teacher";
 
                 loggedInTeacherId = teacher.id;
+                personnelLogin = currentSessionRole === "dept_head"
+                    ? {id:teacher.id,center:String(teacher.assignedCenters?.[0] || "").trim()} : null;
                 closeStaffLoginModal();
 
                 if (currentSessionRole === "foreign_teacher") {
@@ -5081,6 +5101,7 @@
                 recordLoginAttemptResult("admin", true);
                 currentSessionRole = "admin";
                 loggedInTeacherId = null;
+                personnelLogin = {role:"admin"};
                 closeStaffLoginModal();
                 enterStaffDashboard();
                 showToast("Đăng nhập thành công với quyền Quản trị viên (Admin)!", "👑");
@@ -5091,8 +5112,134 @@
             }
         };
 
+        // Only a password-verified login opens personnel management. Never infer it from classes.
+        let personnelLogin = null;
+        let personnelBaseline = "";
+        const staffRoles = ["teacher", "foreign_teacher", "independent_teacher"];
+        function isPersonnelAdmin() {
+            return currentSessionRole === "admin" && !loggedInTeacherId && personnelLogin?.role === "admin";
+        }
+        function managedCenter(state = coreState) {
+            if (currentSessionRole !== "dept_head" || personnelLogin?.id !== loggedInTeacherId || !loggedInTeacherId) return "";
+            const actor = state.teachers.find(t => t.id === loggedInTeacherId);
+            if (!actor || !["dept_head","head"].includes(actor.role) || !Array.isArray(actor.assignedCenters) || actor.assignedCenters.length !== 1) return "";
+            const center = String(actor.assignedCenters[0] || "").trim();
+            return center && center === personnelLogin.center && (state.centers || []).some(c => c.trim() === center) ? center : "";
+        }
+        function canManagePersonnel() {
+            return isPersonnelAdmin() || !!managedCenter();
+        }
+        function scopedClassIds(state, center) {
+            return new Set(state.classes.filter(c => center && c.centerName?.trim() === center && !c.isDojoOnly &&
+                !c.id.startsWith("dojo-only-") && !state.dojoOnlyClasses?.some(d => d.id === c.id)).map(c => c.id));
+        }
+        function inPersonnelScope(t, state = coreState) {
+            const center = managedCenter(state);
+            if (!center || !t || t.id === loggedInTeacherId || !staffRoles.includes(t.role || "teacher")) return false;
+            const ids = scopedClassIds(state, center);
+            return t.assignedCenters?.some(c => c.trim() === center) || t.assignedClassIds?.some(id => ids.has(id));
+        }
+        function sharedAccount(t, state = coreState) {
+            const center = managedCenter(state), ids = scopedClassIds(state, center);
+            return t.assignedCenters?.some(c => c.trim() !== center) || t.assignedClassIds?.some(id => !ids.has(id))
+                || [...(state.dojoOnlyClasses || []), ...(state.archivedDojoOnlyClasses || [])].some(c => c.ownerTeacherId === t.id || c.createdBy === t.id);
+        }
+        function personnelText(value) {
+            const el = document.createElement("span");
+            el.textContent = value;
+            return el.innerHTML;
+        }
+        function staffVersion(t) {
+            return JSON.stringify([t.id,t.name,t.dob||"01/01/1995",t.gender||"male",t.role==="head"?"dept_head":t.role||"teacher",
+                !!t.canViewHistory,!!t.canDeleteStudents,t.assignedCenters||[],t.assignedClassIds||[],t.password,t.displayName||""]);
+        }
+        // Read both live catalogs on every retry. Only replace the selected fields of one account.
+        async function commitPersonnel(next, creating, action, removal = false) {
+            const login = personnelLogin, baseline = removal ? staffVersion(next) : personnelBaseline, center = managedCenter();
+            const localIds = scopedClassIds(coreState,center);
+            const admin = isPersonnelAdmin();
+            const requireStaff = ok => { if (!ok) throw new Error("PERSONNEL_CONFLICT"); };
+            const work = () => runTransaction(db, async tx => {
+                const m = await tx.get(mainDocRef), s = await tx.get(staffDocRef);
+                const raw = m.data().payload, state = parseMainForManagement(raw), staff = parseArrayStrict(s,"STAFF");
+                assertStaffWriteAuthorized();
+                requireStaff(login && login === personnelLogin && (admin ? isPersonnelAdmin() : center && center === managedCenter(state)));
+                const byId = new Map(staff.map(t=>[t.id,t]));
+                requireStaff(byId.size === staff.length && staff.length === state.teachers.length &&
+                    state.teachers.every(t=>byId.has(t.id) && staffVersion(t) === staffVersion(byId.get(t.id))));
+                const old = state.teachers.find(t=>t.id===next.id);
+                requireStaff(new Set(state.teachers.map(t=>t.id)).size === state.teachers.length);
+                requireStaff(creating ? !old : old && staffVersion(old) === baseline);
+                if (!admin && !creating) {
+                    const liveIds = scopedClassIds(state,center);
+                    requireStaff(localIds.size === liveIds.size && [...liveIds].every(id=>localIds.has(id)));
+                }
+                const before = createCoreSnapshot(state);
+                const updatedAt = new Date().toISOString();
+                const out = JSON.parse(raw);
+                if (removal) {
+                    requireStaff(admin && !creating && state.teachers.length > 1);
+                    out.teachers = out.teachers.filter(t=>t.id!==next.id);
+                    tx.update(mainDocRef,{payload:JSON.stringify(guardMainCatalogWrite(raw,out,false,next.id)),updatedAt});
+                    tx.update(staffDocRef,{payload:JSON.stringify(staff.filter(t=>t.id!==next.id)),updatedAt});
+                    return {before,teachers:out.teachers};
+                }
+                const changes = {name:next.name,dob:next.dob,gender:next.gender,role:next.role,
+                    canViewHistory:next.canViewHistory,canDeleteStudents:next.canDeleteStudents,
+                    assignedClassIds:next.assignedClassIds,assignedCenters:next.assignedCenters};
+                if (!admin) {
+                    requireStaff(staffVersion(state.teachers.find(t=>t.id===login.id)) === staffVersion(coreState.teachers.find(t=>t.id===login.id)));
+                    requireStaff(staffRoles.includes(next.role) && next.id !== loggedInTeacherId);
+                    const ids = scopedClassIds(state, center);
+                    requireStaff(next.assignedClassIds.every(id=>ids.has(id)));
+                    if (creating) {
+                        requireStaff(next.assignedCenters.length===1 && next.assignedCenters[0]===center && !next.assignedClassIds.length);
+                    } else {
+                        requireStaff(inPersonnelScope(old,state));
+                        requireStaff(!!old.canDeleteStudents===next.canDeleteStudents && !!old.canViewHistory===next.canViewHistory);
+                        if (sharedAccount(old,state)) {
+                            for (const key of ["name","dob","gender","role","canViewHistory","canDeleteStudents"])
+                                requireStaff(changes[key] === (old[key] ?? ({gender:"male",canViewHistory:false,canDeleteStudents:false})[key]));
+                        }
+                        changes.assignedClassIds = [...(old.assignedClassIds||[]).filter(id=>!ids.has(id)),...next.assignedClassIds];
+                        changes.assignedCenters = [...new Set([...(old.assignedCenters||[]),center])];
+                    }
+                } else {
+                    const known = new Set([...state.classes,...(state.dojoOnlyClasses||[])].map(c=>c.id));
+                    requireStaff(next.assignedClassIds.every(id=>known.has(id) || old?.assignedClassIds?.includes(id)));
+                }
+                requireStaff(!state.teachers.some(t=>t.id!==next.id && t.name?.trim().toLowerCase()===next.name.toLowerCase() && (creating || next.name!==old.name)));
+                if (creating) {
+                    out.teachers.push(next);
+                    staff.push(next);
+                } else {
+                    Object.assign(out.teachers.find(t=>t.id===next.id),changes);
+                    Object.assign(byId.get(next.id),changes);
+                }
+                tx.update(mainDocRef,{payload:JSON.stringify(guardMainCatalogWrite(raw,out)),updatedAt});
+                tx.update(staffDocRef,{payload:JSON.stringify(staff),updatedAt});
+                return {before,teachers:out.teachers};
+            });
+            try {
+                requireStaff(isInitialCloudSyncDone && canManagePersonnel() && mainDocRef && staffDocRef);
+                const job = mainSyncQueue.then(work);
+                mainSyncQueue = job.catch(()=>{});
+                const result = await job;
+                if (login !== personnelLogin) return false;
+                coreState.teachers = ensureValidCoreState({...coreState,teachers:result.teachers}).teachers;
+                adminEditingTeacherId = removal ? "" : next.id;
+                if (recordAuditLog(action,result.before)) await persistAllSegments(false,"",{syncMain:false,syncAudit:true,syncRestore:false});
+                renderAdminTeachersModal();
+                showToast("Đã lưu thông tin nhân sự.", "✅");
+                return true;
+            } catch (err) {
+                showToast("Không lưu được nhân sự. Kiểm tra quyền, kết nối và tải lại dữ liệu trước khi thử lại.", "⚠️");
+                return false;
+            }
+        }
+
         function isStaffElevated() {
-            return currentSessionRole === "admin" || currentSessionRole === "dept_head" || currentSessionRole === "teacher";
+            return canManagePersonnel();
         }
 
         function isAdminOrDeptHead() {
@@ -5100,11 +5247,11 @@
         }
 
         function canCurrentUserDeleteStudents() {
-            return isStaffElevated();
+            return canManagePersonnel() || (currentSessionRole==="teacher" && !!coreState.teachers.find(t=>t.id===loggedInTeacherId)?.canDeleteStudents);
         }
 
         function canCurrentUserViewHistory() {
-            return isStaffElevated();
+            return canManagePersonnel() || (currentSessionRole==="teacher" && !!coreState.teachers.find(t=>t.id===loggedInTeacherId)?.canViewHistory);
         }
 
         // Lấy danh sách lớp dùng cho trang NHẬP ĐIỂM CUỐI KHÓA (không bao gồm lớp tích điểm riêng)
@@ -5201,7 +5348,7 @@
                     roleBadge.textContent = "Admin Toàn Quyền";
                     roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-purple-100 text-purple-800";
                 } else if (isDeptHead) {
-                    roleBadge.textContent = "Trưởng phòng";
+                    roleBadge.textContent = managedCenter() ? "Trưởng phòng" : "Chưa được phân quyền quản lý";
                     roleBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-indigo-100 text-indigo-800";
                 } else if (isForeign) {
                     roleBadge.textContent = "🌍 Foreign Teacher";
@@ -5215,8 +5362,8 @@
                 }
             }
             $id("btnModeChoiceOwnPass")?.classList.toggle("hidden", isAdmin);
-            $id("btnModeChoiceManageCenters")?.classList.toggle("hidden", !isAdminOrDeptHead());
-            $id("btnModeChoiceManageTeachers")?.classList.toggle("hidden", !isStaffElevated());
+            $id("btnModeChoiceManageCenters")?.classList.toggle("hidden", !isPersonnelAdmin());
+            $id("btnModeChoiceManageTeachers")?.classList.toggle("hidden", !canManagePersonnel());
             $id("cardOpenFinalGradingBtn")?.classList.remove("hidden");
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
@@ -5260,7 +5407,7 @@
                 badge.textContent = "Trưởng phòng";
                 badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-indigo-100 text-indigo-800";
                 $id("dashboardSubDesc").textContent = "Quản lý Trung tâm, Lớp học, Học sinh & Phân quyền Giáo viên";
-                $id("classAccessScopeHint").textContent = "Quyền Trưởng phòng: quản lý toàn bộ Trung tâm & Lớp học";
+                $id("classAccessScopeHint").textContent = "Quyền Trưởng phòng: chỉ trong trung tâm được giao";
             } else if (isForeign) {
                 badge.textContent = "🌍 Foreign Teacher";
                 badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-teal-100 text-teal-800";
@@ -5269,16 +5416,17 @@
             } else {
                 badge.textContent = "Giáo viên";
                 badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-sky-100 text-sky-800";
-                $id("dashboardSubDesc").textContent = "Quản lý lớp được phân công, nhập điểm, tên tiếng Anh học sinh & phân quyền";
+                $id("dashboardSubDesc").textContent = "Quản lý lớp được phân công, nhập điểm, tên tiếng Anh học sinh";
                 $id("classAccessScopeHint").textContent = "Chỉ hiển thị các lớp bạn được phân công phụ trách";
             }
 
             $id("btnTeacherChangeOwnPass")?.classList.toggle("hidden", isAdmin);
-            $id("btnDashManageCenters")?.classList.toggle("hidden", !isAdminOrDeptHead());
+            $id("btnDashManageCenters")?.classList.toggle("hidden", !isPersonnelAdmin());
             $id("btnOpenAuditHistory")?.classList.toggle("hidden", !canCurrentUserViewHistory());
-            $id("btnAdminManageTeachers")?.classList.toggle("hidden", !isStaffElevated());
+            $id("btnAdminManageTeachers")?.classList.toggle("hidden", !canManagePersonnel());
             $id("btnAdminSystemConfig")?.classList.toggle("hidden", !isAdmin);
             $id("adminClassControlBtns")?.classList.toggle("hidden", !isStaffElevated());
+            document.querySelector('[onclick="saveClassAndCenterInfo()"]')?.classList.toggle("hidden", !canManagePersonnel());
 
             $id("foreignTeacherModeBanner")?.classList.toggle("hidden", !isForeign);
             $id("vnTeacherBasicInfoSection")?.classList.toggle("hidden", isForeign);
@@ -5500,6 +5648,7 @@
                     `<option value="${cn.replace(/"/g, "&quot;")}">${cn}</option>`
                 ).join("");
                 cfgCenterSel.value = curCenter;
+                cfgCenterSel.disabled = !isPersonnelAdmin();
             }
 
             $id("staffStudentCount").textContent = `${currentClass.students.length} ${isForeignTeacher() ? "students" : "học sinh"}`;
@@ -6389,6 +6538,7 @@
         };
 
         window.saveClassAndCenterInfo = async function() {
+            if (!canManagePersonnel() || !getAccessibleClasses().some(c=>c.id===activeStaffClassId)) return;
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
             if (_fLock) {
                 showToast(`🔒 ${_fLock.holderName} đang sửa lớp này. Vui lòng đợi ${_fLock.remainText}!`, "⚠️");
@@ -6409,6 +6559,8 @@
                 return;
             }
 
+            if (!canManagePersonnel() || !getAccessibleClasses().some(c=>c.id===currentClass.id) ||
+                (!isPersonnelAdmin() && newCenter !== currentClass.centerName)) return;
             const snapBefore = createCoreSnapshot(coreState);
             currentClass.name = newName;
             currentClass.curriculum = newCurr || newName;
@@ -6941,21 +7093,14 @@
             const allTeachers = [...(coreState.teachers || [])].sort((a, b) =>
                 String(a.name || "").localeCompare(String(b.name || ""), "vi", { numeric: true, sensitivity: "base" })
             );
-            if (currentSessionRole === "admin") return allTeachers;
-
-            const allowedCenters = getAccessibleCentersForCurrentUser();
-            if (allowedCenters.length === 0) {
-                return allTeachers.filter(t => t.id === loggedInTeacherId);
-            }
-            return allTeachers.filter(t =>
-                t.id === loggedInTeacherId ||
-                allowedCenters.some(cn => doesTeacherBelongToCenter(t, cn))
-            );
+            if (isPersonnelAdmin()) return allTeachers;
+            return allTeachers.filter(t => inPersonnelScope(t));
         }
 
         window.openTeacherManagerView = async function() {
-            if (!isStaffElevated()) return;
+            if (!canManagePersonnel()) return;
             await flushPendingAutoSaveAndCommitHistory();
+            if (!canManagePersonnel()) return;
             coreState = ensureValidCoreState(coreState);
 
             if (!$id("staffDashboardView")?.classList.contains("hidden")) {
@@ -6986,7 +7131,16 @@
             }
 
             // Mặc định mở ra ở trạng thái CHƯA chọn Trung tâm -> hiện toàn bộ danh sách nick A-Z bên dưới!
-            tmSelectedCenterName = "";
+            tmSelectedCenterName = managedCenter();
+            const admin = isPersonnelAdmin();
+            $id("tmAccessibleCentersCount").parentElement.classList.toggle("hidden", !admin);
+            $id("tmFixedCenter").classList.toggle("hidden",admin);
+            $id("tmFixedCenter").textContent = admin ? "" : "Trung tâm quản lý: " + tmSelectedCenterName;
+            $id("tmCenterSearchDropdown").replaceChildren();
+            $id("tmCenterSearchDropdown").classList.add("hidden");
+            $id("deptHeadRoleOptionLabel").classList.toggle("hidden", !admin);
+            const headOption = $id("newTeacherRoleSelect").querySelector('[value="dept_head"]');
+            headOption.hidden = headOption.disabled = !admin;
             renderTmCenterSelectorState();
             renderAdminTeachersModal();
 
@@ -7015,6 +7169,12 @@
             const selectedChip = $id("tmSelectedCenterChip");
             const listHeading = $id("tmTeachersListHeading");
 
+            if (!isPersonnelAdmin()) {
+                searchBox.classList.add("hidden");
+                selectedChip.classList.add("hidden");
+                listHeading.textContent = "Nhân sự trung tâm (A → Z)";
+                return;
+            }
             if (tmSelectedCenterName) {
                 searchBox?.classList.add("hidden");
                 selectedChip?.classList.remove("hidden");
@@ -7035,6 +7195,7 @@
         }
 
         window.openTmCenterSearchDropdown = function() {
+            if (!isPersonnelAdmin()) return;
             const dd = $id("tmCenterSearchDropdown");
             if (!dd) return;
             renderTmCenterSearchDropdown();
@@ -7042,6 +7203,7 @@
         };
 
         window.renderTmCenterSearchDropdown = function() {
+            if (!isPersonnelAdmin()) return;
             const dd = $id("tmCenterSearchDropdown");
             if (!dd) return;
             const allowedCenters = getAccessibleCentersForCurrentUser();
@@ -7070,6 +7232,7 @@
         };
 
         window.selectTmCenter = function(centerName) {
+            if (!isPersonnelAdmin()) return;
             tmSelectedCenterName = centerName;
             $id("tmCenterSearchDropdown")?.classList.add("hidden");
             teacherSearchKeyword = "";
@@ -7079,6 +7242,7 @@
         };
 
         window.switchBackToTmCenterSearch = function() {
+            if (!isPersonnelAdmin()) return;
             tmSelectedCenterName = "";
             renderTmCenterSelectorState();
             renderAdminTeachersModal();
@@ -7105,6 +7269,7 @@
         };
 
         window.onTeacherRoleRadioChange = function() {
+            if (!canManagePersonnel()) return;
             const selectedRadio = document.querySelector('input[name="teacherRoleRadio"]:checked');
             const val = selectedRadio ? selectedRadio.value : "teacher";
             const isForeign = val === "foreign_teacher";
@@ -7121,11 +7286,14 @@
         let modalTempAssignedClassIds = new Set();
 
         window.toggleModalAssignClassCheckbox = function(classId, isChecked) {
+            if (!canManagePersonnel()) return;
+            if (!isPersonnelAdmin() && !scopedClassIds(coreState,managedCenter()).has(classId)) return;
             if (isChecked) modalTempAssignedClassIds.add(classId);
             else modalTempAssignedClassIds.delete(classId);
         };
 
         window.toggleSelectAllFilteredAssignClasses = function(selectAll) {
+            if (!canManagePersonnel()) return;
             document.querySelectorAll(".admin-assign-class-cb").forEach(cb => {
                 cb.checked = selectAll;
                 toggleModalAssignClassCheckbox(cb.value, selectAll);
@@ -7133,14 +7301,17 @@
         };
 
         window.renderAssignClassesFilteredList = function() {
+            if (!canManagePersonnel()) return;
             const assignBox = $id("adminClassAssignCheckboxes");
             if (!assignBox) return;
 
             const allowedCentersSet = new Set(getAccessibleCentersForCurrentUser());
-            const centerFilter = $id("assignClassCenterFilter")?.value || "ALL";
+            const scopedIds = isPersonnelAdmin() ? null : scopedClassIds(coreState,managedCenter());
+            const centerFilter = scopedIds ? managedCenter() : $id("assignClassCenterFilter")?.value || "ALL";
             const kw = removeAccents($id("assignClassSearchInput")?.value || "");
 
             const filteredCenterClasses = sortClassesAZ(coreState.classes || []).filter(c => {
+                if (scopedIds && !scopedIds.has(c.id)) return false;
                 const cCenter = (c.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
                 if (!allowedCentersSet.has(cCenter)) return false;
                 if (centerFilter !== "ALL" && cCenter !== centerFilter) return false;
@@ -7173,7 +7344,7 @@
                 return `
                     <label class="flex items-start gap-2.5 p-2.5 rounded-xl ${checked ? "bg-sky-50 border-sky-400" : "bg-slate-50 border-slate-200"} hover:bg-sky-50 border cursor-pointer">
                         <input type="checkbox" value="${c.id}" ${checked ? "checked" : ""}
-                            onchange="toggleModalAssignClassCheckbox('${c.id}', this.checked)"
+                            onchange="toggleModalAssignClassCheckbox(this.value, this.checked)"
                             class="mt-0.5 w-4 h-4 rounded text-sky-600 admin-assign-class-cb">
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${c.name}</div>
@@ -7185,6 +7356,12 @@
         };
 
         function renderAdminTeachersModal() {
+            if (!canManagePersonnel() || (!isPersonnelAdmin() && managedCenter() !== tmSelectedCenterName)) {
+                $id("teacherManagerView").classList.add("hidden");
+                $id("adminTeachersList").replaceChildren();
+                adminEditingTeacherId = "";
+                return;
+            }
             coreState = ensureValidCoreState(coreState);
             const listEl = $id("adminTeachersList");
             const totalBadge = $id("adminTeacherTotalBadge");
@@ -7241,16 +7418,16 @@
                             <div class="flex items-center justify-between gap-2">
                                 <button type="button" onclick="selectAdminEditingTeacher('${t.id}')" class="text-left flex-1 min-w-0 space-y-1">
                                     <div class="flex flex-wrap items-center gap-1.5">
-                                        <span class="text-sm font-black truncate">${t.name} ${genderBadge}</span>
+                                        <span class="text-sm font-black truncate">${personnelText(t.name)} ${genderBadge}</span>
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${badgeCls}">
                                             ${badgeText}
                                         </span>
                                     </div>
                                     <div class="text-[11px] font-semibold truncate ${isSelected ? "text-purple-100" : "text-slate-600"}">
-                                        ${scopeText}
+                                        ${personnelText(scopeText)}
                                     </div>
                                 </button>
-                                ${isAdminOrDeptHead() && t.id !== loggedInTeacherId ? `
+                                ${isPersonnelAdmin() && t.id !== loggedInTeacherId ? `
                                     <button type="button" onclick="quickDeleteTeacherById('${t.id}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 ${
                                         isSelected ? "bg-rose-500 text-white" : "bg-rose-50 hover:bg-rose-100 text-rose-600"
                                     }" title="Xóa giáo viên">
@@ -7282,27 +7459,28 @@
             if ($id("editTeacherGender")) {
                 $id("editTeacherGender").value = targetTeacher.gender || "male";
             }
-            const isAdmin = currentSessionRole === "admin";
-            const isTargetDeptHead = targetTeacher.role === "dept_head";
-
-            const canDeleteStaff = isAdminOrDeptHead() && targetTeacher.id !== loggedInTeacherId && !(currentSessionRole === "dept_head" && isTargetDeptHead);
+            const isAdmin = isPersonnelAdmin();
+            personnelBaseline = staffVersion(targetTeacher);
+            const locked = !isAdmin && sharedAccount(targetTeacher);
+            for (const id of ["editTeacherName","editTeacherDob","editTeacherGender","chkCanViewHistory","chkCanDeleteStudents"])
+                $id(id).disabled = locked || (!isAdmin && id.startsWith("chk"));
+            const canDeleteStaff = isAdmin && targetTeacher.id !== loggedInTeacherId;
             $id("btnDeleteTeacherInEditor")?.classList.toggle("hidden", !canDeleteStaff);
             $id("teacherCannotDeleteStaffHint")?.classList.toggle("hidden", canDeleteStaff);
 
             // Quyền khôi phục MK về ngày sinh:
-            // - Nick quản trị / trưởng phòng (dept_head): CHỈ Admin mới được khôi phục về ngày sinh
-            // - Nick giáo viên thường / GV nước ngoài: Admin & Quản trị / Trưởng phòng đều có thể khôi phục về ngày sinh
-            const canResetDobPass = isAdmin || (currentSessionRole === "dept_head" && !isTargetDeptHead);
+            const canResetDobPass = isAdmin;
             $id("btnResetTeacherPassToDob")?.classList.toggle("hidden", !canResetDobPass);
             if ($id("passwordResetRuleHint")) {
                 $id("passwordResetRuleHint").textContent = canResetDobPass
                     ? "Mật khẩu cá nhân được mã hóa bảo mật (không ai xem được). Bấm nút bên phải để đặt lại về ngày sinh mặc định."
-                    : "🔒 Riêng tài khoản Quản trị / Trưởng phòng chỉ Admin mới có quyền khôi phục mật khẩu về ngày sinh.";
+                    : "🔒 Chỉ Admin được đặt lại mật khẩu. Hồ sơ dùng chung chỉ cho phép phân lớp tại trung tâm này.";
             }
 
             const roleVal = ["dept_head", "foreign_teacher", "independent_teacher"].includes(targetTeacher.role) ? targetTeacher.role : "teacher";
             document.querySelectorAll('input[name="teacherRoleRadio"]').forEach(r => {
                 r.checked = (r.value === roleVal);
+                r.disabled = locked || (!isAdmin && r.value==="dept_head");
             });
             $id("chkCanViewHistory").checked = !!targetTeacher.canViewHistory;
             if ($id("chkCanDeleteStudents")) {
@@ -7314,7 +7492,7 @@
             const assignedCenterSet = new Set(targetTeacher.assignedCenters || []);
             const allowedCentersList = getAccessibleCentersForCurrentUser();
             if (centersBox) {
-                centersBox.innerHTML = allowedCentersList.map(cn => {
+                centersBox.innerHTML = !isAdmin ? "" : allowedCentersList.map(cn => {
                     const clsCount = (coreState.classes || []).filter(c => (c.centerName || coreState.centerName) === cn).length;
                     return `
                         <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white hover:bg-teal-50 border border-teal-200 cursor-pointer min-h-[46px]">
@@ -7329,31 +7507,31 @@
                         </label>
                     `;
                 }).join("");
+                if (!isAdmin) centersBox.textContent = "Trung tâm " + managedCenter();
             }
 
-            modalTempAssignedClassIds = new Set(targetTeacher.assignedClassIds || []);
+            const localIds = scopedClassIds(coreState,managedCenter());
+            modalTempAssignedClassIds = new Set((targetTeacher.assignedClassIds||[]).filter(id=>isAdmin || localIds.has(id)));
             const centerFilterSel = $id("assignClassCenterFilter");
-            if (centerFilterSel) {
+            if (centerFilterSel && isAdmin) {
                 centerFilterSel.innerHTML = `<option value="ALL">🏢 Tất cả Trung tâm & lớp riêng</option>` +
                     allowedCentersList.map(cn => `<option value="${cn.replace(/"/g, "&quot;")}">🏢 ${cn}</option>`).join("") +
                     (currentSessionRole === "admin" ? `<option value="DOJO_ONLY">⭐ Chỉ lớp tích điểm riêng</option>` : "");
                 centerFilterSel.value = tmSelectedCenterName || "ALL";
             }
+            if (!isAdmin) centerFilterSel.replaceChildren();
+            centerFilterSel.classList.toggle("hidden",!isAdmin);
+            $id("assignFixedCenter").classList.toggle("hidden",isAdmin);
+            $id("assignFixedCenter").textContent = isAdmin ? "" : "Trung tâm " + managedCenter();
             if ($id("assignClassSearchInput")) $id("assignClassSearchInput").value = "";
             renderAssignClassesFilteredList();
             onTeacherRoleRadioChange();
         }
 
         window.resetSelectedTeacherPasswordToDob = function() {
+            if (!isPersonnelAdmin()) return;
             const teacher = coreState.teachers.find(t => t.id === adminEditingTeacherId);
             if (!teacher) return;
-
-            const isAdmin = currentSessionRole === "admin";
-            const isTargetDeptHead = teacher.role === "dept_head";
-            if (!isAdmin && !(currentSessionRole === "dept_head" && !isTargetDeptHead)) {
-                showToast("Chỉ Admin mới có quyền khôi phục mật khẩu cho tài khoản Quản trị / Trưởng phòng!", "🔒");
-                return;
-            }
 
             const dobVal = ($id("editTeacherDob")?.value || teacher.dob || "").trim();
             if (!dobVal) {
@@ -7366,6 +7544,7 @@
                 `Đặt lại mật khẩu đăng nhập của "${teacher.name}" về ngày sinh mặc định (${dobVal})? Sau khi đăng nhập, giáo viên có thể tự đổi lại mật khẩu riêng.`,
                 async () => {
                     try {
+                        if (!isPersonnelAdmin()) return;
                         await updateAccountFieldsSafely(teacher.id, {dob:dobVal,password:await sha256Hex(normalizeDateDigits(dobVal)||dobVal)}, teacher.password, `Khôi phục mật khẩu của "${teacher.name}"`);
                         showToast("Đã đặt lại mật khẩu tài khoản; không thay đổi danh sách lớp!", "✅");
                     } catch(e) { showToast("Không thể đặt lại mật khẩu; dữ liệu chưa được cập nhật.", "⚠️"); console.error(e); }
@@ -7375,19 +7554,23 @@
         };
 
         window.selectAdminEditingTeacher = function(teacherId) {
+            if (!canManagePersonnel()) return;
+            if (!getAccessibleTeachersListAZ().some(t=>t.id===teacherId)) return;
             adminEditingTeacherId = teacherId;
             renderAdminTeachersModal();
         };
 
         window.adminCreateNewTeacher = async function() {
             if (!requireCompleteMain()) return;
-            if (!isStaffElevated()) return;
+            if (!canManagePersonnel()) return;
             const name = $id("newTeacherNameInput")?.value.trim();
             const dob = $id("newTeacherDobInput")?.value.trim();
             const rawRole = $id("newTeacherRoleSelect")?.value;
+            const login = personnelLogin;
+            if (!isPersonnelAdmin() && (!staffRoles.includes(rawRole) || tmSelectedCenterName !== managedCenter())) return;
             const initRole = ["dept_head", "foreign_teacher", "independent_teacher"].includes(rawRole) ? rawRole : "teacher";
 
-            if (!name) {
+            if (!name || /[<>]/.test(name)) {
                 showToast("Vui lòng nhập họ tên Giáo viên!", "⚠️");
                 return;
             }
@@ -7397,10 +7580,10 @@
             }
 
             const allowedCenters = getAccessibleCentersForCurrentUser();
-            const targetCenter = tmSelectedCenterName || allowedCenters[0] || coreState.centerName;
+            const targetCenter = isPersonnelAdmin() ? (tmSelectedCenterName || allowedCenters[0] || coreState.centerName) : managedCenter();
 
             coreState = ensureValidCoreState(coreState);
-            const snapBefore = createCoreSnapshot(coreState);
+
             const newTeacher = {
                 id: "teacher-" + Date.now(),
                 name: name,
@@ -7414,37 +7597,29 @@
                 gender: $id("newTeacherGenderSelect")?.value === "female" ? "female" : "male"
             };
 
-            coreState.teachers.push(newTeacher);
-            markTeacherRecentlySaved(newTeacher.id);
+            if (login !== personnelLogin || !await commitPersonnel(newTeacher,true,"Tạo tài khoản nhân sự: "+name)) return;
             tmSelectedCenterName = targetCenter;
             adminEditingTeacherId = newTeacher.id;
             if ($id("newTeacherNameInput")) $id("newTeacherNameInput").value = "";
             if ($id("newTeacherDobInput")) $id("newTeacherDobInput").value = "";
             if ($id("newTeacherRoleSelect")) $id("newTeacherRoleSelect").value = "teacher";
 
-            const roleLabel = initRole === "dept_head" ? "Quản trị / Trưởng phòng" : (initRole === "foreign_teacher" ? "Giáo viên nước ngoài" : "Giáo viên Việt Nam");
-            const logged = recordAuditLog(`Tạo tài khoản nhân sự mới "${name}" (${roleLabel}) tại "${targetCenter}"`, snapBefore);
             renderTmCenterSelectorState();
             renderAdminTeachersModal();
-            await persistAllSegments(true, `Đã tạo tài khoản "${name}" (${roleLabel})!`, { syncMain: true, syncAudit: logged, syncRestore: false });
         };
 
         window.adminSaveTeacherAssignments = async function() {
             if (!requireCompleteMain()) return;
-            if (!isStaffElevated()) return;
-            const teacher = coreState.teachers.find(t => t.id === adminEditingTeacherId);
-            if (!teacher) return;
-
-            if (currentSessionRole !== "admin" && teacher.role === "dept_head" && teacher.id !== loggedInTeacherId) {
-                showToast("Bạn không thể chỉnh sửa tài khoản của Quản trị / Trưởng phòng khác!", "🔒");
-                return;
-            }
+            if (!canManagePersonnel()) return;
+            const original = getAccessibleTeachersListAZ().find(t => t.id === adminEditingTeacherId);
+            if (!original || staffVersion(original)!==personnelBaseline) return;
+            const teacher = {...original};
 
             const name = $id("editTeacherName")?.value.trim();
             const dob = $id("editTeacherDob")?.value.trim();
             const gender = $id("editTeacherGender")?.value === "female" ? "female" : "male";
-            if (!name) {
-                showToast("Tên giáo viên không được để trống!", "⚠️");
+            if (!name || /[<>]/.test(name)) {
+                showToast("Vui lòng nhập tên giáo viên hợp lệ!", "⚠️");
                 return;
             }
 
@@ -7461,11 +7636,15 @@
                 finalCenters.add(tmSelectedCenterName);
             }
 
-            const snapBefore = createCoreSnapshot(coreState);
+            if (!isPersonnelAdmin()) {
+                if (!staffRoles.includes(newRole) || tmSelectedCenterName !== managedCenter() || checkedCentersFromCb.length ||
+                    canViewHist !== !!original.canViewHistory || canDelSt !== !!original.canDeleteStudents ||
+                    checkedClasses.some(id=>!scopedClassIds(coreState,managedCenter()).has(id))) return;
+            }
             teacher.name = name;
             teacher.dob = dob;
             teacher.gender = gender;
-            console.log("Đã lưu giới tính:", teacher.name, teacher.gender);
+
             teacher.role = newRole;
             teacher.canViewHistory = canViewHist;
             teacher.canDeleteStudents = canDelSt;
@@ -7478,22 +7657,18 @@
                 : checkedClasses;
             teacher.assignedCenters = Array.from(finalCenters);
 
-            markTeacherRecentlySaved(teacher.id);
-            const roleText = newRole === "dept_head" ? "Quản trị / Trưởng phòng" : (newRole === "foreign_teacher" ? "Giáo viên nước ngoài" : (newRole === "independent_teacher" ? "Giáo viên tự do" : "Giáo viên Việt Nam"));
-            const logged = recordAuditLog(`Cập nhật phân quyền (${roleText}) cho "${name}"`, snapBefore);
-            renderAdminTeachersModal();
-            await persistAllSegments(true, `Đã lưu thông tin & phân quyền (${roleText}) cho ${name}!`, { syncMain: true, syncAudit: logged, syncRestore: false });
-            renderAdminTeachersModal();
+            await commitPersonnel(teacher,false,"Cập nhật phân quyền: "+name);
         };
 
         window.quickDeleteTeacherById = function(teacherId) {
+            if (!isPersonnelAdmin()) return;
             adminEditingTeacherId = teacherId;
             adminDeleteSelectedTeacher();
         };
 
         window.adminDeleteSelectedTeacher = function() {
             if (!requireCompleteMain()) return;
-            if (!isAdminOrDeptHead()) {
+            if (!isPersonnelAdmin()) {
                 showToast("Bạn không có quyền xóa tài khoản giáo viên khác!", "🔒");
                 return;
             }
@@ -7504,22 +7679,13 @@
                 showToast("Bạn không thể tự xóa tài khoản đang đăng nhập!", "⚠️");
                 return;
             }
-            if (currentSessionRole === "dept_head" && teacher.role === "dept_head") {
-                showToast("Trưởng phòng không có quyền xóa Quản trị / Trưởng phòng khác!", "🔒");
-                return;
-            }
 
             openConfirmModal(
                 "Xóa tài khoản Giáo viên?",
                 `Bạn có chắc chắn muốn xóa tài khoản "${teacher.name}" khỏi hệ thống không?`,
                 async () => {
-                    const snapBefore = createCoreSnapshot(coreState);
-                    deletedTeacherIds.add(teacher.id);
-                    coreState.teachers = coreState.teachers.filter(t => t.id !== teacher.id);
-                    adminEditingTeacherId = "";
-                    const logged = recordAuditLog(`Xóa tài khoản nhân sự "${teacher.name}"`, snapBefore);
-                    renderAdminTeachersModal();
-                    await persistAllSegments(true, `Đã xóa giáo viên ${teacher.name}.`, { syncMain: true, syncAudit: logged, syncRestore: false });
+                    if (!isPersonnelAdmin()) return;
+                    await commitPersonnel(teacher,false,"Xóa tài khoản nhân sự: "+teacher.name,true);
                 }
             );
         };
@@ -7553,6 +7719,7 @@
         window.confirmCreateClass = async function() {
             if (!isStaffElevated()) return;
             const selectedCenter = ($id("newClassCenterSelect")?.value || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
+            if (currentSessionRole==="dept_head" && (!managedCenter() || selectedCenter!==managedCenter())) return;
             const name = $id("newClassName")?.value.trim();
             const curriculum = $id("newClassCurriculum")?.value.trim();
             const term = $id("newClassTerm")?.value.trim();
@@ -7575,16 +7742,6 @@
             if (!coreState.centers.includes(selectedCenter)) coreState.centers.push(selectedCenter);
             coreState.classes.push(newClass);
 
-            if (currentSessionRole === "teacher" && loggedInTeacherId) {
-                const creatorTeacher = (coreState.teachers || []).find(t => t.id === loggedInTeacherId);
-                if (creatorTeacher) {
-                    if (!Array.isArray(creatorTeacher.assignedClassIds)) creatorTeacher.assignedClassIds = [];
-                    if (!creatorTeacher.assignedClassIds.includes(newClass.id)) {
-                        creatorTeacher.assignedClassIds.push(newClass.id);
-                    }
-                }
-            }
-
             activeStaffCenterFilter = selectedCenter;
             activeStaffClassId = newClass.id;
             activeStaffStudentId = "";
@@ -7604,11 +7761,13 @@
             }
             const currentClass = coreState.classes.find(c => c.id === activeStaffClassId);
             if (!currentClass) return;
+            if (!getAccessibleClasses().some(c=>c.id===currentClass.id)) return;
 
             openConfirmModal(
                 "Xóa lớp học?",
                 `Bạn có chắc chắn muốn xóa toàn bộ lớp "${currentClass.name}" cùng dữ liệu học sinh bên trong?`,
                 async () => {
+                    if (!isStaffElevated() || !getAccessibleClasses().some(c=>c.id===currentClass.id)) return;
                     clearTimeout(autoSaveDebounceTimer);
                     clearTimeout(autoSaveAuditIdleTimer);
                     hasUnsavedAutoChanges = false;
@@ -7621,7 +7780,7 @@
                     coreState.teachers.forEach(t => {
                         t.assignedClassIds = (t.assignedClassIds || []).filter(cid => cid !== currentClass.id);
                     });
-                    activeStaffClassId = coreState.classes[0].id;
+                    activeStaffClassId = getAccessibleClasses()[0]?.id || "";
                     activeStaffStudentId = "";
                     const logged = recordAuditLog(`Xóa lớp học "${deletedClassName}"`, snapBefore);
                     renderStaffDashboard();
@@ -10201,13 +10360,13 @@
             // Chỉ khôi phục trạng thái của giáo viên còn tồn tại trong dữ liệu đã tải.
             // Không dùng sessionStorage làm căn cứ cấp quyền Firebase.
             if (remembered.role === "admin" && !remembered.teacherId) {
-                currentSessionRole = "admin";
-                loggedInTeacherId = null;
+                clearTabStaffSession(); return;
             } else {
                 const teacher = (coreState.teachers || []).find(t => t.id === remembered.teacherId);
                 if (!teacher) { clearTabStaffSession(); return; }
                 const role = ["dept_head", "foreign_teacher", "independent_teacher"].includes(teacher.role)
                     ? teacher.role : "teacher";
+                if (role==="dept_head") { clearTabStaffSession(); return; }
                 currentSessionRole = role;
                 loggedInTeacherId = teacher.id;
             }
@@ -10238,7 +10397,7 @@
                         renderStaffDashboard();
                     }
                 }
-            } else if (remembered.view === "teacherManagerView" && isStaffElevated()) {
+            } else if (remembered.view === "teacherManagerView" && canManagePersonnel()) {
                 openStaffModeChoiceScreen();
                 await openTeacherManagerView();
             } else {
