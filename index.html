@@ -7657,5 +7657,2009 @@
             { image: "assets/ky-lan.png", smallImage: "assets/ky-lan-nho.png", label: "Kỳ lân", enLabel: "Unicorn" },
             { image: "assets/meo-tim.png", smallImage: "assets/meo-tim-nho.png", label: "Mèo tím", enLabel: "Purple Cat" },
             { image: "assets/ca-map.png", smallImage: "assets/ca-map-nho.png", label: "Cá mập xanh", enLabel: "Blue Shark" },
-            { image: "assets/su-tu.png", smallImage: "assets/su-tu-nho.png", label: "Sư tử", enLabel: "Lion" }
-];
+            { image: "assets/su-tu.png", smallImage: "assets/su-tu-nho.png", label: "Sư tử", enLabel: "Lion" },
+            { image: "assets/huou-xanh.png", smallImage: "assets/huou-xanh-nho.png", label: "Hươu xanh", enLabel: "Blue Deer" },
+            { image: "assets/gau-truc.png", smallImage: "assets/gau-truc-nho.png", label: "Gấu trúc", enLabel: "Panda" },
+            { image: "assets/rong-tim.png", smallImage: "assets/rong-tim-nho.png", label: "Rồng tím", enLabel: "Purple Dragon" },
+            { image: "assets/chim-canh-cut.png", smallImage: "assets/chim-canh-cut-nho.png", label: "Chim cánh cụt", enLabel: "Penguin" },
+            { image: "assets/dau-tay.png", smallImage: "assets/dau-tay-nho.png", label: "Quái vật dâu tây", enLabel: "Strawberry Monster" }
+        ];
+
+        function getTodayIsoKey() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, "0");
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        function getTodayDisplayVi() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, "0");
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+        }
+
+        function extractShortCallName(fullName) {
+            const cleaned = String(fullName || "").trim().replace(/\s+/g, " ");
+            if (!cleaned) return "Học sinh";
+            const parts = cleaned.split(" ");
+            return parts[parts.length - 1];
+        }
+
+        function pickRandomCreatureIdx(existingList = []) {
+            const total = DOJO_MONSTER_CREATURES.length;
+            const usedCounts = new Array(total).fill(0);
+            existingList.forEach(s => {
+                if (typeof s.creatureIdx === "number" && s.creatureIdx >= 0) {
+                    usedCounts[s.creatureIdx % total]++;
+                }
+            });
+            const minUsed = Math.min(...usedCounts);
+            const candidates = [];
+            for (let i = 0; i < total; i++) {
+                if (usedCounts[i] === minUsed) candidates.push(i);
+            }
+            return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+
+        window.shuffleDojoClassMonsters = function() {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData || !Array.isArray(dojoData.students) || dojoData.students.length === 0) {
+                showToast(currentAppLang === "en" ? "No students in this class yet!" : "Lớp chưa có học sinh để xáo quái!", "⚠️");
+                return;
+            }
+            // Xáo ngẫu nhiên toàn bộ danh sách quái cho cả lớp (hạn chế trùng lặp tối đa)
+            const assignedTemp = [];
+            const shuffledOrder = [...dojoData.students].sort(() => Math.random() - 0.5);
+            shuffledOrder.forEach(st => {
+                const picked = pickRandomCreatureIdx(assignedTemp);
+                st.creatureIdx = picked;
+                assignedTemp.push({ creatureIdx: picked });
+            });
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+            showToast(currentAppLang === "en" ? "🎲 Randomly shuffled monsters for the whole class!" : "🎲 Đã xáo quái ngẫu nhiên cho cả lớp!", "🎲");
+        };
+
+        function assignUniqueDisplayNames(studentList) {
+            const counts = {};
+            studentList.forEach(st => {
+                const base = (st.baseShortName || extractShortCallName(st.fullName || st.name)).trim();
+                st.baseShortName = base;
+                counts[base.toLowerCase()] = (counts[base.toLowerCase()] || 0) + 1;
+            });
+
+            const seen = {};
+            studentList.forEach(st => {
+                const key = st.baseShortName.toLowerCase();
+                if (counts[key] > 1) {
+                    seen[key] = (seen[key] || 0) + 1;
+                    st.shortName = `${st.baseShortName} (${seen[key]})`;
+                } else {
+                    st.shortName = st.baseShortName;
+                }
+            });
+        }
+
+        function resolveStudentEnglishName(classId, st) {
+            if (st.englishName && String(st.englishName).trim()) return String(st.englishName).trim();
+            const cls = (coreState.classes || []).find(c => c.id === classId);
+            const mainSt = (cls?.students || []).find(item => item.id === st.id);
+            return (mainSt?.englishName || "").trim();
+        }
+
+        function getOrInitDojoClassData(classId) {
+            if (!classId) return null;
+            if (!dojoStoreByClass[classId]) {
+                try {
+                    const raw = localStorage.getItem(DOJO_LOCAL_PREFIX + classId);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.students)) {
+                            dojoStoreByClass[classId] = {
+                                ...parsed,
+                                hatchThreshold: Math.max(1, parseInt(parsed.hatchThreshold, 10) || 10),
+                                adultThreshold: Math.max((parseInt(parsed.hatchThreshold, 10) || 10) + 1, parseInt(parsed.adultThreshold, 10) || (parseInt(parsed.hatchThreshold, 10) || 10) * 2),
+                                students: parsed.students,
+                                attendance: parsed.attendance || {}
+                            };
+                            const pending=localStorage.getItem(DOJO_PENDING_PREFIX+classId);
+                            if(pending) {const marker=JSON.parse(pending);dojoDirtyClassIds.add(classId);if(marker.hasBase) dojoCloudBase.set(classId,marker.base);}
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (!dojoStoreByClass[classId]) {
+                const cls = (coreState.classes || []).find(c => c.id === classId);
+                const seededStudents = [];
+                (cls?.students || []).forEach((s, idx) => {
+                    seededStudents.push({
+                        id: s.id || ("dojo-st-" + Date.now() + "-" + idx),
+                        fullName: s.name || ("Học sinh " + (idx + 1)),
+                        englishName: s.englishName || "",
+                        baseShortName: extractShortCallName(s.name || ("HS " + (idx + 1))),
+                        shortName: extractShortCallName(s.name || ("HS " + (idx + 1))),
+                        points: 0,
+                        creatureIdx: pickRandomCreatureIdx(seededStudents)
+                    });
+                });
+                assignUniqueDisplayNames(seededStudents);
+                dojoStoreByClass[classId] = {
+                    hatchThreshold: 10,
+                    adultThreshold: 20,
+                    students: seededStudents,
+                    attendance: {}
+                };
+            }
+
+            const data = dojoStoreByClass[classId];
+            if (!data.attendance) data.attendance = {};
+            if (!Array.isArray(data.students)) data.students = [];
+            data.hatchThreshold = Math.max(1, parseInt(data.hatchThreshold, 10) || 10);
+            data.adultThreshold = Math.max(data.hatchThreshold + 1, parseInt(data.adultThreshold, 10) || data.hatchThreshold * 2);
+            return data;
+        }
+
+        function saveDojoClassLocal(classId) {
+            const data = dojoStoreByClass[classId];
+            if (!data) return;
+            try {
+                localStorage.setItem(DOJO_LOCAL_PREFIX + classId, JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        function scheduleDojoClassSave(classId) {
+            if (!classId) return;
+            saveDojoClassLocal(classId);
+            dojoDirtyClassIds.add(classId);
+            try { localStorage.setItem(DOJO_PENDING_PREFIX+classId,JSON.stringify({hasBase:dojoCloudBase.has(classId),base:dojoCloudBase.get(classId)})); } catch(e) {}
+
+            const badge = $id("dojoSyncStatusBadge");
+            if (badge) badge.textContent = "⏳ Đang lưu điểm lớp...";
+
+            clearTimeout(dojoSaveTimersByClass[classId]);
+            dojoSaveTimersByClass[classId] = setTimeout(() => {
+                pushDojoClassToFirebase(classId);
+            }, 900);
+        }
+
+        async function pushDojoClassToFirebase(classId) {
+            clearTimeout(dojoSaveTimersByClass[classId]);
+            if (dojoWrites.has(classId)) { await dojoWrites.get(classId); if (!dojoDirtyClassIds.has(classId)) return true; }
+            const data = dojoStoreByClass[classId];
+            if (!data || !db || !isInitialCloudSyncDone || !dojoCloudBase.has(classId)) {
+                if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = "⚠️ Chưa xác minh dữ liệu lớp trên máy chủ; chưa ghi";
+                return false;
+            }
+            const payload = JSON.stringify(data), base = dojoCloudBase.get(classId);
+            const job = (async()=>{
+                try {
+                    await runTransaction(db, async tx=>{
+                        const ref = doc(db,COLLECTION_NAME,`dojo_class_${classId}`), snap = await tx.get(ref);
+                        const actual = snap.exists() ? snap.data().payload : null;
+                        if (actual !== base) throw new Error("DOJO_CONFLICT");
+                        const meta = (coreState.dojoOnlyClasses||[]).find(c=>c.id===classId);
+                        tx.set(ref,{payload,updatedAt:new Date().toISOString(),...(!snap.exists()&&meta?{classMeta:meta}:{})},{merge:true});
+                    });
+                    dojoCloudBase.set(classId,payload);
+                    if (JSON.stringify(dojoStoreByClass[classId])===payload) {
+                        dojoDirtyClassIds.delete(classId);
+                        try {localStorage.removeItem(DOJO_PENDING_PREFIX+classId);}catch(e){}
+                    } else {
+                        dojoDirtyClassIds.add(classId);
+                        try {localStorage.setItem(DOJO_PENDING_PREFIX+classId,JSON.stringify({hasBase:true,base:payload}));}catch(e){}
+                    }
+                    if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = `☁️ Đã lưu độc lập lúc ${formatTimeOnly(new Date())}`;
+                    return true;
+                } catch(err) {
+                    dojoDirtyClassIds.add(classId); saveDojoClassLocal(classId);
+                    if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = "⚠️ Chưa lưu lên mây; có thể xung đột dữ liệu";
+                    console.error(err); return false;
+                }
+            })();
+            dojoWrites.set(classId,job);
+            try { return await job; } finally { dojoWrites.delete(classId); }
+        }
+
+        function flushDojoSyncIfPending() {
+            return Promise.all(Array.from(dojoDirtyClassIds).map(cid => pushDojoClassToFirebase(cid)));
+        }
+
+
+        async function loadAndSubscribeDojoClassFromCloud(classId) {
+            if (!db || !classId) return;
+            if (activeDojoClassId===classId && $id("dojoActiveClassWorkspace")) $id("dojoActiveClassWorkspace").inert=true;
+            if (!dojoDirtyClassIds.has(classId)) dojoCloudBase.delete(classId);
+            if (typeof dojoUnsubscribeActiveClass === "function") {
+                try { dojoUnsubscribeActiveClass(); } catch (e) {}
+                dojoUnsubscribeActiveClass = null;
+            }
+            const classDojoRef = doc(db, COLLECTION_NAME, `dojo_class_${classId}`);
+            try {
+                const snap = await getDocFromServer(classDojoRef);
+                if (snap.exists() && snap.data()?.payload) {
+                    const parsed = JSON.parse(snap.data().payload);
+                    if (parsed && Array.isArray(parsed.students)) {
+                        if (dojoDirtyClassIds.has(classId)) {
+                            // A matching baseline may be retried; a conflict stays in local recovery storage.
+                            if (dojoCloudBase.has(classId) && dojoCloudBase.get(classId) === snap.data().payload) await pushDojoClassToFirebase(classId);
+                            else showToast("Lớp có thay đổi chưa đồng bộ và có thể xung đột. Tải bản cứu hộ trước khi tiếp tục.","⚠️");
+                            if (activeDojoClassId===classId && $id("dojoActiveClassWorkspace")) $id("dojoActiveClassWorkspace").inert=dojoDirtyClassIds.has(classId);
+                            if(dojoDirtyClassIds.has(classId)) return;
+                            // Read after successful retry; avoid installing the old snapshot.
+                            return loadAndSubscribeDojoClassFromCloud(classId);
+                        }
+                        dojoCloudBase.set(classId,snap.data().payload);
+                        dojoStoreByClass[classId] = {
+                            ...parsed,
+                            hatchThreshold: Math.max(1, parseInt(parsed.hatchThreshold, 10) || 10),
+                            adultThreshold: Math.max((parseInt(parsed.hatchThreshold, 10) || 10) + 1, parseInt(parsed.adultThreshold, 10) || (parseInt(parsed.hatchThreshold, 10) || 10) * 2),
+                            students: parsed.students,
+                            attendance: parsed.attendance || {}
+                        };
+                        saveDojoClassLocal(classId);
+                        renderDojoWorkspace();
+                    }
+                } else {
+                    if (dojoDirtyClassIds.has(classId)) {
+                        if(!snap.exists() && dojoCloudBase.has(classId) && dojoCloudBase.get(classId)===null && await pushDojoClassToFirebase(classId)) return loadAndSubscribeDojoClassFromCloud(classId);
+                        return;
+                    }
+                    dojoCloudBase.set(classId,null);
+                    // Do not create an empty replacement for a missing restored private class.
+                    if ((coreState.dojoOnlyClasses||[]).some(c=>c.id===classId)) { dojoCloudBase.delete(classId); showToast("Thiếu document lớp riêng; không tự tạo dữ liệu rỗng.","⚠️"); }
+                }
+            } catch (e) { console.error(e); showToast("Không đọc được dữ liệu lớp từ Firebase; chưa cho ghi.","⚠️"); }
+
+            if (activeDojoClassId !== classId) return;
+            if ($id("dojoActiveClassWorkspace")) $id("dojoActiveClassWorkspace").inert=!dojoCloudBase.has(classId);
+            dojoUnsubscribeActiveClass = onSnapshot(classDojoRef, (snap) => {
+                if (snap.metadata.fromCache || snap.metadata.hasPendingWrites || dojoDirtyClassIds.has(classId) || dojoWrites.has(classId)) return;
+                if (snap.exists() && snap.data()?.payload) {
+                    try {
+                        const incoming = JSON.parse(snap.data().payload);
+                        if (incoming && Array.isArray(incoming.students)) {
+                            dojoCloudBase.set(classId,snap.data().payload);
+                            dojoStoreByClass[classId] = {
+                                ...incoming,
+                                hatchThreshold: Math.max(1, parseInt(incoming.hatchThreshold, 10) || 10),
+                                adultThreshold: Math.max((parseInt(incoming.hatchThreshold, 10) || 10) + 1, parseInt(incoming.adultThreshold, 10) || (parseInt(incoming.hatchThreshold, 10) || 10) * 2),
+                                students: incoming.students,
+                                attendance: incoming.attendance || {}
+                            };
+                            saveDojoClassLocal(classId);
+                            if (!$id("dojoClassPointsView")?.classList.contains("hidden") && activeDojoClassId === classId) {
+                                if ($id("dojoActiveClassWorkspace")) $id("dojoActiveClassWorkspace").inert=false;
+                                renderDojoWorkspace();
+                            }
+                        }
+                    } catch (e) {}
+                }
+            });
+        }
+
+        // Tạo lớp tích điểm riêng (độc lập hoàn toàn với bảng nhập điểm)
+        window.openCreateDojoOnlyClassModal = function() {
+            if (!requireCompleteMain()) return;
+            if ($id("newDojoOnlyClassName")) $id("newDojoOnlyClassName").value = "";
+            if ($id("newDojoOnlyClassNote")) $id("newDojoOnlyClassNote").value = "";
+            $id("createDojoOnlyClassModal")?.classList.remove("hidden");
+            setTimeout(() => $id("newDojoOnlyClassName")?.focus(), 80);
+        };
+
+        window.closeCreateDojoOnlyClassModal = function() {
+            $id("createDojoOnlyClassModal")?.classList.add("hidden");
+        };
+
+        window.editCurrentDojoOnlyClass = async function() {
+            if (!requireCompleteMain()) return;
+            const id = activeDojoClassId;
+            const cls = (coreState.dojoOnlyClasses || []).find(c=>c.id===id);
+            if (!cls || !(currentSessionRole === "admin" || cls.ownerTeacherId === loggedInTeacherId)) return;
+            const name = window.prompt("Tên lớp tích điểm riêng:", cls.name);
+            if (name === null || !name.trim()) return;
+            // Names are rendered in existing HTML templates; disallow markup.
+            if (/[<>&]/.test(name) || name.trim().length > 100) { showToast("Tên lớp không hợp lệ (tối đa 100 ký tự, không dùng < > &).","⚠️"); return; }
+            const note = window.prompt("Ghi chú / giáo trình:", cls.curriculum || "Lớp tích điểm riêng");
+            if (note === null) return;
+            if (/[<>&]/.test(note) || note.length > 200) { showToast("Ghi chú không hợp lệ.","⚠️"); return; }
+            let owner = cls.ownerTeacherId;
+            if (currentSessionRole === "admin" && window.confirm("Có chuyển chủ sở hữu lớp này sang giáo viên khác không?")) {
+                const options = (coreState.teachers || []).map((t,i)=>`${i+1}. ${t.name}`).join("\n");
+                const v = window.prompt("Nhập 0 để chọn Admin hoặc số thứ tự giáo viên:\n0. Admin\n"+options, "0");
+                if (v === null) return;
+                const i = Number(v); if (!/^\d+$/.test(v.trim()) || !Number.isInteger(i) || i<0 || i>coreState.teachers.length) { showToast("Chủ sở hữu không hợp lệ.","⚠️"); return; }
+                owner = i===0 ? "admin" : coreState.teachers[i-1].id;
+            }
+            try {
+                if (!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
+                if (dojoDirtyClassIds.has(id)) { if (!(await pushDojoClassToFirebase(id))) throw new Error("DOJO_NOT_SAVED"); }
+                await mainSyncQueue;
+                const updated = await runTransaction(db, async tx=>{
+                    const m = await tx.get(mainDocRef);
+                    const ref = doc(db,COLLECTION_NAME,`dojo_class_${id}`), d = await tx.get(ref);
+                    if (!m.exists() || !d.exists()) throw new Error("CLASS_MISSING");
+                    const cloud = parseMainStrict(m.data().payload), row = cloud.dojoOnlyClasses.find(c=>c.id===id);
+                    if (!row || !(currentSessionRole === "admin" || row.ownerTeacherId === loggedInTeacherId)) throw new Error("NO_CLASS_ACCESS");
+                    if (owner !== "admin" && !cloud.teachers.some(t=>t.id===owner)) throw new Error("OWNER_MISSING");
+                    const payload = JSON.parse(d.data().payload);
+                    if (!Array.isArray(payload.students)) throw new Error("DOJO_INVALID");
+                    const before=createCoreSnapshot(cloud);
+                    Object.assign(row,{name:name.trim(),curriculum:note.trim()||"Lớp tích điểm riêng",ownerTeacherId:owner});
+                    const stamp = new Date().toISOString();
+                    tx.update(mainDocRef,{payload:JSON.stringify(cloud),updatedAt:stamp});
+                    // Metadata is independent of points, attendance and creature state.
+                    tx.update(ref,{classMeta:row});
+                    return {row,before};
+                });
+                const target = coreState.dojoOnlyClasses.find(c=>c.id===id); if(target) Object.assign(target,updated.row);
+                saveMainLocal(false); populateDojoCenterFilterSelect(); renderDojoHorizontalClasses();
+                if ($id("dojoExportClassInput")) { $id("dojoExportClassInput").value=updated.row.name; }
+                renderDojoWorkspace(); showToast("Đã lưu thông tin lớp; giữ nguyên điểm và ID!","✅");
+                if(recordAuditLog("Cập nhật thông tin lớp tích điểm riêng",updated.before)) {try{await syncAuditToCloud();}catch(e){console.warn(e);}}
+            } catch(e) { console.error(e); showToast("Không thể lưu tên lớp; kiểm tra Firebase và thử lại.","⚠️"); }
+        };
+
+        window.confirmCreateDojoOnlyClass = async function() {
+            if (!requireCompleteMain()) return;
+            const name = $id("newDojoOnlyClassName")?.value.trim();
+            const note = $id("newDojoOnlyClassNote")?.value.trim();
+            if (!name) {
+                showToast("Vui lòng nhập tên lớp tích điểm!", "⚠️");
+                return;
+            }
+            if (!Array.isArray(coreState.dojoOnlyClasses)) coreState.dojoOnlyClasses = [];
+            const newDojoCls = {
+                id: "dojo-only-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                name: name,
+                curriculum: note || "Lớp tích điểm riêng",
+                ownerTeacherId: currentSessionRole === "admin" ? "admin" : (loggedInTeacherId || "guest")
+            };
+            coreState.dojoOnlyClasses.push(newDojoCls);
+            newDojoOnlyClassIds.add(newDojoCls.id);
+            activeDojoCenterFilter = "ALL";
+            activeDojoClassId = newDojoCls.id;
+
+            closeCreateDojoOnlyClassModal();
+            populateDojoCenterFilterSelect();
+            renderDojoHorizontalClasses();
+            getOrInitDojoClassData(activeDojoClassId);
+            renderDojoWorkspace();
+
+            const saved = await persistAllSegments(false, "", { syncMain: true, syncAudit: false, syncRestore: false });
+            if (!saved) { showToast("Chưa tạo lớp trên Firebase. Không lưu dữ liệu lớp.", "⚠️"); return; }
+            dojoCloudBase.set(newDojoCls.id, null);
+            dojoDirtyClassIds.add(newDojoCls.id);saveDojoClassLocal(newDojoCls.id);
+            try{localStorage.setItem(DOJO_PENDING_PREFIX+newDojoCls.id,JSON.stringify({hasBase:true,base:null}));}catch(e){}
+            if (await pushDojoClassToFirebase(newDojoCls.id)) {
+                await loadAndSubscribeDojoClassFromCloud(newDojoCls.id);
+                showToast(`Đã tạo lớp tích điểm riêng "${name}"!`, "🥚");
+            }
+        };
+
+        window.confirmDeleteCurrentDojoOnlyClass = function() {
+            if (!requireCompleteMain()) return;
+            const allDojo = getAccessibleDojoClasses();
+            const cur = allDojo.find(c => c.id === activeDojoClassId);
+            if (!cur || !cur.isDojoOnly || !(currentSessionRole === "admin" || cur.ownerTeacherId === loggedInTeacherId)) return;
+
+            openConfirmModal(
+                "Xóa lớp tích điểm riêng?",
+                `Bạn có chắc muốn xóa lớp tích điểm riêng "${cur.name}" không?`,
+                async () => {
+                    deletedDojoOnlyClassIds.add(cur.id);
+                    coreState.dojoOnlyClasses = (coreState.dojoOnlyClasses || []).filter(dc => dc.id !== cur.id);
+                    delete dojoStoreByClass[cur.id];
+                    try { localStorage.removeItem(DOJO_LOCAL_PREFIX + cur.id); } catch (e) {}
+                    activeDojoClassId = "";
+                    populateDojoCenterFilterSelect();
+                    renderDojoHorizontalClasses();
+                    renderDojoWorkspace();
+                    await persistAllSegments(true, `Đã xóa lớp tích điểm riêng "${cur.name}".`, { syncMain: true, syncAudit: false, syncRestore: false });
+                }
+            );
+        };
+
+        function populateDojoCenterFilterSelect() {
+            const sel = $id("dojoCenterFilterSelect");
+            if (!sel) return;
+            const accessible = sortClassesAZ(getAccessibleDojoClasses());
+            const centersSet = new Set();
+            accessible.forEach(c => {
+                centersSet.add((c.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim());
+            });
+            const centerList = Array.from(centersSet);
+            const allText = currentAppLang === "en" ? "🏢 All Accessible Centers & Classes" : "🏢 Tất cả Trung tâm & Lớp riêng";
+            sel.innerHTML = `<option value="ALL">${allText} (${accessible.length} lớp)</option>` +
+                centerList.map(cn => {
+                    const cnt = accessible.filter(c => (c.centerName || coreState.centerName) === cn).length;
+                    return `<option value="${cn.replace(/"/g, "&quot;")}">${cn} (${cnt} lớp)</option>`;
+                }).join("");
+
+            if (activeDojoCenterFilter !== "ALL" && !centerList.includes(activeDojoCenterFilter)) {
+                activeDojoCenterFilter = "ALL";
+            }
+            sel.value = activeDojoCenterFilter;
+        }
+
+        window.onDojoCenterFilterChange = async function() {
+            flushDojoSyncIfPending();
+            activeDojoCenterFilter = $id("dojoCenterFilterSelect")?.value || "ALL";
+            activeDojoClassId = "";
+            renderDojoHorizontalClasses();
+            if (activeDojoClassId) {
+                getOrInitDojoClassData(activeDojoClassId);
+                renderDojoWorkspace();
+                await loadAndSubscribeDojoClassFromCloud(activeDojoClassId);
+            } else {
+                renderDojoWorkspace();
+            }
+        };
+
+        window.openDojoClassPointsPortal = async function() {
+            if (!hasLoadedCoreData(coreState) && !requireCompleteMain()) return;
+            $id("homeView")?.classList.add("hidden");
+            $id("parentView")?.classList.add("hidden");
+            $id("staffDashboardView")?.classList.add("hidden");
+            $id("staffModeChoiceView")?.classList.add("hidden");
+            $id("teacherManagerView")?.classList.add("hidden");
+            $id("dojoClassPointsView")?.classList.remove("hidden");
+
+            const actor = getCurrentActorInfo();
+            if ($id("dojoActorSubInfo")) {
+                $id("dojoActorSubInfo").textContent = `${actor.name} (${actor.roleLabel}) • Left click (+1) • Right click (-1)`;
+            }
+            if ($id("dojoTodayDateLabel")) {
+                $id("dojoTodayDateLabel").textContent = getTodayDisplayVi();
+            }
+
+            // Ẩn nút chuyển sang Nhập điểm cuối khóa nếu là Giáo viên tự do
+            $id("btnDojoSwitchToGrading")?.classList.remove("hidden");
+
+            dojoMultiSelectMode = false;
+            dojoAttendanceMode = false;
+            dojoGroupMode = false;
+            dojoMonsterMode = false;
+            dojoGroupsData = [];
+            dojoSelectedStudentIds.clear();
+            dojoSortMode = "default";
+            if ($id("dojoSortSelect")) $id("dojoSortSelect").value = "default";
+
+            activeDojoCenterFilter = "ALL";
+            if ($id("dojoClassSearchInput")) $id("dojoClassSearchInput").value = "";
+            populateDojoCenterFilterSelect();
+
+            const accessible = sortClassesAZ(getAccessibleDojoClasses());
+            if (!activeDojoClassId || !accessible.some(c => c.id === activeDojoClassId)) {
+                activeDojoClassId = accessible[0]?.id || "";
+            }
+
+            renderDojoHorizontalClasses();
+            if (activeDojoClassId) {
+                getOrInitDojoClassData(activeDojoClassId);
+                renderDojoWorkspace();
+                await loadAndSubscribeDojoClassFromCloud(activeDojoClassId);
+            } else {
+                renderDojoWorkspace();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.selectDojoClassCard = async function(classId) {
+            if (!classId) return;
+            if (classId===activeDojoClassId) { await loadAndSubscribeDojoClassFromCloud(classId); return; }
+            flushDojoSyncIfPending();
+            activeDojoClassId = classId;
+            dojoMultiSelectMode = false;
+            dojoAttendanceMode = false;
+            dojoGroupMode = false;
+            dojoMonsterMode = false;
+            dojoGroupsData = [];
+            dojoSelectedStudentIds.clear();
+            renderDojoHorizontalClasses();
+            getOrInitDojoClassData(activeDojoClassId);
+            renderDojoWorkspace();
+            await loadAndSubscribeDojoClassFromCloud(activeDojoClassId);
+        };
+
+        function renderDojoHorizontalClasses() {
+            const accessible = sortClassesAZ(getAccessibleDojoClasses());
+            const rowEl = $id("dojoHorizontalClassesRow");
+            const countHint = $id("dojoClassCountHint");
+            const searchInp = $id("dojoClassSearchInput");
+            const clearSearchBtn = $id("clearDojoClassSearchBtn");
+            if (!rowEl) return;
+
+            const rawKw = searchInp?.value || "";
+            if (clearSearchBtn) clearSearchBtn.classList.toggle("hidden", rawKw.trim().length === 0);
+            const kw = removeAccents(rawKw);
+
+            const byCenter = accessible.filter(cls => {
+                const cCenter = (cls.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
+                if (activeDojoCenterFilter !== "ALL" && cCenter !== activeDojoCenterFilter) return false;
+                return true;
+            });
+
+            let filtered = byCenter;
+            if (kw) {
+                // Ưu tiên lớp bắt đầu bằng chữ cái/số đầu vừa gõ lên trên cùng
+                const starts = byCenter.filter(c => removeAccents(c.name || "").startsWith(kw));
+                const contains = byCenter.filter(c => !removeAccents(c.name || "").startsWith(kw) && (removeAccents(c.name || "").includes(kw) || removeAccents(c.curriculum || "").includes(kw)));
+                filtered = [...starts, ...contains];
+            }
+
+            if (countHint) countHint.textContent = `${filtered.length} ${currentAppLang === "en" ? "classes" : "lớp"}`;
+
+            if (filtered.length === 0) {
+                rowEl.innerHTML = "";
+                $id("dojoNoClassNotice")?.classList.remove("hidden");
+                $id("dojoActiveClassWorkspace")?.classList.add("hidden");
+                return;
+            }
+
+            if (!activeDojoClassId || !filtered.some(c => c.id === activeDojoClassId)) {
+                activeDojoClassId = filtered[0].id;
+            }
+
+            $id("dojoNoClassNotice")?.classList.add("hidden");
+            $id("dojoActiveClassWorkspace")?.classList.remove("hidden");
+
+            const activeCls = filtered.find(c => c.id === activeDojoClassId) || filtered[0];
+            if ($id("dojoCenterBannerTitle")) {
+                $id("dojoCenterBannerTitle").textContent = activeCls?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO";
+            }
+            $id("btnDeleteDojoOnlyClass")?.classList.toggle("hidden", !activeCls?.isDojoOnly || !(currentSessionRole === "admin" || activeCls.ownerTeacherId === loggedInTeacherId));
+            $id("btnEditDojoOnlyClass")?.classList.toggle("hidden", !activeCls?.isDojoOnly || !(currentSessionRole === "admin" || activeCls.ownerTeacherId === loggedInTeacherId));
+
+            rowEl.innerHTML = filtered.map(cls => {
+                const isSelected = cls.id === activeDojoClassId;
+                const dData = getOrInitDojoClassData(cls.id);
+                const stCount = dData?.students?.length ?? cls.students.length;
+                return `
+                    <button type="button" onclick="selectDojoClassCard('${cls.id}')"
+                        class="rounded-[20px] p-3.5 text-left border-2 transition-all flex flex-col justify-between gap-1.5 ${
+                            isSelected
+                                ? "bg-gradient-to-br from-[#10B981] to-[#047857] text-white border-emerald-400 shadow-[0_10px_22px_rgba(16,185,129,0.3)]"
+                                : "bg-white hover:bg-sky-50/60 text-[#0B2259] border-sky-100 hover:border-sky-300 shadow-xs"
+                        }">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-full text-[10.5px] font-black ${
+                                isSelected ? "bg-white/20 text-white" : "bg-[#E3F7ED] text-emerald-800"
+                            }">👥 ${stCount} HS</span>
+                            ${cls.isDojoOnly ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isSelected ? "bg-amber-300 text-slate-900" : "bg-amber-100 text-amber-900"}">⭐ Lớp riêng</span>` : (isSelected ? `<span class="text-[11px] font-black text-emerald-50">✓ Đang mở</span>` : "")}
+                        </div>
+                        <div class="font-display text-base sm:text-lg font-extrabold leading-snug truncate">${cls.name}</div>
+                        <div class="text-[11px] font-bold truncate ${isSelected ? "text-emerald-100" : "text-slate-500"}">
+                            📘 ${cls.curriculum || "Chưa ghi chương trình"}
+                        </div>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function isStudentAbsentToday(dojoData, studentId) {
+            const todayKey = getTodayIsoKey();
+            return dojoData?.attendance?.[todayKey]?.[studentId] === "absent";
+        }
+
+        function renderDojoWorkspace() {
+            const accessible = getAccessibleDojoClasses();
+            if (!activeDojoClassId || !accessible.some(c=>c.id===activeDojoClassId)) return;
+
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+
+            const threshold = dojoData.hatchThreshold || 10;
+            const adultThreshold = dojoData.adultThreshold || Math.max(20, threshold + 1);
+            if ($id("dojoHatchThresholdInput")) $id("dojoHatchThresholdInput").value = threshold;
+            if ($id("dojoAdultThresholdInput")) $id("dojoAdultThresholdInput").value = adultThreshold;
+            if ($id("dojoHatchGoalBadge")) $id("dojoHatchGoalBadge").textContent = `🐣 Nhỏ: ${threshold} • 🌟 Lớn: ${adultThreshold} điểm`;
+
+            const activeClsObj = accessible.find(c => c.id === activeDojoClassId) || accessible[0];
+            if ($id("dojoExportCenterInput") && !$id("dojoExportCenterInput").dataset.userEdited) {
+                $id("dojoExportCenterInput").value = activeClsObj?.isDojoOnly
+                    ? (getCurrentActorInfo().name)
+                    : (activeClsObj?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO");
+            }
+            if ($id("dojoExportClassInput") && $id("dojoExportClassInput").dataset.lastClassId !== activeDojoClassId) {
+                $id("dojoExportClassInput").value = activeClsObj?.name || "";
+                $id("dojoExportClassInput").dataset.lastClassId = activeDojoClassId;
+            }
+
+            const btnSel = $id("btnDojoSelectMode");
+            if (btnSel) {
+                btnSel.className = dojoMultiSelectMode
+                    ? "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-indigo-600 bg-indigo-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-sm"
+                    : "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-slate-200 bg-white hover:bg-slate-50 text-[#0B2259] font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all";
+            }
+
+            const btnAtt = $id("btnDojoAttendanceMode");
+            if (btnAtt) {
+                btnAtt.className = dojoAttendanceMode
+                    ? "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-amber-500 bg-amber-500 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-sm"
+                    : "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-[#0B2259] font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all";
+            }
+
+            const btnGrp = $id("btnDojoGroupMode");
+            if (btnGrp) {
+                btnGrp.className = dojoGroupMode
+                    ? "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-purple-600 bg-purple-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-sm"
+                    : "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-purple-200 bg-purple-50/80 hover:bg-purple-100 text-purple-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all";
+            }
+
+            const btnMon = $id("btnDojoMonsterMode");
+            if (btnMon) {
+                btnMon.className = dojoMonsterMode
+                    ? "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-teal-600 bg-teal-600 text-white font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-sm"
+                    : "min-h-[40px] px-4 py-1.5 rounded-full border-2 border-teal-200 bg-teal-50/80 hover:bg-teal-100 text-teal-900 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all";
+            }
+
+            $id("dojoMultiSelectActionBar")?.classList.toggle("hidden", !dojoMultiSelectMode);
+            $id("dojoAttendanceModeBanner")?.classList.toggle("hidden", !dojoAttendanceMode);
+            $id("dojoMonsterModeBanner")?.classList.toggle("hidden", !dojoMonsterMode);
+            $id("dojoGroupSetupPanel")?.classList.toggle("hidden", !dojoGroupMode);
+            $id("dojoActiveGroupsBoard")?.classList.toggle("hidden", !(dojoGroupMode && dojoGroupsData.length > 0));
+
+            if (dojoGroupMode && dojoGroupsData.length > 0) renderDojoGroupsCardsBoard(dojoData);
+
+            const validIds = new Set(dojoData.students.map(s => s.id));
+            Array.from(dojoSelectedStudentIds).forEach(id => {
+                if (!validIds.has(id) || isStudentAbsentToday(dojoData, id)) dojoSelectedStudentIds.delete(id);
+            });
+            if ($id("dojoSelectedCountText")) $id("dojoSelectedCountText").textContent = dojoSelectedStudentIds.size;
+
+            const totalSt = dojoData.students.length;
+            const absentCount = dojoData.students.filter(s => isStudentAbsentToday(dojoData, s.id)).length;
+            const presentCount = Math.max(0, totalSt - absentCount);
+            if ($id("dojoAttendanceSummaryBadge")) {
+                $id("dojoAttendanceSummaryBadge").textContent = `Có mặt: ${presentCount}/${totalSt} (Vắng: ${absentCount})`;
+            }
+
+            const displayList = [...dojoData.students];
+            if (dojoSortMode === "az") displayList.sort((a, b) => (a.shortName || "").localeCompare(b.shortName || "", "vi"));
+            else if (dojoSortMode === "score_desc") displayList.sort((a, b) => (b.points || 0) - (a.points || 0));
+            else if (dojoSortMode === "score_asc") displayList.sort((a, b) => (a.points || 0) - (b.points || 0));
+
+            const gridEl = $id("dojoStudentsEggGrid");
+            if (gridEl) {
+                if (displayList.length === 0) {
+                    gridEl.innerHTML = `<div class="col-span-full text-center py-10 text-sm font-bold text-slate-400">Lớp chưa có học sinh. Hãy dán danh sách họ tên ở khung bên dưới!</div>`;
+                } else {
+                    gridEl.innerHTML = displayList.map((st, idx) => {
+                        const pts = parseInt(st.points, 10) || 0;
+                        const isAbsent = isStudentAbsentToday(dojoData, st.id);
+                        const isHatched = pts >= threshold;
+                        const isAdult = pts >= adultThreshold;
+                        const creature = DOJO_MONSTER_CREATURES[(st.creatureIdx ?? idx) % DOJO_MONSTER_CREATURES.length];
+                        const isChecked = dojoSelectedStudentIds.has(st.id);
+                        const assignedGrp = dojoGroupMode ? dojoGroupsData.find(g => g.memberIds.includes(st.id)) : null;
+
+                        const enName = resolveStudentEnglishName(activeDojoClassId, st);
+                        const primaryCardTitle = enName ? `${enName} (${st.shortName})` : st.shortName;
+
+                        const progressPct = Math.min(100, Math.max(0, Math.round((pts / (isHatched ? adultThreshold : threshold)) * 100)));
+                        const pointPillClass = pts > 0
+                            ? "bg-gradient-to-b from-[#22C55E] to-[#059669] text-white"
+                            : (pts < 0 ? "bg-gradient-to-b from-[#F43F5E] to-[#E11D48] text-white" : "bg-gradient-to-b from-[#FFB81C] to-[#F59E0B] text-white");
+
+                        const isEnLang = currentAppLang === "en";
+                        const statusText = isAdult
+                            ? (isEnLang ? "🌟 Adult" : "🌟 Trưởng thành")
+                            : (isHatched ? (isEnLang ? `🐣 Baby • ${progressPct}%` : `🐣 Con nhỏ • ${progressPct}%`) : `${progressPct}%`);
+                        const absentLabel = isEnLang ? "Absent" : "Vắng";
+                        const creatureDisplayName = isEnLang ? (creature.enLabel || creature.label) : creature.label;
+
+                        return `
+                            <div onclick="onDojoEggClickSmart(event, '${st.id}')"
+                            oncontextmenu="if (event.pointerType === 'mouse' || event.button === 2) { event.preventDefault(); onDojoEggRightClick(event, '${st.id}'); } else { event.preventDefault(); }"
+                            onpointerdown="onDojoEggPointerDown(event, '${st.id}')"
+                            onpointermove="onDojoEggPointerMove(event)"
+                            onpointerup="onDojoEggPointerEnd()"
+                            onpointercancel="onDojoEggPointerEnd()"
+                            style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y;"
+                                class="relative select-none rounded-[22px] p-3.5 border-[1.5px] transition-all flex flex-col items-center justify-between text-center min-h-[225px] sm:min-h-[245px] ${
+                                    isAbsent && !dojoMonsterMode
+                                        ? "opacity-45 grayscale bg-slate-100 border-slate-300 cursor-not-allowed"
+                                        : (dojoMonsterMode
+                                            ? "bg-teal-50/80 hover:bg-teal-100/80 border-teal-400 shadow-sm cursor-pointer hover:scale-[1.02]"
+                                            : (assignedGrp
+                                                ? "bg-purple-50 border-purple-500 shadow-md cursor-pointer scale-[1.02]"
+                                                : (isChecked
+                                                    ? "bg-indigo-50 border-indigo-500 shadow-md cursor-pointer scale-[1.02]"
+                                                    : "bg-gradient-to-b from-white to-[#F7FBFF] hover:from-white hover:to-[#FFFBEF] border-sky-100 hover:border-amber-300 shadow-[0_6px_16px_rgba(32,132,245,0.08)] cursor-pointer active:scale-95")))
+                                }">
+                                <div class="w-full flex items-center justify-between gap-1">
+                                    ${dojoMonsterMode
+                                        ? `<span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-black truncate max-w-[115px]">👾 ${creatureDisplayName}</span>`
+                                        : (assignedGrp
+                                            ? `<span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-black">${assignedGrp.name}</span>`
+                                            : (dojoMultiSelectMode && !isAbsent
+                                                ? `<input type="checkbox" ${isChecked ? "checked" : ""} onclick="event.stopPropagation(); toggleDojoStudentSelection('${st.id}');" class="w-5 h-5 rounded text-indigo-600 cursor-pointer">`
+                                                : (isAbsent
+                                                    ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black uppercase">${absentLabel}</span>`
+                                                    : `<span class="text-[11px] font-extrabold text-[#163063] tabular-nums">${statusText}</span>`)))
+                                    }
+                                    <span class="min-w-[34px] h-8 px-2 rounded-full ${pointPillClass} font-black text-sm inline-flex items-center justify-center shadow-sm flex-shrink-0 tabular-nums">
+                                        ${pts}
+                                    </span>
+                                </div>
+
+                                <div class="my-1 flex flex-col items-center justify-center h-36 sm:h-40 w-full">
+                                    ${isAdult ? `
+                                        <img src="${creature.image}" alt="${creatureDisplayName}" loading="lazy" draggable="false" class="w-32 h-32 sm:w-36 sm:h-36 object-contain drop-shadow-md select-none transition-transform duration-200" />
+                                    ` : isHatched ? `
+                                        <img src="${creature.smallImage}" alt="${creatureDisplayName}" loading="lazy" draggable="false" class="w-28 h-28 sm:w-32 sm:h-32 object-contain drop-shadow-sm select-none transition-transform duration-200" />
+                                    ` : `
+                                        <img src="assets/trung.png" alt="Egg" loading="lazy" draggable="false" class="w-28 h-32 sm:w-32 sm:h-36 object-contain drop-shadow-sm select-none transition-transform duration-200" />
+                                    `}
+                                </div>
+
+                                <div class="w-full">
+                                    <div class="font-display text-sm sm:text-base font-extrabold text-[#0B2259] truncate leading-tight">${primaryCardTitle}</div>
+                                    <div class="text-[10.5px] font-semibold text-slate-400 truncate">${st.fullName || ""}</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                }
+            }
+
+            renderDojoSettingsStudentsTable(dojoData);
+        }
+
+        function renderDojoGroupsCardsBoard(dojoData) {
+            const grid = $id("dojoGroupsCardsGrid");
+            const hint = $id("dojoGroupAssignProgressHint");
+            if (!grid) return;
+
+            const validIds = new Set(dojoData.students.map(s => s.id));
+            dojoGroupsData.forEach(g => {
+                g.memberIds = g.memberIds.filter(id => validIds.has(id) && !isStudentAbsentToday(dojoData, id));
+            });
+
+            const nextGroup = dojoGroupsData.find(g => g.memberIds.length < g.maxMembers);
+            if (hint) {
+                hint.textContent = nextGroup
+                    ? `👉 Lần bấm tiếp theo vào quả trứng/quái vật sẽ xếp vào: ${nextGroup.name} (${nextGroup.memberIds.length}/${nextGroup.maxMembers} thành viên)`
+                    : "✅ Tất cả các nhóm đã đủ số lượng thành viên!";
+            }
+
+            grid.innerHTML = dojoGroupsData.map(grp => {
+                const isFull = grp.memberIds.length >= grp.maxMembers;
+                const isNext = nextGroup && nextGroup.id === grp.id;
+                const membersHtml = grp.memberIds.map((sid, mIdx) => {
+                    const st = dojoData.students.find(s => s.id === sid);
+                    if (!st) return "";
+                    const pts = parseInt(st.points, 10) || 0;
+                    const enName = resolveStudentEnglishName(activeDojoClassId, st);
+                    return `
+                        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-5 h-5 rounded-md bg-purple-100 text-purple-800 font-black flex items-center justify-center flex-shrink-0">${mIdx + 1}</span>
+                                <span class="font-black text-slate-800 truncate">${enName ? `${enName} (${st.shortName})` : st.shortName}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black">${pts}đ</span>
+                                <button type="button" onclick="removeStudentFromDojoGroup('${grp.id}', '${sid}')"
+                                    class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold flex items-center justify-center">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="bg-white rounded-3xl p-4 border-2 ${isNext ? "border-purple-500 ring-2 ring-purple-200" : "border-slate-200"} shadow-sm flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h5 class="text-base font-black text-slate-900">${grp.name}</h5>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isFull ? "bg-emerald-100 text-emerald-800" : "bg-purple-100 text-purple-800"}">
+                                        ${grp.memberIds.length}/${grp.maxMembers}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <div class="flex items-center bg-emerald-50 border border-emerald-300 rounded-xl px-1.5 py-1">
+                                    <span class="text-xs font-black text-emerald-700 mr-1">+</span>
+                                    <input type="number" min="0" max="500" placeholder="0" value="${grp.plusVal}"
+                                        oninput="updateDojoGroupPointInput('${grp.id}', 'plus', this.value)"
+                                        class="w-12 bg-white rounded-lg border border-emerald-200 text-center font-black text-xs text-emerald-900 py-1">
+                                </div>
+                                <div class="flex items-center bg-rose-50 border border-rose-300 rounded-xl px-1.5 py-1">
+                                    <span class="text-xs font-black text-rose-700 mr-1">-</span>
+                                    <input type="number" min="0" max="500" placeholder="0" value="${grp.minusVal}"
+                                        oninput="updateDojoGroupPointInput('${grp.id}', 'minus', this.value)"
+                                        class="w-12 bg-white rounded-lg border border-rose-200 text-center font-black text-xs text-rose-900 py-1">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="min-h-[110px] max-h-48 overflow-y-auto space-y-1.5">
+                            ${membersHtml || `<div class="h-[100px] flex items-center justify-center text-xs font-semibold text-slate-400 italic text-center px-2">Chưa có thành viên.</div>`}
+                        </div>
+                        <button type="button" onclick="finishDojoGroupScoring('${grp.id}')"
+                            class="w-full min-h-[42px] py-2 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-xs sm:text-sm shadow-sm transition-all active:scale-95">
+                            🏁 Kết thúc (Cập nhật điểm ${grp.name})
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function parseAnyDobToIso(rawDob) {
+            if (!rawDob) return "";
+            const s = String(rawDob).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const sepMatch = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+            if (sepMatch) return `${sepMatch[3]}-${sepMatch[2].padStart(2, "0")}-${sepMatch[1].padStart(2, "0")}`;
+            const digits = s.replace(/\D/g, "");
+            if (digits.length === 8) return `${digits.slice(4, 8)}-${digits.slice(2, 4)}-${digits.slice(0, 2)}`;
+            return "";
+        }
+
+        function formatIsoDobToVN(isoOrRaw) {
+            const iso = parseAnyDobToIso(isoOrRaw);
+            if (!iso) return "";
+            const [y, m, d] = iso.split("-");
+            return `${d}/${m}/${y}`;
+        }
+
+        function calculateAgeFromDob(rawDob) {
+            const iso = parseAnyDobToIso(rawDob);
+            if (!iso) return "";
+            const birth = new Date(iso);
+            if (isNaN(birth.getTime())) return "";
+            const today = new Date();
+            let age = today.getFullYear() - birth.getFullYear();
+            const mDiff = today.getMonth() - birth.getMonth();
+            if (mDiff < 0 || (mDiff === 0 && today.getDate() < birth.getDate())) age--;
+            return age >= 0 ? age : 0;
+        }
+
+        function resolveStudentFullNameAndDob(st) {
+            const cls = (coreState.classes || []).find(c => c.id === activeDojoClassId);
+            const mainSt = (cls?.students || []).find(item => item.id === st.id);
+            const fullName = (st.fullName && st.fullName.trim()) ? st.fullName.trim() : (mainSt?.name || st.shortName || "");
+            const rawDob = (st.dob && String(st.dob).trim()) ? String(st.dob).trim() : (mainSt?.dob || "");
+            return { fullName, rawDob };
+        }
+
+        function renderDojoSettingsStudentsTable(dojoData) {
+            const tableEl = $id("dojoSettingsStudentsTable");
+            if (!tableEl) return;
+
+            if (!dojoData.students || dojoData.students.length === 0) {
+                tableEl.innerHTML = `<div class="p-4 text-center text-xs font-bold text-slate-400">Chưa có học sinh nào trong danh sách tích điểm.</div>`;
+                return;
+            }
+
+            tableEl.innerHTML = dojoData.students.map((st, idx) => {
+                const { fullName, rawDob } = resolveStudentFullNameAndDob(st);
+                const enName = resolveStudentEnglishName(activeDojoClassId, st);
+                const isoDob = parseAnyDobToIso(rawDob);
+                const ageVal = calculateAgeFromDob(isoDob);
+                const ageLabel = ageVal !== "" ? `${ageVal} tuổi` : "-- tuổi";
+                return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white hover:bg-[#F7FBFF] transition-colors">
+                        <div class="flex items-center gap-2 flex-1 min-w-[210px]">
+                            <span class="text-xs font-black text-slate-400 w-5 tabular-nums">${idx + 1}.</span>
+                            <div class="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                <input type="text" value="${(st.shortName || "").replace(/"/g, "&quot;")}"
+                                    onchange="dojoUpdateStudentName('${st.id}', this.value)"
+                                    class="w-full min-h-[34px] px-3 py-1 rounded-full border border-sky-200/80 focus:border-sky-500 focus:outline-none bg-[#FAFDFE] focus:bg-white font-extrabold text-xs text-[#0B2259]"
+                                    title="Tên gọi tiếng Việt">
+                                <input type="text" value="${enName.replace(/"/g, "&quot;")}"
+                                    onchange="dojoUpdateStudentEnglishName('${st.id}', this.value)"
+                                    placeholder="🌍 English Name..."
+                                    class="w-full min-h-[34px] px-3 py-1 rounded-full border border-teal-200 focus:border-teal-500 focus:outline-none bg-teal-50/40 focus:bg-white font-extrabold text-xs text-teal-900"
+                                    title="Tên Tiếng Anh (English Name)">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <input type="date" value="${isoDob}"
+                                onchange="dojoUpdateStudentDob('${st.id}', this.value)"
+                                class="min-h-[34px] px-2.5 py-1 rounded-full border border-sky-200/80 bg-[#FAFDFE] font-bold text-xs text-slate-700 tabular-nums">
+                            <span class="px-2.5 py-1 rounded-full bg-[#E8F4FF] text-[#0B5ED7] border border-sky-200/80 text-[11px] font-black whitespace-nowrap">
+                                ${ageLabel}
+                            </span>
+                            <input type="number" value="${parseInt(st.points, 10) || 0}"
+                                onchange="dojoUpdateStudentDirectPoints('${st.id}', this.value)"
+                                class="w-16 min-h-[34px] px-1.5 py-1 rounded-full border-2 border-[#FCD34D] bg-[#FFFBEB] font-black text-center text-xs text-[#0B2259] tabular-nums">
+                            <button type="button" onclick="dojoRemoveStudentFromList('${st.id}')"
+                                class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-500 font-bold text-xs inline-flex items-center justify-center">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.dojoUpdateStudentEnglishName = function(studentId, newEnRaw) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            const st = dojoData.students.find(s => s.id === studentId);
+            if (!st) return;
+            const cleaned = String(newEnRaw || "").trim();
+            st.englishName = cleaned;
+
+            const cls = (coreState.classes || []).find(c => c.id === activeDojoClassId);
+            const mainSt = (cls?.students || []).find(s => s.id === studentId);
+            if (mainSt) {
+                const before=academicServerBase?.classes.find(c=>c.id===cls.id)?.students.find(st=>st.id===studentId);
+                if (before) {
+                    const target={classId:cls.id,studentId,before:JSON.parse(JSON.stringify(before)),actor:currentSessionRole,teacherId:loggedInTeacherId};
+                    mainSt.englishName = cleaned;
+                    saveMainLocal(true);
+                    syncMainToCloud(true,false,target).catch(e=>{console.error(e);showToast("Tên tiếng Anh ở MAIN chưa được đồng bộ; kiểm tra lại hồ sơ học sinh.","⚠️");});
+                }
+            }
+
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+        };
+
+        window.onDojoEggLeftClick = function(event, studentId) {
+            event.preventDefault();
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+
+            if (dojoMonsterMode) {
+                openDojoMonsterPickerModal(studentId);
+                return;
+            }
+
+            if (dojoAttendanceMode) {
+                const todayKey = getTodayIsoKey();
+                if (!dojoData.attendance[todayKey]) dojoData.attendance[todayKey] = {};
+                const currentlyAbsent = dojoData.attendance[todayKey][studentId] === "absent";
+                if (currentlyAbsent) delete dojoData.attendance[todayKey][studentId];
+                else {
+                    dojoData.attendance[todayKey][studentId] = "absent";
+                    dojoSelectedStudentIds.delete(studentId);
+                }
+                scheduleDojoClassSave(activeDojoClassId);
+                renderDojoHorizontalClasses();
+                renderDojoWorkspace();
+                return;
+            }
+
+            if (isStudentAbsentToday(dojoData, studentId)) {
+                showToast("Học sinh này hôm nay VẮNG nên đã khóa cộng/trừ điểm!", "🔒");
+                return;
+            }
+
+            if (dojoGroupMode) {
+                assignStudentToNextAvailableGroup(studentId);
+                return;
+            }
+
+            if (dojoMultiSelectMode) {
+                toggleDojoStudentSelection(studentId);
+                return;
+            }
+
+            const st = dojoData.students.find(s => s.id === studentId);
+            if (!st) return;
+            const prevPts = parseInt(st.points, 10) || 0;
+            st.points = prevPts + 1;
+            const dispName = resolveStudentEnglishName(activeDojoClassId, st) || st.shortName;
+            if (prevPts < dojoData.adultThreshold && st.points >= dojoData.adultThreshold) {
+                playDojoSound("adult");
+                showToast(`🌟 Chúc mừng ${dispName}: quái vật đã trưởng thành!`, "🌟");
+            } else if (prevPts < dojoData.hatchThreshold && st.points >= dojoData.hatchThreshold) {
+                playDojoSound("hatch");
+                showToast(`🎉 Chúc mừng ${dispName}: trứng đã nở thành quái vật nhỏ!`, "🐣");
+            } else {
+                playDojoSound("plus");
+            }
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+        };
+
+        window.onDojoEggRightClick = function(event, studentId) {
+            event.preventDefault();
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData || dojoAttendanceMode) return;
+            if (isStudentAbsentToday(dojoData, studentId)) {
+                showToast("Học sinh này hôm nay VẮNG nên đã khóa cộng/trừ điểm!", "🔒");
+                return;
+            }
+            const st = dojoData.students.find(s => s.id === studentId);
+            if (!st) return;
+            st.points = (parseInt(st.points, 10) || 0) - 1;
+            playDojoSound("minus");
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+        };
+
+        window.toggleDojoMultiSelectMode = function() {
+            dojoMultiSelectMode = !dojoMultiSelectMode;
+            if (dojoMultiSelectMode) { dojoAttendanceMode = false; dojoGroupMode = false; dojoMonsterMode = false; dojoGroupsData = []; }
+            dojoSelectedStudentIds.clear();
+            renderDojoWorkspace();
+        };
+
+        window.toggleDojoAttendanceMode = function() {
+            dojoAttendanceMode = !dojoAttendanceMode;
+            if (dojoAttendanceMode) { dojoMultiSelectMode = false; dojoGroupMode = false; dojoMonsterMode = false; dojoGroupsData = []; dojoSelectedStudentIds.clear(); }
+            renderDojoWorkspace();
+        };
+
+        window.toggleDojoGroupMode = function() {
+            dojoGroupMode = !dojoGroupMode;
+            if (dojoGroupMode) { dojoMultiSelectMode = false; dojoAttendanceMode = false; dojoMonsterMode = false; dojoSelectedStudentIds.clear(); }
+            else dojoGroupsData = [];
+            renderDojoWorkspace();
+        };
+
+        window.toggleDojoMonsterMode = function() {
+            dojoMonsterMode = !dojoMonsterMode;
+            if (dojoMonsterMode) { dojoMultiSelectMode = false; dojoAttendanceMode = false; dojoGroupMode = false; dojoGroupsData = []; dojoSelectedStudentIds.clear(); }
+            renderDojoWorkspace();
+        };
+
+        window.openDojoMonsterPickerModal = function(studentId) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            const st = dojoData.students.find(s => s.id === studentId);
+            if (!st) return;
+
+            dojoPickingMonsterForStudentId = studentId;
+            const isEn = currentAppLang === "en";
+            const dispName = resolveStudentEnglishName(activeDojoClassId, st) || st.shortName;
+            if ($id("monsterModalTitle")) {
+                $id("monsterModalTitle").textContent = isEn ? `👾 Choose Monster for ${dispName}` : `👾 Chọn Quái Vật Cho ${dispName}`;
+            }
+
+            const currentIdx = (st.creatureIdx ?? 0) % DOJO_MONSTER_CREATURES.length;
+            const grid = $id("dojoMonsterPickerGrid");
+            if (grid) {
+                grid.innerHTML = DOJO_MONSTER_CREATURES.map((c, idx) => {
+                    const isPicked = idx === currentIdx;
+                    const label = isEn ? (c.enLabel || c.label) : c.label;
+                    return `
+                        <button type="button" onclick="confirmSelectMonsterForStudent(${idx})"
+                            class="p-3 rounded-2xl border-2 transition-all flex flex-col items-center justify-between gap-2 text-center ${
+                                isPicked ? "bg-teal-50 border-teal-600 ring-2 ring-teal-300 shadow-md" : "bg-slate-50 hover:bg-teal-50/60 border-slate-200"
+                            }">
+                            <div class="w-full flex items-center justify-between">
+                                <span class="text-[10px] font-black text-slate-400">#${idx + 1}</span>
+                                ${isPicked ? `<span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-black">${isEn ? "Selected" : "Đang chọn"}</span>` : ""}
+                            </div>
+                            <img src="${c.image}" alt="${label}" class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-sm" />
+                            <div class="text-xs sm:text-sm font-black text-slate-900">${label}</div>
+                        </button>
+                    `;
+                }).join("");
+            }
+            $id("dojoSelectMonsterModal")?.classList.remove("hidden");
+        };
+
+        window.closeDojoMonsterPickerModal = function() {
+            dojoPickingMonsterForStudentId = "";
+            $id("dojoSelectMonsterModal")?.classList.add("hidden");
+        };
+
+        window.confirmSelectMonsterForStudent = function(creatureIdx) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData || !dojoPickingMonsterForStudentId) return;
+            const st = dojoData.students.find(s => s.id === dojoPickingMonsterForStudentId);
+            if (!st) return;
+
+            st.creatureIdx = creatureIdx;
+            const chosen = DOJO_MONSTER_CREATURES[creatureIdx % DOJO_MONSTER_CREATURES.length];
+            const isEn = currentAppLang === "en";
+            const cLabel = isEn ? (chosen.enLabel || chosen.label) : chosen.label;
+
+            scheduleDojoClassSave(activeDojoClassId);
+            closeDojoMonsterPickerModal();
+            renderDojoWorkspace();
+            showToast(isEn ? `Assigned ${cLabel} to ${st.shortName}!` : `Đã chọn "${cLabel}" cho ${st.shortName}!`, "👾");
+        };
+
+        window.closeDojoGroupMode = function() {
+            dojoGroupMode = false;
+            dojoGroupsData = [];
+            renderDojoWorkspace();
+        };
+
+        window.createDojoGroupsBoard = function() {
+            const numGroups = parseInt($id("dojoGroupCountInput")?.value, 10);
+            const maxMembers = parseInt($id("dojoGroupMembersInput")?.value, 10);
+            if (!Number.isFinite(numGroups) || numGroups < 1 || numGroups > 30) {
+                showToast("Vui lòng nhập Số Nhóm từ 1 đến 30!", "⚠️");
+                return;
+            }
+            if (!Number.isFinite(maxMembers) || maxMembers < 1 || maxMembers > 50) {
+                showToast("Vui lòng nhập số Thành viên mỗi nhóm từ 1 đến 50!", "⚠️");
+                return;
+            }
+            dojoGroupsData = Array.from({ length: numGroups }, (_, idx) => ({
+                id: "grp-" + (idx + 1),
+                index: idx + 1,
+                name: `Group ${idx + 1}`,
+                maxMembers: maxMembers,
+                memberIds: [],
+                plusVal: "",
+                minusVal: ""
+            }));
+            renderDojoWorkspace();
+            showToast(`Đã tạo ${numGroups} nhóm!`, "👥");
+        };
+
+        window.resetDojoGroupAssignmentsOnly = function() {
+            dojoGroupsData.forEach(g => { g.memberIds = []; });
+            renderDojoWorkspace();
+            showToast("Đã đưa tất cả học sinh ra khỏi nhóm!", "↺");
+        };
+
+        window.removeStudentFromDojoGroup = function(groupId, studentId) {
+            const grp = dojoGroupsData.find(g => g.id === groupId);
+            if (!grp) return;
+            grp.memberIds = grp.memberIds.filter(id => id !== studentId);
+            renderDojoWorkspace();
+        };
+
+        window.updateDojoGroupPointInput = function(groupId, kind, val) {
+            const grp = dojoGroupsData.find(g => g.id === groupId);
+            if (!grp) return;
+            if (kind === "plus") grp.plusVal = val;
+            else grp.minusVal = val;
+        };
+
+        window.finishDojoGroupScoring = function(groupId) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            const grp = dojoGroupsData.find(g => g.id === groupId);
+            if (!dojoData || !grp) return;
+            if (grp.memberIds.length === 0) {
+                showToast(`${grp.name} chưa có thành viên nào!`, "⚠️");
+                return;
+            }
+            const plusNum = parseInt(grp.plusVal, 10);
+            const minusNum = parseInt(grp.minusVal, 10);
+            const validPlus = Number.isFinite(plusNum) ? plusNum : 0;
+            const validMinus = Number.isFinite(minusNum) ? minusNum : 0;
+            if (validPlus === 0 && validMinus === 0) {
+                showToast(`Vui lòng ghi số vào ô Cộng (+) hoặc Trừ (-) trước!`, "⚠️");
+                return;
+            }
+            const netDelta = validPlus - validMinus;
+            let countUpdated = 0;
+            let anyAdult = false;
+            let anyHatched = false;
+
+            grp.memberIds.forEach(sid => {
+                const st = dojoData.students.find(s => s.id === sid);
+                if (st && !isStudentAbsentToday(dojoData, sid)) {
+                    const prevPts = parseInt(st.points, 10) || 0;
+                    st.points = prevPts + netDelta;
+                    if (prevPts < dojoData.adultThreshold && st.points >= dojoData.adultThreshold) anyAdult = true;
+                    else if (prevPts < dojoData.hatchThreshold && st.points >= dojoData.hatchThreshold) anyHatched = true;
+                    countUpdated++;
+                }
+            });
+
+            if (countUpdated > 0) {
+                if (anyAdult) playDojoSound("adult");
+                else if (anyHatched) playDojoSound("hatch");
+                else playDojoSound(netDelta >= 0 ? "plus" : "minus");
+            }
+
+            grp.plusVal = "";
+            grp.minusVal = "";
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+            showToast(`✅ Kết thúc ${grp.name}: Đã cập nhật ${netDelta > 0 ? "+" + netDelta : netDelta} điểm cho ${countUpdated} thành viên!`, "🎯");
+        };
+
+        function assignStudentToNextAvailableGroup(studentId) {
+            if (!dojoGroupMode || dojoGroupsData.length === 0) {
+                showToast("Hãy nhập Số Nhóm và Thành viên rồi ấn nút Tạo trước!", "⚠️");
+                return;
+            }
+            const existingGroup = dojoGroupsData.find(g => g.memberIds.includes(studentId));
+            if (existingGroup) {
+                existingGroup.memberIds = existingGroup.memberIds.filter(id => id !== studentId);
+                renderDojoWorkspace();
+                return;
+            }
+            const targetGroup = dojoGroupsData.find(g => g.memberIds.length < g.maxMembers);
+            if (!targetGroup) {
+                showToast("Tất cả các nhóm đã đủ số lượng thành viên tối đa!", "⚠️");
+                return;
+            }
+            targetGroup.memberIds.push(studentId);
+            renderDojoWorkspace();
+        }
+
+        window.toggleDojoStudentSelection = function(studentId) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData || isStudentAbsentToday(dojoData, studentId)) return;
+            if (dojoSelectedStudentIds.has(studentId)) dojoSelectedStudentIds.delete(studentId);
+            else dojoSelectedStudentIds.add(studentId);
+            renderDojoWorkspace();
+        };
+
+        window.dojoSelectAllPresentStudents = function() {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            dojoData.students.forEach(st => {
+                if (!isStudentAbsentToday(dojoData, st.id)) dojoSelectedStudentIds.add(st.id);
+            });
+            renderDojoWorkspace();
+        };
+
+        window.dojoClearSelectedStudents = function() {
+            dojoSelectedStudentIds.clear();
+            renderDojoWorkspace();
+        };
+
+        window.dojoApplyPointsToSelected = function(delta) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            if (dojoSelectedStudentIds.size === 0) {
+                showToast("Vui lòng tích chọn ít nhất 1 học sinh có mặt!", "⚠️");
+                return;
+            }
+            let affected = 0;
+            let anyAdult = false;
+            let anyHatched = false;
+
+            dojoData.students.forEach(st => {
+                if (dojoSelectedStudentIds.has(st.id) && !isStudentAbsentToday(dojoData, st.id)) {
+                    const prevPts = parseInt(st.points, 10) || 0;
+                    st.points = prevPts + delta;
+                    if (prevPts < dojoData.adultThreshold && st.points >= dojoData.adultThreshold) anyAdult = true;
+                    else if (prevPts < dojoData.hatchThreshold && st.points >= dojoData.hatchThreshold) anyHatched = true;
+                    affected++;
+                }
+            });
+
+            if (affected > 0) {
+                if (anyAdult) playDojoSound("adult");
+                else if (anyHatched) playDojoSound("hatch");
+                else playDojoSound(delta >= 0 ? "plus" : "minus");
+            }
+
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+            showToast(`Đã ${delta > 0 ? "cộng +" + delta : "trừ " + delta} điểm cho ${affected} học sinh!`, "✨");
+        };
+
+        window.onDojoSortChange = function() {
+            dojoSortMode = $id("dojoSortSelect")?.value || "default";
+            renderDojoWorkspace();
+        };
+
+        window.confirmResetDojoClassPoints = function() {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            const cls = getAccessibleDojoClasses().find(c => c.id === activeDojoClassId);
+            openConfirmModal(
+                "Thiết lập lại điểm về 0?",
+                `Bạn có muốn đưa toàn bộ điểm tích lũy của lớp "${cls?.name || ""}" về 0 không?`,
+                () => {
+                    dojoData.students.forEach(st => { st.points = 0; });
+                    scheduleDojoClassSave(activeDojoClassId);
+                    renderDojoWorkspace();
+                    showToast("Đã đưa toàn bộ điểm tích lũy của lớp về 0!", "↺");
+                }
+            );
+        };
+
+        window.dojoImportStudentNamesList = function() {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            const textarea = $id("dojoBatchNamesInput");
+            if (!dojoData || !textarea) return;
+
+            const lines = textarea.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) {
+                showToast("Vui lòng dán danh sách họ và tên học sinh trước!", "⚠️");
+                return;
+            }
+
+            lines.forEach((rawLine, i) => {
+                const noIndexLine = rawLine.replace(/^\d+[\.\)\-:\s]+/, "").trim();
+                if (!noIndexLine) return;
+                const dobMatch = noIndexLine.match(/(?:\s+|\t+|[,\-|]+)(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{4}|\d{8})$/);
+                const parsedDobIso = dobMatch ? parseAnyDobToIso(dobMatch[1]) : "";
+                const rawNamePart = dobMatch ? noIndexLine.slice(0, dobMatch.index).trim() : noIndexLine;
+                const { name: cleanedFullName, englishName } = parseNameAndEnglishName(rawNamePart);
+                if (!cleanedFullName) return;
+                const baseShort = extractShortCallName(cleanedFullName);
+                dojoData.students.push({
+                    id: "dojo-st-" + Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 5),
+                    fullName: cleanedFullName,
+                    englishName: englishName,
+                    baseShortName: baseShort,
+                    shortName: baseShort,
+                    dob: parsedDobIso,
+                    points: 0,
+                    creatureIdx: pickRandomCreatureIdx(dojoData.students)
+                });
+            });
+
+            assignUniqueDisplayNames(dojoData.students);
+            textarea.value = "";
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoHorizontalClasses();
+            renderDojoWorkspace();
+            showToast(`Đã thêm ${lines.length} học sinh vào bảng tích điểm!`, "✅");
+        };
+
+        window.updateDojoHatchThreshold = function() {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            const smallInp = $id("dojoHatchThresholdInput");
+            const adultInp = $id("dojoAdultThresholdInput");
+            if (!dojoData || !smallInp || !adultInp) return;
+            const small = parseInt(smallInp.value, 10);
+            const adult = parseInt(adultInp.value, 10);
+            if (!Number.isFinite(small) || !Number.isFinite(adult) || small < 1 || adult <= small || adult > 500) {
+                showToast("Mốc con nhỏ phải từ 1 điểm; mốc con lớn phải cao hơn mốc con nhỏ (tối đa 500).", "⚠️");
+                smallInp.value = dojoData.hatchThreshold;
+                adultInp.value = dojoData.adultThreshold;
+                return;
+            }
+            dojoData.hatchThreshold = small;
+            dojoData.adultThreshold = adult;
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+            showToast(`Đã lưu mốc nở: con nhỏ ${small} điểm, con lớn ${adult} điểm!`, "🐣");
+        };
+
+        window.dojoUpdateStudentName = function(studentId, newName) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            const st = dojoData.students.find(s => s.id === studentId);
+            if (!st) return;
+            const cleaned = String(newName || "").trim();
+            if (!cleaned) return;
+            st.shortName = cleaned;
+            st.baseShortName = cleaned.replace(/\s*\(\d+\)$/, "");
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+        };
+
+        window.dojoUpdateStudentDirectPoints = function(studentId, newPtsRaw) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            const st = dojoData.students.find(s => s.id === studentId);
+            if (!st) return;
+            const parsed = parseInt(newPtsRaw, 10);
+            st.points = isNaN(parsed) ? 0 : parsed;
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+        };
+
+        window.dojoRemoveStudentFromList = function(studentId) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            dojoData.students = dojoData.students.filter(s => s.id !== studentId);
+            assignUniqueDisplayNames(dojoData.students);
+            dojoSelectedStudentIds.delete(studentId);
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoHorizontalClasses();
+            renderDojoWorkspace();
+        };
+
+        window.dojoUpdateStudentDob = function(studentId, newDobIso) {
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData) return;
+            const st = dojoData.students.find(s => s.id === studentId);
+            if (!st) return;
+            st.dob = newDobIso || "";
+            scheduleDojoClassSave(activeDojoClassId);
+            renderDojoWorkspace();
+        };
+
+        window.exportDojoScoresToExcel = function() {
+            if (typeof XLSX === "undefined") {
+                showToast("Thư viện xuất Excel đang tải, thầy vui lòng thử lại sau giây lát!", "⚠️");
+                return;
+            }
+            const dojoData = getOrInitDojoClassData(activeDojoClassId);
+            if (!dojoData || !Array.isArray(dojoData.students) || dojoData.students.length === 0) {
+                showToast("Danh sách lớp đang trống, chưa có dữ liệu để xuất Excel!", "⚠️");
+                return;
+            }
+
+            const activeCls = getAccessibleDojoClasses().find(c => c.id === activeDojoClassId);
+            const centerName = ($id("dojoExportCenterInput")?.value || activeCls?.centerName || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
+            const className = ($id("dojoExportClassInput")?.value || activeCls?.name || "Lop_Hoc").trim();
+            const hatchThreshold = dojoData.hatchThreshold || 10;
+            const adultThreshold = dojoData.adultThreshold || 20;
+
+            const sortedStudents = [...dojoData.students].sort((a, b) => (parseInt(b.points, 10) || 0) - (parseInt(a.points, 10) || 0));
+
+            const headerRows = [
+                [centerName.toUpperCase()],
+                [`BẢNG TỔNG HỢP ĐIỂM TÍCH LŨY - ${className.toUpperCase()}`],
+                [`Ngày xuất báo cáo: ${getTodayDisplayVi()}`],
+                [],
+                ["Xếp hạng", "Họ và tên", "Tên Tiếng Anh", "Tên gọi trên lớp", "Ngày sinh", "Tuổi", "Điểm tích lũy", "Giai đoạn quái thú"]
+            ];
+
+            const studentRows = sortedStudents.map((st, idx) => {
+                const pts = parseInt(st.points, 10) || 0;
+                const { fullName, rawDob } = resolveStudentFullNameAndDob(st);
+                const enName = resolveStudentEnglishName(activeDojoClassId, st);
+                const dobFormatted = formatIsoDobToVN(rawDob);
+                const ageAuto = calculateAgeFromDob(rawDob);
+
+                let stageText = "Trứng";
+                if (pts >= adultThreshold) stageText = "Quái vật trưởng thành";
+                else if (pts >= hatchThreshold) stageText = "Quái vật nhỏ";
+
+                return [idx + 1, fullName, enName, st.shortName || "", dobFormatted, ageAuto !== "" ? ageAuto : "", pts, stageText];
+            });
+
+            const worksheetData = [...headerRows, ...studentRows];
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(worksheetData);
+
+            ws["!merges"] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
+                { s: { r: 2, c: 0 }, e: { r: 2, c: 7 } }
+            ];
+
+            ws["!cols"] = [
+                { wch: 10 }, { wch: 26 }, { wch: 18 }, { wch: 18 }, { wch: 15 }, { wch: 8 }, { wch: 16 }, { wch: 24 }
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, "Bang_Diem_Lop");
+            const safeClassSlug = removeAccents(className).replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "Lop_Hoc";
+            XLSX.writeFile(wb, `Bang_Diem_${safeClassSlug}.xlsx`);
+            showToast(`Đã xuất file Excel bảng điểm lớp "${className}"!`, "📥");
+        };
+
+        // =========================================================================
+        // CHUYỂN ĐỔI NGÔN NGỮ TOÀN TRANG (TIẾNG VIỆT <-> TIẾNG ANH)
+        // =========================================================================
+        let currentAppLang = localStorage.getItem("ipro_app_lang_v1") || "vi";
+
+        const APP_I18N_TEXTS = {
+            vi: {
+                homeBadge: "CỔNG THÔNG TIN & ĐÁNH GIÁ HỌC TẬP",
+                homeSubtitle: "Đồng hành cùng sự tiến bộ mỗi ngày của con – Vui lòng chọn vai trò của bạn để tiếp tục",
+                parentCardTag: "Tra cứu nhanh",
+                parentCardTitle: "Bạn là Phụ huynh",
+                parentCardDesc: "Xem phiếu điểm chi tiết từng kỹ năng, nhận xét của thầy/cô và xem video bài thi nói của con.",
+                parentCardCta: "Tra cứu kết quả của con",
+                teacherCardTag: "Khu vực Nội bộ",
+                teacherCardTitle: "Bạn là Giáo viên",
+                teacherCardDesc: "Quản lý lớp học, điểm tích lũy giờ học, tự động lưu điểm & nhận xét tức thì và quản lý nhân sự.",
+                teacherCardCta: "Đăng nhập chế độ Giáo viên",
+                modeBackHome: "Trang chủ",
+                modeUserHint: "Vui lòng chọn chức năng bạn muốn sử dụng.",
+                modeBadge: "KHÔNG GIAN LÀM VIỆC CỦA THẦY/CÔ",
+                modeTitle: "Chọn Chức Năng Quản Lý Lớp Học",
+                modeSubtitle: "Chọn Trung tâm & Lớp học gọn gàng, dữ liệu đồng bộ thời gian thực trên Firebase",
+                dojoCardTag: "Tương tác trên lớp",
+                dojoCardTitle: "Điểm Tích Lũy Giờ Học",
+                dojoCardDesc: "Lọc theo Trung tâm → Lớp học, tạo lớp tích điểm riêng, điểm danh, cộng/trừ điểm trên trứng & nở nhân vật.",
+                dojoCardCta: "Mở bảng tích điểm lớp học",
+                gradeCardTag: "Phiếu kết quả",
+                gradeCardTitle: "Nhập Điểm Cuối Khóa",
+                gradeCardDesc: "Nhập điểm các kỹ năng, tên tiếng Anh học sinh, chấm Speaking cho GV Nước ngoài & xuất ảnh phiếu gửi phụ huynh.",
+                gradeCardCta: "Mở bảng nhập điểm cuối khóa",
+                btnSelect: "Chọn",
+                btnGroup: "Tạo nhóm",
+                btnMonster: "Chọn quái",
+                btnAttendance: "Điểm danh",
+                sortPrefix: "⇅ Sắp xếp:",
+                btnReset: "Thiết lập lại điểm",
+                monsterBanner: "👾 <strong>Đang ở chế độ Chọn quái:</strong> Chạm vào thẻ học sinh bất kỳ để mở bảng chọn quái vật trưởng thành mặc định cho quả trứng của bé.",
+                btnDoneMonster: "Xong chọn quái",
+                monsterModalSub: "Gán loài quái cố định cho quả trứng",
+                monsterModalDesc: "Chọn một quái vật trưởng thành bên dưới. Quả trứng của học sinh sẽ nở đúng thành trứng quái nhỏ và lớn lên thành quái vật này!"
+            },
+            en: {
+                homeBadge: "STUDENT LEARNING PORTAL & PROGRESS TRACKER",
+                homeSubtitle: "Supporting your child's daily progress – Please select your role to continue",
+                parentCardTag: "Quick Lookup",
+                parentCardTitle: "I am a Parent",
+                parentCardDesc: "View detailed skill scores, teacher feedback, and watch your child's speaking test videos.",
+                parentCardCta: "Check my child's results",
+                teacherCardTag: "Staff Portal",
+                teacherCardTitle: "I am a Teacher",
+                teacherCardDesc: "Manage classes, classroom points, auto-save scores & feedback, and manage staff.",
+                teacherCardCta: "Log in as Teacher",
+                modeBackHome: "Home",
+                modeUserHint: "Please choose the workspace tool you want to use.",
+                modeBadge: "TEACHER WORKSPACE",
+                modeTitle: "Select Classroom Management Mode",
+                modeSubtitle: "Filter cleanly by Center & Class with real-time Firebase cloud sync",
+                dojoCardTag: "Live Classroom",
+                dojoCardTitle: "Classroom Reward Points",
+                dojoCardDesc: "Filter by Center → Class, create standalone point classes, take attendance, left-click (+1) / right-click (-1) on eggs.",
+                dojoCardCta: "Open Classroom Points Board",
+                gradeCardTag: "Report Cards",
+                gradeCardTitle: "Final Term Grading",
+                gradeCardDesc: "Enter skill scores, student English names, Speaking grading for Foreign Teachers & export report cards.",
+                gradeCardCta: "Open Final Grading Dashboard",
+                btnSelect: "Select",
+                btnGroup: "Groups",
+                btnMonster: "Choose Monster",
+                btnAttendance: "Attendance",
+                sortPrefix: "⇅ Sort:",
+                btnReset: "Reset points",
+                monsterBanner: "👾 <strong>Monster Selection Mode:</strong> Tap any student card to assign a default adult monster to their egg.",
+                btnDoneMonster: "Done",
+                monsterModalSub: "Assign default monster species to egg",
+                monsterModalDesc: "Pick an adult monster below. The student's egg will hatch into its baby monster egg and grow into this monster!"
+            }
+        };
+
+
+        const VI_TO_EN_EXACT_MAP = new Map([
+            ["Đang kết nối Đám mây Firebase...", "Connecting to Firebase Cloud..."],
+            ["Đang tải dữ liệu từ Firebase...", "Loading data from Firebase..."],
+            ["Đã kết nối Firebase • Cần kiểm tra phân quyền", "Connected to Firebase • Access rules require review"],
+            ["Chế độ ngoại tuyến (Kiểm tra mạng hoặc Rules)", "Offline mode (Check network or Firebase Rules)"],
+            ["Đang chạy bộ nhớ đệm trên máy", "Running on local device cache"],
+            ["CỔNG THÔNG TIN & ĐÁNH GIÁ HỌC TẬP", "STUDENT LEARNING PORTAL & PROGRESS TRACKER"],
+            ["NHẬT KÝ HÀNH TRÌNH", "LEARNING JOURNEY DIARY"],
+            ["CHINH PHỤC TIẾNG ANH", "CONQUERING ENGLISH"],
+            ["Chinh Phục Tiếng Anh", "Conquering English"],
+            ["Đồng hành cùng sự tiến bộ mỗi ngày của con – Vui lòng chọn vai trò của bạn để tiếp tục", "Supporting your child's daily progress – Please select your role to continue"],
+            ["Tra cứu nhanh", "Quick Lookup"],
+            ["Bạn là Phụ huynh", "I am a Parent"],
+            ["Xem phiếu điểm chi tiết từng kỹ năng, nhận xét của thầy/cô và xem video bài thi nói của con.", "View detailed skill scores, teacher feedback, and watch your child's speaking test videos."],
+            ["Tra cứu kết quả của con", "Check my child's results"],
+            ["Khu vực Nội bộ", "Staff Portal"],
+            ["Bạn là Giáo viên", "I am a Teacher"],
+            ["Quản lý lớp học, điểm tích lũy giờ học, tự động lưu điểm & nhận xét tức thì và quản lý nhân sự.", "Manage classes, classroom points, auto-save scores & feedback, and manage staff."],
+            ["Đăng nhập chế độ Giáo viên", "Log in as Teacher"],
+            ["Hệ thống đồng bộ thời gian thực", "Real-time cloud synchronization"],
+            ["Phân tầng Trung tâm → Lớp học", "Center → Class hierarchy"],
+            ["Tích điểm độc lập & Nhập điểm chuyên sâu", "Standalone points & Final grading"],
+            ["Trang chủ", "Home"],
+            ["Chọn chức năng", "Select Mode"],
+            ["Thoát", "Log Out"],
+            ["Quay lại", "Back"],
+            ["Vui lòng chọn chức năng bạn muốn sử dụng.", "Please choose the workspace tool you want to use."],
+            ["KHÔNG GIAN LÀM VIỆC CỦA THẦY/CÔ", "TEACHER WORKSPACE"],
+            ["Chọn Chức Năng Quản Lý Lớp Học", "Select Classroom Management Mode"],
+            ["Chọn Trung tâm & Lớp học gọn gàng, dữ liệu đồng bộ thời gian thực trên Firebase", "Filter cleanly by Center & Class with real-time Firebase cloud sync"],
+            ["Tương tác trên lớp", "Live Classroom"],
+            ["Điểm Tích Lũy Giờ Học", "Classroom Reward Points"],
+            ["🥚 Điểm Tích Lũy Giờ Học", "🥚 Classroom Reward Points"],
+            ["Lọc theo Trung tâm → Lớp học, tạo lớp tích điểm riêng, điểm danh, cộng/trừ điểm trên trứng & nở nhân vật.", "Filter by Center → Class, create standalone point classes, take attendance, left-click (+1) / right-click (-1) on eggs."],
+            ["Mở bảng tích điểm lớp học", "Open Classroom Points Board"],
+            ["Phiếu kết quả", "Report Cards"],
+            ["Nhập Điểm Cuối Khóa", "Final Term Grading"],
+            ["Nhập điểm các kỹ năng, tên tiếng Anh học sinh, chấm Speaking cho GV Nước ngoài & xuất ảnh phiếu gửi phụ huynh.", "Enter skill scores, student English names, Speaking grading for Foreign Teachers & export report cards."],
+            ["Mở bảng nhập điểm cuối khóa", "Open Final Grading Dashboard"],
+            ["Chuyển sang Nhập điểm cuối khóa →", "Switch to Final Grading →"],
+            ["+ Tạo lớp tích điểm riêng", "+ Create Standalone Point Class"],
+            ["Không gian / Trung tâm giảng dạy", "Teaching Center / Workspace"],
+            ["Buổi học hôm nay:", "Today's session:"],
+            ["🏢 1. Chọn Trung tâm / Lớp riêng:", "🏢 1. Select Center / Standalone Class:"],
+            ["🔍 2. Gõ chữ cái / số đầu để lọc lớp (A → Z):", "🔍 2. Type first letter/number to filter class (A → Z):"],
+            ["Chọn", "Select"],
+            ["Tạo nhóm", "Groups"],
+            ["Chọn quái", "Choose Monster"],
+            ["Điểm danh", "Attendance"],
+            ["⇅ Sắp xếp:", "⇅ Sort:"],
+            ["Mặc định", "Default"],
+            ["Tên A → Z", "Name A → Z"],
+            ["Điểm cao → thấp", "Points High → Low"],
+            ["Điểm thấp → cao", "Points Low → High"],
+            ["Thiết lập lại điểm", "Reset points"],
+            ["🗑️ Xóa lớp riêng này", "🗑️ Delete this standalone class"],
+            ["Chọn tất cả có mặt", "Select all present"],
+            ["Bỏ chọn", "Clear selection"],
+            ["+1 điểm cho nhóm đã chọn", "+1 point for selected"],
+            ["-1 điểm cho nhóm đã chọn", "-1 point for selected"],
+            ["Xong điểm danh", "Done attendance"],
+            ["Xong chọn quái", "Done"],
+            ["Chia nhóm hoạt động trên lớp", "Divide class into activity groups"],
+            ["👥 Thiết Lập Chia Nhóm (Groups)", "👥 Group Setup (Groups)"],
+            ["✕ Đóng chế độ nhóm", "✕ Close group mode"],
+            ["Số Nhóm / Groups:", "Number of Groups:"],
+            ["Thành viên:", "Members per group:"],
+            ["✨ Tạo", "✨ Create"],
+            ["🎯 Bảng Chia Nhóm Đang Hoạt Động", "🎯 Active Groups Board"],
+            ["Bấm vào quả trứng hoặc quái vật bên dưới để vào Group 1", "Tap an egg or monster below to assign to Group 1"],
+            ["↺ Xếp lại thành viên", "↺ Reassign members"],
+            ["✕ Thoát nhóm", "✕ Exit groups"],
+            ["Thêm học sinh siêu tốc", "Quick-add students"],
+            ["Nhập Danh Sách Học Sinh", "Import Student List"],
+            ["+ Thêm Danh Sách Vào Lớp", "+ Add List to Class"],
+            ["Báo cáo tổng hợp", "Summary Report"],
+            ["Xuất Excel Bảng Điểm (Cao → Thấp)", "Export Points to Excel (High → Low)"],
+            ["Tên Trung tâm / Giáo viên", "Center / Teacher Name"],
+            ["Tên Lớp học", "Class Name"],
+            ["📥 Xuất File Excel Điểm Lớp (.xlsx)", "📥 Export Class Points (.xlsx)"],
+            ["Tùy chỉnh lớp học", "Class Customization"],
+            ["Cài Đặt Trứng Nở, Sửa Tên & Tên Tiếng Anh", "Hatch Milestones, Edit Names & English Names"],
+            ["🐣 Nở con nhỏ:", "🐣 Baby hatch:"],
+            ["🌟 Lớn lên:", "🌟 Adult grow:"],
+            ["Danh Sách Học Sinh", "Student List"],
+            ["Chưa có học sinh nào được chọn.", "No student selected yet."],
+            ["👤 THÔNG TIN HỌC SINH", "👤 STUDENT INFORMATION"],
+            ["Đánh Giá Kỹ Năng Nói (Speaking Test)", "Speaking Test Evaluation"],
+            ["Nhận xét Tiếng Việt (Vietnamese)", "Vietnamese Comment (Optional)"],
+            ["Mọi thay đổi tự động lưu lên Firebase sau 1,5 giây ngừng gõ.", "All changes auto-save to Firebase 1.5s after you stop typing."],
+            ["Lưu & Xuất Ảnh Phiếu", "Save & Export Report Card"],
+            ["Lưu Ngay & Ghi Mốc Lịch Sử", "Save Now & Record History"],
+            ["Đổi tên & mật khẩu", "Edit Name & Password"],
+            ["Quản lý Trung tâm", "Manage Centers"],
+            ["QL Giáo viên & Phân quyền", "Manage Teachers & Roles"],
+            ["Khu vực Nội bộ & Tích điểm", "Staff Portal & Points"],
+            ["Đăng Nhập Hệ Thống", "System Sign In"],
+            ["+ Tạo Nick GV", "+ Create Teacher ID"],
+            ["Giáo Viên", "Teacher"],
+            ["Quản Trị", "Manager / Admin"],
+            ["Tên đăng nhập (Nick tài khoản)", "Username (Teacher Account ID)"],
+            ["Mật khẩu (Mặc định là ngày sinh hoặc MK tự tạo)", "Password (Default is DOB or custom password)"],
+            ["Đăng Nhập Giáo Viên →", "Sign In as Teacher →"],
+            ["Mật khẩu Quản trị viên (Admin)", "Master Admin Password"],
+            ["Đăng Nhập Quản Trị Viên →", "Sign In as Admin →"],
+            ["Hủy", "Cancel"],
+            ["Hủy bỏ", "Cancel"],
+            ["Đồng ý", "Confirm"],
+            ["Đã hiểu", "Got it"],
+            ["Xác nhận thao tác", "Confirm Action"],
+            ["Gán loài quái cố định cho quả trứng", "Assign default monster species to egg"],
+            ["Chọn một quái vật trưởng thành bên dưới. Quả trứng của học sinh sẽ nở đúng thành trứng quái nhỏ và lớn lên thành quái vật này!", "Pick an adult monster below. The student's egg will hatch into its baby monster egg and grow into this monster!"],
+            ["Lưu độc lập theo lớp", "Saved independently per class"],
+            ["✅ Lưu độc lập theo lớp", "✅ Saved independently per class"]
+        ]);
+
+        const VI_PLACEHOLDERS_TO_EN = new Map([
+            ["Gõ chữ cái đầu (VD: K, E, 5...) để lọc ngay...", "Type first letter/number (e.g., K, E, 5...) to filter..."],
+            ["Chọn hoặc gõ chữ cái/số đầu của lớp...", "Select or type first letter/number of class..."],
+            ["Nhập tên đăng nhập (VD: Thầy Thịnh Việt Hoàng hoặc nick của bạn)...", "Enter username (e.g., mimi or your teacher ID)..."],
+            ["Nhập mật khẩu...", "Enter password..."],
+            ["Nhập mật khẩu Admin...", "Enter Admin password..."],
+            ["Ví dụ:\nNguyễn Đăng Anh - Leo\nTrần Khánh Linh - Anna\nLê Bảo Linh", "Example:\nNguyen Dang Anh - Leo\nTran Khanh Linh - Anna\nLe Bao Linh"]
+        ]);
+
+        const originalTextNodeCache = new WeakMap();
+        const originalPlaceholderCache = new WeakMap();
+        let isApplyingDomI18n = false;
+
+        function translateDynamicStringToEn(str) {
+            if (!str) return str;
+            const trimmed = str.trim();
+            if (VI_TO_EN_EXACT_MAP.has(trimmed)) {
+                return str.replace(trimmed, VI_TO_EN_EXACT_MAP.get(trimmed));
+            }
+            // Dynamic patterns
+            let out = str;
+            out = out.replace(/Có mặt:\s*(\d+)\/(\d+)\s*\(Vắng:\s*(\d+)\)/g, "Present: $1/$2 (Absent: $3)");
+            out = out.replace(/🐣 Nhỏ:\s*(\d+)\s*•\s*🌟 Lớn:\s*(\d+)\s*điểm/g, "🐣 Baby: $1 • 🌟 Adult: $2 pts");
+            out = out.replace(/\((\d+)\s*lớp\)/g, "($1 classes)");
+            out = out.replace(/(\d+)\s*tuổi/g, "$1 yrs");
+            out = out.replace(/--\s*tuổi/g, "-- yrs");
+            out = out.replace(/Chưa có học sinh nào trong danh sách tích điểm\./g, "No students in this class points list yet.");
+            out = out.replace(/Lớp chưa có học sinh\. Hãy dán danh sách họ tên ở khung bên dưới!/g, "No students in this class yet. Paste student names below!");
+            out = out.replace(/Chỉnh sửa trực tiếp tên hiển thị,\s*Tên Tiếng Anh \(English Name\),\s*ngày sinh hoặc điểm số:/g, "Edit display name, English Name, birthday, or points directly:");
+            out = out.replace(/Dán danh sách họ và tên \(có thể kèm\s*-\s*Tên Tiếng Anh,\s*mỗi bạn 1 dòng\)\. Hệ thống tự lấy tên gọi & tự đánh số nếu trùng\./g, "Paste full names (optionally with - English Name, one per line). Auto-extracts call names & numbers duplicates.");
+            out = out.replace(/Click chuột trái \(\+1 điểm\) • Click chuột phải \(-1 điểm\)/g, "Left-click (+1 pt) • Right-click (-1 pt)");
+            out = out.replace(/☁️ Đã lưu độc lập lúc /g, "☁️ Saved at ");
+            out = out.replace(/✅ Đã lưu trên máy/g, "✅ Saved locally");
+            out = out.replace(/⏳ Đang lưu điểm lớp\.\.\./g, "⏳ Saving class points...");
+            out = out.replace(/✓ Đang mở/g, "✓ Active");
+            out = out.replace(/⭐ Lớp riêng/g, "⭐ Standalone");
+            out = out.replace(/Chưa ghi chương trình/g, "No curriculum set");
+            out = out.replace(/👉 Lần bấm tiếp theo vào quả trứng\/quái vật sẽ xếp vào:\s*(.+?)\s*\((\d+)\/(\d+)\s*thành viên\)/g, "👉 Next tap on an egg/monster assigns to: $1 ($2/$3 members)");
+            out = out.replace(/✅ Tất cả các nhóm đã đủ số lượng thành viên tối đa!/g, "✅ All groups have reached maximum capacity!");
+            out = out.replace(/Chưa có thành viên\./g, "No members yet.");
+            out = out.replace(/🏁 Kết thúc \(Cập nhật điểm (Group \d+)\)/g, "🏁 Finish (Update $1 points)");
+            out = out.replace(/Đã chọn:\s*(\d+)\s*học sinh có mặt/g, "Selected: $1 present students");
+            out = out.replace(/🕒 Đang ở chế độ Điểm danh: Chạm vào thẻ học sinh để chuyển đổi giữa Có mặt và Vắng hôm nay\./g, "🕒 Attendance Mode: Tap a student card to toggle between Present and Absent today.");
+            out = out.replace(/💡 Khi ấn Tạo, các khung trắng Group 1, 2\.\.\. sẽ hiện ra\. Bấm vào quả trứng hoặc quái vật bên dưới để xếp lần lượt vào từng nhóm\./g, "💡 Click Create to open Group cards. Tap eggs/monsters below to assign students sequentially.");
+            return out;
+        }
+
+        function applyFullDomI18n(lang) {
+            if (isApplyingDomI18n) return;
+            isApplyingDomI18n = true;
+            try {
+                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+                let node;
+                while ((node = walker.nextNode())) {
+                    const parentTag = node.parentElement?.tagName;
+                    if (!parentTag || parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
+                    // Skip user data names inside student cards / dropdown items
+                    if (node.parentElement?.closest("#dojoSettingsStudentsTable") && !node.nodeValue.includes("tuổi") && !node.nodeValue.includes("Chưa có")) continue;
+
+                    const curVal = node.nodeValue;
+                    if (!curVal || !curVal.trim()) continue;
+
+                    if (lang === "en") {
+                        if (!originalTextNodeCache.has(node)) {
+                            originalTextNodeCache.set(node, curVal);
+                        }
+                        const orig = originalTextNodeCache.get(node);
+                        const translated = translateDynamicStringToEn(orig);
+                        if (translated !== curVal) {
+                            node.nodeValue = translated;
+                        }
+                    } else {
+                        if (originalTextNodeCache.has(node)) {
+                            const orig = originalTextNodeCache.get(node);
+                            if (orig && node.nodeValue !== orig) {
+                                node.nodeValue = orig;
+                            }
+                        }
+                    }
+                }
+
+                // Translate <option> elements
+                document.querySelectorAll("select option").forEach(opt => {
+                    if (lang === "en") {
+                        if (!originalTextNodeCache.has(opt)) originalTextNodeCache.set(opt, opt.textContent);
+                        opt.textContent = translateDynamicStringToEn(originalTextNodeCache.get(opt));
+                    } else if (originalTextNodeCache.has(opt)) {
+                        opt.textContent = originalTextNodeCache.get(opt);
+                    }
+                });
+
+                // Translate input/textarea placeholders
+                document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+                    if (lang === "en") {
+                        if (!originalPlaceholderCache.has(el)) originalPlaceholderCache.set(el, el.getAttribute("placeholder"));
+                        const origPh = originalPlaceholderCache.get(el);
+                        if (VI_PLACEHOLDERS_TO_EN.has(origPh)) {
+                            el.setAttribute("placeholder", VI_PLACEHOLDERS_TO_EN.get(origPh));
+                        }
+                    } else if (originalPlaceholderCache.has(el)) {
+                        el.setAttribute("placeholder", originalPlaceholderCache.get(el));
+                    }
+                });
+            } finally {
+                isApplyingDomI18n = false;
+            }
+        }
+
+        let domI18nDebounceTimer = null;
+        const domI18nObserver = new MutationObserver((mutations) => {
+            if (currentAppLang !== "en" || isApplyingDomI18n) return;
+            // Chỉ chạy khi có thêm node mới thực sự vào DOM, gom nhóm bằng requestAnimationFrame/debounce để chống đơ máy
+            let hasAddedElements = false;
+            for (let i = 0; i < mutations.length; i++) {
+                if (mutations[i].addedNodes && mutations[i].addedNodes.length > 0) {
+                    hasAddedElements = true;
+                    break;
+                }
+            }
+            if (!hasAddedElements) return;
+            clearTimeout(domI18nDebounceTimer);
+            domI18nDebounceTimer = setTimeout(() => {
+                if (currentAppLang === "en" && !isApplyingDomI18n) {
+                    applyFullDomI18n("en");
+                }
+            }, 80);
+        });
+        domI18nObserver.observe(document.body, { childList: true, subtree: true });
+
+        window.setAppLanguage = function(lang) {
+            currentAppLang = (lang === "en") ? "en" : "vi";
+            localStorage.setItem("ipro_app_lang_v1", currentAppLang);
+            document.documentElement.lang = currentAppLang;
+
+            const btnVi = $id("btnLangVi");
+            const btnEn = $id("btnLangEn");
+            if (btnVi && btnEn) {
+                const activeCls = "px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-black tracking-wide transition-all bg-gradient-to-b from-[#1EA0FF] to-[#0074E8] text-white shadow-sm";
+                const idleCls = "px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-black tracking-wide transition-all text-[#0E2356] hover:text-sky-600";
+                if (currentAppLang === "vi") {
+                    btnVi.className = activeCls;
+                    btnEn.className = idleCls;
+                } else {
+                    btnEn.className = activeCls;
+                    btnVi.className = idleCls;
+                }
+            }
+
+            const t = APP_I18N_TEXTS[currentAppLang];
+            if ($id("lblDojoBtnSelect")) $id("lblDojoBtnSelect").textContent = t.btnSelect;
+            if ($id("lblDojoBtnGroup")) $id("lblDojoBtnGroup").textContent = t.btnGroup;
+            if ($id("lblDojoBtnMonster")) $id("lblDojoBtnMonster").textContent = t.btnMonster;
+            if ($id("lblDojoShuffleTooltip")) $id("lblDojoShuffleTooltip").textContent = currentAppLang === "en" ? "🎲 Shuffle monsters randomly" : "🎲 Xáo quái ngẫu nhiên";
+            if ($id("lblDojoBtnAttendance")) $id("lblDojoBtnAttendance").textContent = t.btnAttendance;
+            if ($id("lblDojoSortPrefix")) $id("lblDojoSortPrefix").textContent = t.sortPrefix;
+            if ($id("lblDojoBtnReset")) $id("lblDojoBtnReset").textContent = t.btnReset;
+            if ($id("dojoMonsterModeBannerText")) $id("dojoMonsterModeBannerText").innerHTML = t.monsterBanner;
+            if ($id("btnDoneMonsterMode")) $id("btnDoneMonsterMode").textContent = t.btnDoneMonster;
+            if ($id("monsterModalSubtitle")) $id("monsterModalSubtitle").textContent = t.monsterModalSub;
+            if ($id("monsterModalDesc")) $id("monsterModalDesc").textContent = t.monsterModalDesc;
+
+            if ($id("homeBadgeText")) $id("homeBadgeText").textContent = t.homeBadge;
+            if ($id("homeSubtitleText")) $id("homeSubtitleText").textContent = t.homeSubtitle;
+            if ($id("parentCardTagText")) $id("parentCardTagText").textContent = t.parentCardTag;
+            if ($id("parentCardTitleText")) $id("parentCardTitleText").textContent = t.parentCardTitle;
+            if ($id("parentCardDescText")) $id("parentCardDescText").textContent = t.parentCardDesc;
+            if ($id("parentCardCtaText")) $id("parentCardCtaText").textContent = t.parentCardCta;
+            if ($id("teacherCardTagText")) $id("teacherCardTagText").textContent = t.teacherCardTag;
+            if ($id("teacherCardTitleText")) $id("teacherCardTitleText").textContent = t.teacherCardTitle;
+            if ($id("teacherCardDescText")) $id("teacherCardDescText").textContent = t.teacherCardDesc;
+            if ($id("teacherCardCtaText")) $id("teacherCardCtaText").textContent = t.teacherCardCta;
+
+            if ($id("modeBackHomeText")) $id("modeBackHomeText").textContent = t.modeBackHome;
+            if ($id("modeUserHintText")) $id("modeUserHintText").textContent = t.modeUserHint;
+            if ($id("modeBadgeText")) $id("modeBadgeText").textContent = t.modeBadge;
+            if ($id("modeTitleText")) $id("modeTitleText").textContent = t.modeTitle;
+            if ($id("modeSubtitleText")) $id("modeSubtitleText").textContent = t.modeSubtitle;
+            if ($id("dojoCardTagText")) $id("dojoCardTagText").textContent = t.dojoCardTag;
+            if ($id("dojoCardTitleText")) $id("dojoCardTitleText").textContent = t.dojoCardTitle;
+            if ($id("dojoCardDescText")) $id("dojoCardDescText").textContent = t.dojoCardDesc;
+            if ($id("dojoCardCtaText")) $id("dojoCardCtaText").textContent = t.dojoCardCta;
+            if ($id("gradeCardTagText")) $id("gradeCardTagText").textContent = t.gradeCardTag;
+            if ($id("gradeCardTitleText")) $id("gradeCardTitleText").textContent = t.gradeCardTitle;
+            if ($id("gradeCardDescText")) $id("gradeCardDescText").textContent = t.gradeCardDesc;
+            if ($id("gradeCardCtaText")) $id("gradeCardCtaText").textContent = t.gradeCardCta;
+
+            const sortSel = $id("dojoSortSelect");
+            if (sortSel && sortSel.options.length >= 4) {
+                sortSel.options[0].text = currentAppLang === "en" ? "Default" : "Mặc định";
+                sortSel.options[1].text = currentAppLang === "en" ? "Name A → Z" : "Tên A → Z";
+                sortSel.options[2].text = currentAppLang === "en" ? "Points High → Low" : "Điểm cao → thấp";
+                sortSel.options[3].text = currentAppLang === "en" ? "Points Low → High" : "Điểm thấp → cao";
+            }
+
+            if (!$id("dojoClassPointsView")?.classList.contains("hidden")) {
+                populateDojoCenterFilterSelect();
+                renderDojoHorizontalClasses();
+                renderDojoWorkspace();
+            }
+            if (!$id("staffDashboardView")?.classList.contains("hidden")) {
+                renderStaffDashboard();
+            }
+            applyFullDomI18n(currentAppLang);
+        };
+
+        // =====================================================================
+        // Khôi phục phiên giao diện khi F5/Ctrl+F5 (chỉ trong cùng tab).
+        // CẢNH BÁO: Phiên giao diện không xác thực người dùng với máy chủ.
+        // Chỉ triển khai lên main sau khi thay bằng Firebase Auth và Rules theo vai trò.
+        // =====================================================================
+        const TAB_STAFF_SESSION_KEY = "ipro_portal_staff_tab_session_v1";
+        const TAB_STAFF_SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 giờ
+        const STAFF_VIEW_IDS = ["staffModeChoiceView", "staffDashboardView", "teacherManagerView", "dojoClassPointsView"];
+
+        function clearTabStaffSession() {
+            try { sessionStorage.removeItem(TAB_STAFF_SESSION_KEY); } catch (_) {}
+        }
+
+        function getVisibleStaffViewId() {
+            return STAFF_VIEW_IDS.find(id => !$id(id)?.classList.contains("hidden")) || "";
+        }
+
+        function saveTabStaffSession() {
+            if (!currentSessionRole) return;
+            const view = getVisibleStaffViewId();
+            if (!view) return;
+            try {
+                sessionStorage.setItem(TAB_STAFF_SESSION_KEY, JSON.stringify({
+                    role: currentSessionRole,
+                    teacherId: loggedInTeacherId || null,
+                    view,
+                    staffClassId: activeStaffClassId,
+                    staffStudentId: activeStaffStudentId,
+                    staffCenterFilter: activeStaffCenterFilter,
+                    dojoClassId: activeDojoClassId,
+                    dojoCenterFilter: activeDojoCenterFilter,
+                    savedAt: Date.now()
+                }));
+            } catch (e) {
+                console.warn("[App] Trình duyệt không cho lưu trạng thái tab:", e);
+            }
+        }
+
+        async function restoreTabStaffSession() {
+            if (!isInitialCloudSyncDone) return;
+            let remembered;
+            try {
+                const raw = sessionStorage.getItem(TAB_STAFF_SESSION_KEY);
+                if (!raw) return;
+                remembered = JSON.parse(raw);
+            } catch (_) {
+                clearTabStaffSession();
+                return;
+            }
+
+            if (!remembered || !STAFF_VIEW_IDS.includes(remembered.view)
+                    || !Number.isFinite(remembered.savedAt)
+                    || Date.now() - remembered.savedAt > TAB_STAFF_SESSION_TTL_MS
+                    || Date.now() < remembered.savedAt) {
+                clearTabStaffSession();
+                return;
+            }
+
+            // Chỉ khôi phục trạng thái của giáo viên còn tồn tại trong dữ liệu đã tải.
+            // Không dùng sessionStorage làm căn cứ cấp quyền Firebase.
+            if (remembered.role === "admin" && !remembered.teacherId) {
+                currentSessionRole = "admin";
+                loggedInTeacherId = null;
+            } else {
+                const teacher = (coreState.teachers || []).find(t => t.id === remembered.teacherId);
+                if (!teacher) { clearTabStaffSession(); return; }
+                const role = ["dept_head", "foreign_teacher", "independent_teacher"].includes(teacher.role)
+                    ? teacher.role : "teacher";
+                currentSessionRole = role;
+                loggedInTeacherId = teacher.id;
+            }
+
+            if (remembered.view === "dojoClassPointsView") {
+                activeDojoClassId = String(remembered.dojoClassId || "");
+                await openDojoClassPointsPortal();
+                const accessible = getAccessibleDojoClasses();
+                if (accessible.some(c => c.id === remembered.dojoClassId)) {
+                    activeDojoClassId = remembered.dojoClassId;
+                    activeDojoCenterFilter = String(remembered.dojoCenterFilter || "ALL");
+                    if ($id("dojoCenterFilterSelect")) $id("dojoCenterFilterSelect").value = activeDojoCenterFilter;
+                    renderDojoHorizontalClasses();
+                    renderDojoWorkspace();
+                    await loadAndSubscribeDojoClassFromCloud(activeDojoClassId);
+                }
+            } else if (remembered.view === "staffDashboardView") {
+                if (isIndependentTeacher()) {
+                    await openDojoClassPointsPortal();
+                } else {
+                    openFinalGradingDashboard();
+                    const available = getAccessibleClasses();
+                    if (available.some(c => c.id === remembered.staffClassId)) {
+                        activeStaffClassId = remembered.staffClassId;
+                        activeStaffCenterFilter = String(remembered.staffCenterFilter || "ALL");
+                        activeStaffStudentId = available.find(c => c.id === activeStaffClassId)?.students?.some(st => st.id === remembered.staffStudentId)
+                            ? remembered.staffStudentId : "";
+                        renderStaffDashboard();
+                    }
+                }
+            } else if (remembered.view === "teacherManagerView" && isStaffElevated()) {
+                openStaffModeChoiceScreen();
+                await openTeacherManagerView();
+            } else {
+                openStaffModeChoiceScreen();
+            }
+            saveTabStaffSession();
+        }
+
+        // pagehide ghi trước khi tải lại. Không lưu mật khẩu hoặc dữ liệu học sinh.
+        window.addEventListener("pagehide", saveTabStaffSession);
+
+        // Khởi chạy ứng dụng; chỉ khôi phục sau khi Firebase tải dữ liệu tài khoản.
+        loadAllFromLocalCache();
+        window.setAppLanguage(currentAppLang);
+        initRealtimeFirebase().then(restoreTabStaffSession).catch(err => {
+            console.error("[App] Không thể khôi phục phiên sau F5:", err);
+        });
+    </script>
+<!-- Nút biểu tượng nổi góc phải -->
+<div class="status-fab-wrap" id="statusFabWrap">
+  <button type="button" class="status-fab-btn" id="statusFabBtn" title="Trạng thái hệ thống">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+    </svg>
+  </button>
+  <div class="status-popover" id="statusPopover">
+    <div class="status-badge-mini">Đã kết nối Firebase • Sẵn sàng</div>
+    <div class="status-meta-mini">Guard V3 · 2026-12-16</div>
+    <a href="javascript:void(0)" class="status-uid-link" onclick="alert('Kiểm tra mã thiết bị trong mục Quản lý')">
+      Mã thiết bị quản lý (UID)
+    </a>
+  </div>
+</div>
+
+<script>
+  const fabBtn = document.getElementById('statusFabBtn');
+  const popover = document.getElementById('statusPopover');
+  const fabWrap = document.getElementById('statusFabWrap');
+
+  fabBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    popover.classList.toggle('show');
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!fabWrap.contains(e.target)) {
+      popover.classList.remove('show');
+    }
+  });
+</script>
+</body>
+</html>
