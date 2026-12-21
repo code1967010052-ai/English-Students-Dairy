@@ -1,0 +1,7 @@
+{
+  "name": "esd-v3-local-access",
+  "private": true,
+  "scripts": {"test": "node test.cjs", "start": "node server.cjs"},
+  "dependencies": {"firebase":"10.12.2","@firebase/rules-unit-testing":"3.0.4"},
+  "devDependencies": {"jsdom":"26.1.0"}
+}

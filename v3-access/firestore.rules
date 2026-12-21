@@ -1,0 +1,82 @@
+// Local V3 cutover candidate. No public fallback to MAIN, STAFF or legacy Dojo.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function person(uid) {
+      return get(/databases/$(database)/documents/esdUsers/$(uid)).data;
+    }
+    function me() { return person(request.auth.uid); }
+    function active() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && me().enabled == true && me().center is string && me().center.size() > 0
+        && me().role in ['admin','teacher','foreign_teacher','dept_head','independent_teacher'];
+    }
+    // Only a trusted API may hold this assertion, never issue it to a browser.
+    function gateway() { return active() && request.auth.token.get('v3Gateway',false) == true; }
+    function admin() { return me().role == 'admin'; }
+    function row(cid) {
+      return get(/databases/$(database)/documents/esdClasses/$(cid)).data;
+    }
+    function access(cid) {
+      let p = /databases/$(database)/documents/esdUsers/$(request.auth.uid)/classes/$(cid);
+      return exists(p) ? get(p).data : {};
+    }
+    function visible(c, grant) {
+      return c.archived == false && (
+        (c.center == me().center && (admin() || grant.get('view',false) == true))
+        || (grant.get('legacy',false) == true && grant.get('view',false) == true));
+    }
+    function can(grant, action) {
+      return admin() ? grant.get(action,false) == true : action in me().teacherActions;
+    }
+    function change(cid) {
+      let grant = access(cid);
+      let keys = request.resource.data.diff(resource.data).affectedKeys();
+      return visible(resource.data,grant)
+        && request.resource.data.rev == resource.data.rev + 1
+        && ((keys.hasOnly(['rev','archived']) && request.resource.data.archived == true && can(grant,'remove'))
+         || (keys.hasOnly(['rev','name','curriculum','term','hatchThreshold','adultThreshold','profiles','dojoProfiles','attendance','grades','points','receipt'])
+           && (!keys.hasAny(['name','curriculum','term','hatchThreshold','adultThreshold']) || can(grant,'info'))
+           && (!keys.hasAny(['profiles','dojoProfiles','attendance']) || can(grant,'students'))
+           && (!keys.hasAny(['grades','points']) || can(grant,'points'))
+           && (!keys.hasAny(['receipt']) || keys.hasAny(['dojoProfiles','attendance','points','hatchThreshold','adultThreshold']))));
+    }
+    function mayAssign(uid,cid) {
+      return gateway() && admin() && uid != request.auth.uid
+        && person(uid).enabled == true
+        && person(uid).role in ['teacher','foreign_teacher','dept_head','independent_teacher']
+        && person(uid).center == me().center && row(cid).center == me().center
+        && row(cid).archived == false;
+    }
+    function createdHere(cid) {
+      let p = /databases/$(database)/documents/esdClasses/$(cid);
+      return !exists(p) && getAfter(p).data.createdBy == request.auth.uid
+        && getAfter(p).data.center == me().center;
+    }
+    function newClass(cid) {
+      let c = request.resource.data;
+      return cid.matches('^class-[0-9a-f-]{36}$') && c.kind in me().createKinds
+        && c.center == me().center && c.createdBy == request.auth.uid
+        && c.rev == 1 && c.archived == false
+        && c.profiles == [] && c.grades == {} && c.dojoProfiles == [] && c.points == {};
+    }
+    match /esdUsers/{uid} {
+      allow get: if active() && (uid == request.auth.uid ||
+        (admin() && resource.data.center == me().center && resource.data.role != 'admin'));
+      match /classes/{cid} {
+        allow get: if active() && (uid == request.auth.uid || mayAssign(uid,cid));
+        allow create: if request.resource.data.keys().hasOnly(['view'])
+          && (mayAssign(uid,cid) || (gateway() && !admin() && uid == request.auth.uid && createdHere(cid)))
+          && request.resource.data.view == true;
+        allow delete: if mayAssign(uid,cid) && resource.data.keys().hasOnly(['view']);
+      }
+    }
+    match /esdClasses/{cid} {
+      allow get: if active() && visible(resource.data,access(cid));
+      allow update: if gateway() && change(cid);
+      allow create: if gateway() && newClass(cid);
+      // Existing class rights and hard deletes are never self-service operations.
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

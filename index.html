@@ -2549,7 +2549,11 @@
         function runTransaction(database, work, ...args) {
             return firestoreRunTransaction(database, tx => work({
                 get: (...a) => tx.get(...a),
-                set: (ref,data,...a) => tx.set(ref,stampWrite(data),...a),
+                set: (ref,data,...a) => {
+                    const stamped = stampWrite(data);
+                    tx.set(ref,stamped,...a);
+                    return stamped.writeNonce;
+                },
                 update: (ref,data,...a) => tx.update(ref,stampWrite(data),...a)
             }), ...args);
         }
@@ -7912,48 +7916,111 @@
             const file=event.target.files?.[0]; event.target.value="";
             if(!file || currentSessionRole!=="admin") return;
             try {
-                const parsed=JSON.parse(await file.text()); const incoming=parsed.coreState||parsed;
+                const parsed=JSON.parse(await file.text()); const incoming=parsed.coreState === undefined ? parsed : parsed.coreState;
                 if(!incoming || !Array.isArray(incoming.classes) || !Array.isArray(incoming.teachers) || (parsed.projectId && parsed.projectId!==firebaseConfig.projectId)) throw new Error("BACKUP_INVALID");
-                const incomingDojo=parsed.dojoByClass||{};
-                if(!incomingDojo || typeof incomingDojo!=="object" || Array.isArray(incomingDojo)) throw new Error("DOJO_INVALID");
-                if (incoming.dojoOnlyClasses!==undefined && !Array.isArray(incoming.dojoOnlyClasses)) throw new Error("BACKUP_INVALID");
-                const safeId = id=>typeof id==="string" && /^[A-Za-z0-9_-]{1,180}$/.test(id);
-                for(const c of [...incoming.classes,...(incoming.dojoOnlyClasses||[])]) if(!safeId(c?.id)||typeof c.name!=="string"||/[<>]/.test(c.name)) throw new Error("CLASS_INVALID");
-                for(const c of incoming.classes) if(!Array.isArray(c.students)||c.students.some(st=>!safeId(st?.id))) throw new Error("STUDENT_INVALID");
-                for(const t of incoming.teachers) if(!safeId(t?.id)||typeof t.name!=="string") throw new Error("TEACHER_INVALID");
-                const ids=new Set([...incoming.classes,...(incoming.dojoOnlyClasses||[])].map(c=>c.id));
-                for(const [id,d] of Object.entries(incomingDojo)) if(!ids.has(id)||!Array.isArray(d?.students)) throw new Error("DOJO_INVALID");
+                const incomingDojo = parsed.dojoByClass === undefined ? {} : parsed.dojoByClass;
+                const isRecord = v => v && typeof v === "object" && !Array.isArray(v);
+                const safeId = id => typeof id === "string" && /^[A-Za-z0-9_-]{1,180}$/.test(id);
+                const hasName = v => typeof v === "string" && v.trim() && !/[<>]/.test(v);
+                const validRows = rows => Array.isArray(rows) && rows.every(x => safeId(x?.id)) &&
+                    new Set(rows.map(x => x.id)).size === rows.length;
+                if (!isRecord(incomingDojo) || (parsed.dojoMetaByClass !== undefined && !isRecord(parsed.dojoMetaByClass)) ||
+                    (parsed.schemaVersion === 3 && (!parsed.coreState || !parsed.dojoByClass)) ||
+                    !validRows(incoming.teachers) || incoming.teachers.some(t => !hasName(t.name) || typeof t.password !== "string" || !t.password) ||
+                    (incoming.centers !== undefined && (!Array.isArray(incoming.centers) || incoming.centers.some(c => typeof c !== "string" || !c.trim())))) {
+                    throw new Error("BACKUP_INVALID");
+                }
+                const active = incoming.dojoOnlyClasses === undefined ? [] : incoming.dojoOnlyClasses;
+                const archived = incoming.archivedDojoOnlyClasses === undefined ? [] : incoming.archivedDojoOnlyClasses;
+                if (!Array.isArray(active) || !Array.isArray(archived)) throw new Error("BACKUP_INVALID");
+                const privateClasses = [...active, ...archived];
+                const classes = [...incoming.classes, ...privateClasses];
+                if ((!classes.length && !incoming.teachers.length && !incoming.centers?.length) || !validRows(classes) || classes.some(c => !hasName(c.name)) ||
+                    privateClasses.some(c => !safeId(c.ownerTeacherId))) throw new Error("CLASS_INVALID");
+                for (const c of incoming.classes) {
+                    if (!validRows(c.students) || c.students.some(st => !hasName(st.name))) throw new Error("STUDENT_INVALID");
+                }
+                const ids = new Set(classes.map(c => c.id));
+                const dojoData = new Map(Object.entries(incomingDojo));
+                for (const [id, data] of dojoData) {
+                    if (!ids.has(id) || !validRows(data?.students) ||
+                        data.students.some(st => !Number.isSafeInteger(st.points) || !Number.isSafeInteger(st.creatureIdx) || st.creatureIdx < 0) ||
+                        (data.attendance !== undefined && !isRecord(data.attendance))) throw new Error("DOJO_INVALID");
+                    const meta = parsed.dojoMetaByClass?.[id];
+                    if (meta && meta.id !== id) throw new Error("DOJO_META_INVALID");
+                }
                 openConfirmModal("Khôi phục bổ sung từ bản sao lưu?", "Chỉ bổ sung dữ liệu bị thiếu. Không ghi đè điểm, mật khẩu hay lớp đã có. Bản sao lưu cũ không chứa Dojo sẽ không khôi phục được điểm tích lũy.", async()=>{
                     try {
                         if(currentSessionRole!=="admin" || !isInitialCloudSyncDone || hasUnsavedAutoChanges || dojoDirtyClassIds.size || pendingCoreSyncCount) throw new Error("PENDING_CHANGES");
                         const before=await collectServerBackup(); downloadBackup(before,"Truoc_Khoi_Phuc");
-                        const readIds=[...new Set([...Object.keys(incomingDojo),...(incoming.dojoOnlyClasses||[]).map(c=>c.id)])];
-                        const entries=readIds.map(id=>[id,incomingDojo[id]]);
-                        if(entries.length>400) throw new Error("BACKUP_TOO_MANY_CLASSES");
-                        const merged=await runTransaction(db,async tx=>{
-                            const m=await tx.get(mainDocRef), st=await tx.get(staffDocRef);
-                            if(!m.exists()) throw new Error("MAIN_MISSING");
-                            const live=parseMainStrict(m.data().payload), liveStaff=parseArrayStrict(st,"STAFF");
-                            const reads=await Promise.all(entries.map(async ([id,data])=>({id,data,ref:doc(db,COLLECTION_NAME,`dojo_class_${id}`)})).map(async x=>({...x,snap:await tx.get(x.ref)})));
-                            const presentIds=new Set(reads.filter(x=>x.snap.exists()||x.data).map(x=>x.id));
-                            const validIncoming={...incoming,dojoOnlyClasses:(incoming.dojoOnlyClasses||[]).filter(c=>presentIds.has(c.id))};
-                            const result=mergeBackupMissing(live,validIncoming);
-                            // Existing account records stay authoritative; add only missing IDs.
-                            const staffIds=new Set(liveStaff.map(t=>t.id));
-                            for(const t of result.teachers) if(!staffIds.has(t.id)){liveStaff.push(t);staffIds.add(t.id);}
-                            const safeResult=guardMainCatalogWrite(m.data().payload, JSON.parse(JSON.stringify(result)), true);
-                            const stamp=new Date().toISOString();
-                            tx.update(mainDocRef,{payload:JSON.stringify(safeResult),updatedAt:stamp});
-                            tx.update(staffDocRef,{payload:JSON.stringify(liveStaff),updatedAt:stamp});
-                            for(const x of reads) if(!x.snap.exists() && x.data) {
-                                const meta=result.dojoOnlyClasses.find(c=>c.id===x.id);
-                                tx.set(x.ref,{payload:JSON.stringify(x.data),updatedAt:stamp,...(meta?{classMeta:meta}:{})});
+                        const readIds = new Set([...dojoData.keys(), ...privateClasses.map(c => c.id)]);
+                        if (readIds.size > 400) throw new Error("BACKUP_TOO_MANY_CLASSES");
+                        const refs = Array.from(readIds, id => ({
+                            id, data: dojoData.get(id), ref: doc(db, COLLECTION_NAME, `dojo_class_${id}`)
+                        }));
+                        const merged = await runTransaction(db, async tx => {
+                            // Complete all reads on every retry before staging any writes.
+                            const [m, st, ...snaps] = await Promise.all([
+                                tx.get(mainDocRef), tx.get(staffDocRef), ...refs.map(x => tx.get(x.ref))
+                            ]);
+                            if (!m.exists()) throw new Error("MAIN_MISSING");
+                            const rawMain = m.data().payload;
+                            const live = parseMainStrict(rawMain), liveStaff = parseArrayStrict(st, "STAFF");
+                            // Keep existing account records byte-for-byte equivalent, without synthesized defaults.
+                            live.teachers = JSON.parse(rawMain).teachers;
+                            live.archivedDojoOnlyClasses ??= [];
+                            const reads = refs.map((x, i) => ({...x, snap: snaps[i]}));
+                            const livePrivate = new Map([...live.dojoOnlyClasses, ...(live.archivedDojoOnlyClasses || [])].map(c => [c.id, c]));
+                            const liveAcademic = new Set(live.classes.map(c => c.id));
+                            if (incoming.classes.some(c => livePrivate.has(c.id) || (!liveAcademic.has(c.id) && !c.students.length)) ||
+                                privateClasses.some(c => liveAcademic.has(c.id))) throw new Error("CLASS_CONFLICT");
+                            const existingDocs = new Map();
+                            for (const x of reads) {
+                                if (x.snap.exists()) {
+                                    const docData = x.snap.data();
+                                    const students = JSON.parse(docData.payload)?.students;
+                                    if (!Array.isArray(students) || (!students.length && !livePrivate.has(x.id) && !liveAcademic.has(x.id))) {
+                                        throw new Error("DOJO_INVALID");
+                                    }
+                                    existingDocs.set(x.id, docData);
+                                } else if (!x.data?.students.length) {
+                                    throw new Error("DOJO_INCOMPLETE");
+                                }
                             }
-                            return result;
+                            // Never reactivate archived classes or replace current ownership from a stale backup.
+                            const missingPrivate = rows => rows.filter(c => !livePrivate.has(c.id)).map(c => {
+                                const meta = existingDocs.get(c.id)?.classMeta;
+                                if (meta && (meta.id !== c.id || !safeId(meta.ownerTeacherId) || !hasName(meta.name))) throw new Error("DOJO_META_INVALID");
+                                return meta ? {...c, ...meta} : c;
+                            });
+                            const result = mergeBackupMissing(live, {...incoming,
+                                dojoOnlyClasses: missingPrivate(active), archivedDojoOnlyClasses: missingPrivate(archived)
+                            });
+                            const privateById = new Map([...result.dojoOnlyClasses, ...result.archivedDojoOnlyClasses].map(c => [c.id, c]));
+                            const staffIds = new Set(liveStaff.map(t => t.id));
+                            const incomingStaffIds = new Set(incoming.teachers.map(t => t.id));
+                            const addedStaff = result.teachers.filter(t => incomingStaffIds.has(t.id) && !staffIds.has(t.id));
+                            const owners = new Set(["admin", ...result.teachers.map(t => t.id)]);
+                            for (const x of reads) {
+                                const meta = privateById.get(x.id);
+                                if (meta && (!livePrivate.has(x.id) || !x.snap.exists()) && !owners.has(meta.ownerTeacherId)) throw new Error("OWNER_MISSING");
+                            }
+                            if (currentSessionRole !== "admin" || !isInitialCloudSyncDone || hasUnsavedAutoChanges || dojoDirtyClassIds.size || pendingCoreSyncCount) {
+                                throw new Error("PENDING_CHANGES");
+                            }
+                            const stamp = new Date().toISOString();
+                            const mainChanged = JSON.stringify(result) !== JSON.stringify(live);
+                            const safeResult = mainChanged ? guardMainCatalogWrite(rawMain, result, true) : live;
+                            if (mainChanged) tx.update(mainDocRef, {payload: JSON.stringify(safeResult), updatedAt: stamp});
+                            if (addedStaff.length) tx.update(staffDocRef, {payload: JSON.stringify([...liveStaff, ...addedStaff]), updatedAt: stamp});
+                            for (const x of reads) if (!x.snap.exists()) {
+                                const meta = privateById.get(x.id);
+                                tx.set(x.ref, {payload: JSON.stringify(x.data), updatedAt: stamp, ...(meta ? {classMeta: meta} : {})});
+                            }
+                            return safeResult;
                         });
                         coreState=ensureValidCoreState(merged); saveMainLocal(false); refreshActiveViews();
-                        const missing=(incoming.dojoOnlyClasses||[]).filter(c=>!merged.dojoOnlyClasses.some(d=>d.id===c.id)).length;
-                        showToast(missing?`Đã bổ sung; bỏ qua ${missing} lớp riêng không có dữ liệu Dojo.`:"Đã khôi phục bổ sung; dữ liệu đang có được giữ nguyên!",missing?"⚠️":"✅");
+                        showToast("Đã khôi phục bổ sung; dữ liệu đang có được giữ nguyên!", "✅");
                     } catch(e) {console.error(e);showToast("Khôi phục chưa hoàn tất. Kiểm tra kết nối và dữ liệu đang chờ lưu.","⚠️");}
                 });
             } catch(e) { console.error(e); showToast("File sao lưu không hợp lệ hoặc khác dự án.","⚠️"); }
@@ -7987,6 +8054,8 @@
         let dojoDirtyClassIds = new Set();
         const dojoCloudBase = new Map();
         const dojoWrites = new Map();
+        const dojoRemovedStudents = new Map();
+        const dojoPendingAttempts = new Map();
         let dojoUnsubscribeActiveClass = null;
 
         const DOJO_SOUNDS = {
@@ -8117,7 +8186,13 @@
                                 attendance: parsed.attendance || {}
                             };
                             const pending=localStorage.getItem(DOJO_PENDING_PREFIX+classId);
-                            if(pending) {const marker=JSON.parse(pending);dojoDirtyClassIds.add(classId);if(marker.hasBase) dojoCloudBase.set(classId,marker.base);}
+                            if (pending) {
+                                dojoDirtyClassIds.add(classId);
+                                const marker = JSON.parse(pending);
+                                if (marker.hasBase) dojoCloudBase.set(classId, marker.base);
+                                if (Array.isArray(marker.removed)) dojoRemovedStudents.set(classId, new Set(marker.removed));
+                                if (marker.attempt) dojoPendingAttempts.set(classId, marker.attempt);
+                            }
                         }
                     }
                 } catch (e) {}
@@ -8162,11 +8237,19 @@
             } catch (e) {}
         }
 
+        function saveDojoPendingMarker(classId) {
+            localStorage.setItem(DOJO_PENDING_PREFIX + classId, JSON.stringify({
+                hasBase: dojoCloudBase.has(classId), base: dojoCloudBase.get(classId),
+                removed: Array.from(dojoRemovedStudents.get(classId) || []),
+                attempt: dojoPendingAttempts.get(classId)
+            }));
+        }
+
         function scheduleDojoClassSave(classId) {
             if (!classId) return;
             saveDojoClassLocal(classId);
             dojoDirtyClassIds.add(classId);
-            try { localStorage.setItem(DOJO_PENDING_PREFIX+classId,JSON.stringify({hasBase:dojoCloudBase.has(classId),base:dojoCloudBase.get(classId)})); } catch(e) {}
+            try { saveDojoPendingMarker(classId); } catch(e) {}
 
             const badge = $id("dojoSyncStatusBadge");
             if (badge) badge.textContent = "⏳ Đang lưu điểm lớp...";
@@ -8178,7 +8261,20 @@
         }
 
         // Hợp nhất 3 chiều an toàn khi nhiều thiết bị cùng cộng/trừ điểm trên cùng 1 lớp Dojo (bảo toàn điểm, học sinh, linh vật).
-        function mergeDojoClassSafely(baseObj, serverObj, localObj) {
+        function checkDojoRoster(baseObj, localObj, removed) {
+            for (const item of [baseObj, localObj]) {
+                if (!Array.isArray(item?.students) || item.students.some(st => !st?.id) ||
+                    new Set(item.students.map(st => st.id)).size !== item.students.length) throw new Error("DOJO_INVALID");
+            }
+            const ids = new Set(localObj.students.map(st => st.id));
+            if (baseObj.students.some(st => !ids.has(st.id) && !removed.has(st.id))) {
+                throw new Error("DOJO_UNCONFIRMED_REMOVAL");
+            }
+        }
+
+        function mergeDojoClassSafely(baseObj, serverObj, localObj, removed = new Set()) {
+            checkDojoRoster(baseObj, localObj, removed);
+            checkDojoRoster(serverObj, serverObj, removed);
             const safeServer = JSON.parse(JSON.stringify(serverObj));
             const baseStudents = Array.isArray(baseObj?.students) ? baseObj.students : [];
             const serverStudents = Array.isArray(safeServer?.students) ? safeServer.students : [];
@@ -8195,9 +8291,8 @@
                 const bSt = baseById.get(sSt.id);
                 const lSt = localById.get(sSt.id);
                 if (!lSt) {
-                    // Học sinh có trên server nhưng thiếu ở local: chỉ bỏ nếu đúng là vừa bị xóa từ cùng bản base chưa đổi trên server.
-                    const serverUnchangedFromBase = bSt && JSON.stringify(bSt) === JSON.stringify(sSt);
-                    if (!serverUnchangedFromBase) mergedStudents.push(sSt);
+                    if (!bSt) mergedStudents.push(sSt);
+                    else if (JSON.stringify(bSt) !== JSON.stringify(sSt)) throw new Error("DOJO_DELETE_CONFLICT");
                     continue;
                 }
                 const next = { ...sSt };
@@ -8207,8 +8302,8 @@
                 if (bSt) {
                     const localDelta = localPts - basePts;
                     next.points = serverPts + localDelta;
-                } else if (localPts !== serverPts) {
-                    next.points = Math.max(serverPts, localPts);
+                } else if (JSON.stringify(lSt) !== JSON.stringify(sSt)) {
+                    throw new Error("DOJO_ID_CONFLICT");
                 }
                 for (const key of ["shortName", "baseShortName", "fullName", "englishName", "dob", "creatureIdx"]) {
                     if (bSt && lSt[key] !== bSt[key]) next[key] = lSt[key];
@@ -8218,16 +8313,15 @@
 
             // Bổ sung học sinh mới thêm ở thiết bị cục bộ (chưa có trong base và chưa có trên server)
             for (const lSt of localStudents) {
-                if (lSt && lSt.id && !seenIds.has(lSt.id) && !baseById.has(lSt.id)) {
+                if (!seenIds.has(lSt.id) && baseById.has(lSt.id) &&
+                    JSON.stringify(lSt) !== JSON.stringify(baseById.get(lSt.id))) throw new Error("DOJO_STUDENT_CONFLICT");
+                if (!seenIds.has(lSt.id) && !baseById.has(lSt.id)) {
                     mergedStudents.push(JSON.parse(JSON.stringify(lSt)));
                     seenIds.add(lSt.id);
                 }
             }
 
-            // Chặn tuyệt đối việc ghi đè danh sách rỗng lên lớp đang có học sinh trên Firebase
-            if (serverStudents.length > 0 && mergedStudents.length === 0) {
-                throw new Error("DOJO_EMPTY_WIPE_BLOCKED");
-            }
+            checkDojoRoster(safeServer, {students: mergedStudents}, removed);
 
             const baseHatch = Math.max(1, parseInt(baseObj?.hatchThreshold, 10) || 10);
             const serverHatch = Math.max(1, parseInt(safeServer?.hatchThreshold, 10) || 10);
@@ -8268,84 +8362,105 @@
         }
 
         async function pushDojoClassToFirebase(classId) {
-            clearTimeout(dojoSaveTimersByClass[classId]);
+            // All callers for this class await the same queue, including edits made during a retry.
+            if (dojoWrites.has(classId)) return dojoWrites.get(classId);
+            const job = (async () => {
+                do {
+                    clearTimeout(dojoSaveTimersByClass[classId]);
+                    if (!(await saveDojoBatch(classId))) return false;
+                } while (dojoDirtyClassIds.has(classId));
+                return true;
+            })();
+            dojoWrites.set(classId, job);
+            try { return await job; } finally { dojoWrites.delete(classId); }
+        }
+
+        async function saveDojoBatch(classId) {
             try { assertStaffWriteAuthorized(); } catch (e) { return false; }
-            if (dojoWrites.has(classId)) { await dojoWrites.get(classId); if (!dojoDirtyClassIds.has(classId)) return true; }
             const data = dojoStoreByClass[classId];
             if (!data || !db || !isInitialCloudSyncDone || !dojoCloudBase.has(classId)) {
                 if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = "⚠️ Chưa xác minh dữ liệu lớp trên máy chủ; chưa ghi";
                 return false;
             }
             const localSnapshotStr = JSON.stringify(data), base = dojoCloudBase.get(classId);
-            const job = (async()=>{
-                try {
-                    const committed = await runTransaction(db, async tx=>{
-                        const ref = doc(db,COLLECTION_NAME,`dojo_class_${classId}`), snap = await tx.get(ref);
-                        const actual = snap.exists() ? snap.data().payload : null;
-                        let finalDataObj = JSON.parse(localSnapshotStr);
-                        let wasMerged = false;
-
-                        if (actual !== base) {
-                            // Xung đột đa thiết bị: tự động hợp nhất 3 chiều an toàn nếu cả base và server đều hợp lệ
-                            if (typeof actual === "string" && typeof base === "string") {
-                                const baseObj = JSON.parse(base);
-                                const serverObj = JSON.parse(actual);
-                                if (baseObj && serverObj && Array.isArray(serverObj.students)) {
-                                    finalDataObj = mergeDojoClassSafely(baseObj, serverObj, finalDataObj);
-                                    wasMerged = true;
-                                } else {
-                                    throw new Error("DOJO_CONFLICT");
-                                }
-                            } else {
-                                throw new Error("DOJO_CONFLICT");
-                            }
-                        } else if (typeof actual === "string") {
-                            // Chặn ghi rỗng đè lên lớp đang có dữ liệu nếu bản local bất thường
-                            const serverObj = JSON.parse(actual);
-                            if (Array.isArray(serverObj?.students) && serverObj.students.length > 0 && (!Array.isArray(finalDataObj?.students) || finalDataObj.students.length === 0)) {
-                                const baseObj = typeof base === "string" ? JSON.parse(base) : null;
-                                if (!baseObj || !Array.isArray(baseObj.students) || baseObj.students.length === 0) {
-                                    throw new Error("DOJO_EMPTY_WIPE_BLOCKED");
-                                }
-                            }
-                        }
-
-                        const finalPayload = JSON.stringify(finalDataObj);
-                        const meta = (coreState.dojoOnlyClasses||[]).find(c=>c.id===classId);
-                        tx.set(ref,{payload:finalPayload,updatedAt:new Date().toISOString(),...(!snap.exists()&&meta?{classMeta:meta}:{})},{merge:true});
-                        return { finalPayload, finalDataObj, wasMerged };
+            const removed = new Set(dojoRemovedStudents.get(classId));
+            const prior = dojoPendingAttempts.get(classId);
+            try {
+                const committed = await runTransaction(db, async tx=>{
+                    const ref = doc(db,COLLECTION_NAME,`dojo_class_${classId}`), snap = await tx.get(ref);
+                    const actual = snap.exists() ? snap.data().payload : null;
+                    const nonce = snap.exists() ? snap.data().writeNonce : undefined;
+                    assertStaffWriteAuthorized();
+                    // A lost acknowledgement must not cause a second application of the same delta.
+                    const attempt = dojoPendingAttempts.get(classId);
+                    if (attempt?.nonce && nonce === attempt.nonce && typeof actual === "string") {
+                        return {finalPayload: actual, finalDataObj: JSON.parse(actual), submitted: attempt.submitted, wasMerged: true};
+                    }
+                    if (prior && (prior.previousNonce !== nonce || (!nonce && prior.previousPayload !== actual))) {
+                        throw new Error("DOJO_UNKNOWN_COMMIT");
+                    }
+                    if (snap.exists() && typeof actual !== "string") throw new Error("DOJO_INVALID");
+                    const submitted = JSON.parse(localSnapshotStr);
+                    const baseObj = base === null ? {students: []} : JSON.parse(base);
+                    checkDojoRoster(baseObj, submitted, removed);
+                    const wasMerged = actual !== base;
+                    if (wasMerged && (actual === null || base === null)) throw new Error("DOJO_CONFLICT");
+                    const finalDataObj = wasMerged
+                        ? mergeDojoClassSafely(baseObj, JSON.parse(actual), submitted, removed)
+                        : submitted;
+                    const finalPayload = JSON.stringify(finalDataObj);
+                    const meta = (coreState.dojoOnlyClasses||[]).find(c=>c.id===classId);
+                    const writeNonce = tx.set(ref,{payload:finalPayload,updatedAt:new Date().toISOString(),...(!snap.exists()&&meta?{classMeta:meta}:{})},{merge:true});
+                    // Only the last Firestore retry can commit. Keep its receipt across reloads.
+                    dojoPendingAttempts.set(classId, {
+                        nonce: writeNonce, previousNonce: nonce, previousPayload: nonce ? undefined : actual,
+                        submitted: localSnapshotStr
                     });
-                    dojoCloudBase.set(classId, committed.finalPayload);
-                    const currentLocalStr = JSON.stringify(dojoStoreByClass[classId]);
-                    if (currentLocalStr === localSnapshotStr) {
-                        if (committed.wasMerged) {
-                            dojoStoreByClass[classId] = committed.finalDataObj;
-                            saveDojoClassLocal(classId);
-                            if (activeDojoClassId === classId && !$id("dojoClassPointsView")?.classList.contains("hidden")) {
-                                renderDojoWorkspace();
-                            }
-                        }
-                        dojoDirtyClassIds.delete(classId);
-                        try {localStorage.removeItem(DOJO_PENDING_PREFIX+classId);}catch(e){}
-                    } else {
-                        // Người dùng tiếp tục bấm điểm trong lúc đang lưu -> giữ cờ dirty để lưu lượt tiếp theo trên nền mới
-                        dojoDirtyClassIds.add(classId);
-                        try {localStorage.setItem(DOJO_PENDING_PREFIX+classId,JSON.stringify({hasBase:true,base:committed.finalPayload}));}catch(e){}
-                    }
-                    if ($id("dojoSyncStatusBadge")) {
-                        $id("dojoSyncStatusBadge").textContent = committed.wasMerged
-                            ? `☁️ Đã hợp nhất & lưu đa thiết bị lúc ${formatTimeOnly(new Date())}`
-                            : `☁️ Đã lưu độc lập lúc ${formatTimeOnly(new Date())}`;
-                    }
-                    return true;
-                } catch(err) {
-                    dojoDirtyClassIds.add(classId); saveDojoClassLocal(classId);
-                    if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = "⚠️ Chưa lưu lên mây; có thể xung đột dữ liệu";
-                    console.error(err); return false;
+                    saveDojoPendingMarker(classId);
+                    return { finalPayload, finalDataObj, wasMerged, submitted: localSnapshotStr };
+                });
+                const latest = dojoStoreByClass[classId];
+                const changed = JSON.stringify(latest) !== committed.submitted;
+                // Replay only edits made after the submitted snapshot, on top of the committed result.
+                const next = changed
+                    ? mergeDojoClassSafely(JSON.parse(committed.submitted), committed.finalDataObj, latest,
+                        dojoRemovedStudents.get(classId) || new Set())
+                    : committed.finalDataObj;
+                const pending = changed && JSON.stringify(next) !== committed.finalPayload;
+                dojoCloudBase.set(classId, committed.finalPayload);
+                dojoPendingAttempts.delete(classId);
+                if (committed.wasMerged || changed) {
+                    dojoStoreByClass[classId] = next;
+                    saveDojoClassLocal(classId);
                 }
-            })();
-            dojoWrites.set(classId,job);
-            try { return await job; } finally { dojoWrites.delete(classId); }
+                if (pending) {
+                    const remaining = new Set(committed.finalDataObj.students.map(st => st.id));
+                    for (const id of dojoRemovedStudents.get(classId) || []) {
+                        if (!remaining.has(id)) dojoRemovedStudents.get(classId).delete(id);
+                    }
+                    dojoDirtyClassIds.add(classId);
+                    saveDojoPendingMarker(classId);
+                } else {
+                    clearTimeout(dojoSaveTimersByClass[classId]);
+                    dojoDirtyClassIds.delete(classId);
+                    dojoRemovedStudents.delete(classId);
+                    try {localStorage.removeItem(DOJO_PENDING_PREFIX+classId);}catch(e){}
+                }
+                if (committed.wasMerged && activeDojoClassId === classId && !$id("dojoClassPointsView")?.classList.contains("hidden")) {
+                    renderDojoWorkspace();
+                }
+                if (pending) return true;
+                if ($id("dojoSyncStatusBadge")) {
+                    $id("dojoSyncStatusBadge").textContent = committed.wasMerged
+                        ? `☁️ Đã hợp nhất & lưu đa thiết bị lúc ${formatTimeOnly(new Date())}`
+                        : `☁️ Đã lưu độc lập lúc ${formatTimeOnly(new Date())}`;
+                }
+                return true;
+            } catch(err) {
+                dojoDirtyClassIds.add(classId); saveDojoClassLocal(classId);
+                if ($id("dojoSyncStatusBadge")) $id("dojoSyncStatusBadge").textContent = "⚠️ Chưa lưu lên mây; có thể xung đột dữ liệu";
+                console.error(err); return false;
+            }
         }
 
         function flushDojoSyncIfPending() {
@@ -9542,6 +9657,10 @@
         window.dojoRemoveStudentFromList = function(studentId) {
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
+            if (!dojoData.students.some(s => s.id === studentId)) return;
+            if (dojoData.students.length === 1 && !window.confirm("Xóa học sinh cuối cùng khỏi lớp tích điểm này?")) return;
+            if (!dojoRemovedStudents.has(activeDojoClassId)) dojoRemovedStudents.set(activeDojoClassId, new Set());
+            dojoRemovedStudents.get(activeDojoClassId).add(studentId);
             dojoData.students = dojoData.students.filter(s => s.id !== studentId);
             assignUniqueDisplayNames(dojoData.students);
             dojoSelectedStudentIds.delete(studentId);
