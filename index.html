@@ -1010,6 +1010,21 @@
                     </label>
                 </div>
 
+                <div class="bg-teal-50/85 p-4 rounded-2xl border-2 border-teal-200 space-y-2.5">
+                    <div>
+                        <h4 class="text-sm font-black text-teal-950">🔗 Khôi Phục Liên Kết & Kho Lưu Trữ Mềm Lớp Riêng</h4>
+                        <p class="text-xs text-teal-800">Tự động đối chiếu trực tiếp các document <code>dojo_class_*</code> còn nguyên trên Firebase, tự tải bản sao lưu trước khi ghi, không làm mất điểm số hay linh vật.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button type="button" onclick="adminRelinkOrphanedDojoClasses()" class="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs whitespace-nowrap">
+                            🔗 Khôi phục liên kết lớp riêng bị ẩn
+                        </button>
+                        <button type="button" onclick="adminOpenArchivedDojoRestorePrompt()" class="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-extrabold text-xs whitespace-nowrap">
+                            📦 Khôi phục lớp đã lưu trữ mềm
+                        </button>
+                    </div>
+                </div>
+
                 <div class="bg-rose-50/70 p-4 rounded-2xl border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h4 class="text-sm font-black text-rose-950">🔄 Khôi Phục Dữ Liệu Gốc</h4>
@@ -2556,6 +2571,11 @@
 
         const $id = (id) => document.getElementById(id);
 
+        // =========================================================================
+        // IPRO DATA CONTRACT & SYNC GUARD (KHÔNG THAY ĐỔI SCHEMA KHI SỬA GIAO DIỆN)
+        // Bảo toàn: centerName, centers[], teachers[] (có gender), classes[],
+        // dojoOnlyClasses[], archivedDojoOnlyClasses[], catalogVersion.
+        // =========================================================================
         const initialCoreState = {
             centerName: "TRUNG TÂM ANH NGỮ IPRO",
             centers: ["TRUNG TÂM ANH NGỮ IPRO"],
@@ -2574,7 +2594,9 @@
                 }
             ],
             classes: [],
-            dojoOnlyClasses: []
+            dojoOnlyClasses: [],
+            archivedDojoOnlyClasses: [],
+            catalogVersion: 0
         };
 
         let coreState = null;
@@ -2824,6 +2846,12 @@
             } else {
                 obj.dojoOnlyClasses = obj.dojoOnlyClasses.filter(dc => dc && typeof dc === "object");
             }
+            if (!Array.isArray(obj.archivedDojoOnlyClasses)) {
+                obj.archivedDojoOnlyClasses = [];
+            } else {
+                obj.archivedDojoOnlyClasses = obj.archivedDojoOnlyClasses.filter(dc => dc && typeof dc === "object");
+            }
+            obj.catalogVersion = Number.isInteger(obj.catalogVersion) && obj.catalogVersion >= 0 ? obj.catalogVersion : 0;
 
             const centerSet = new Set();
             if (!deletedCenterNames.has(obj.centerName)) centerSet.add(obj.centerName);
@@ -2946,6 +2974,13 @@
                     name: dc.name,
                     curriculum: dc.curriculum || "",
                     ownerTeacherId: dc.ownerTeacherId || ""
+                })),
+                archivedDojoOnlyClasses: (Array.isArray(stateObj?.archivedDojoOnlyClasses) ? stateObj.archivedDojoOnlyClasses : []).map(dc => ({
+                    id: dc.id,
+                    name: dc.name,
+                    curriculum: dc.curriculum || "",
+                    ownerTeacherId: dc.ownerTeacherId || "",
+                    archivedAt: dc.archivedAt || ""
                 }))
             };
             return JSON.stringify(clean);
@@ -2957,7 +2992,9 @@
                 centers: stateObj.centers || getAllCentersList(),
                 teachers: stateObj.teachers,
                 classes: stateObj.classes,
-                dojoOnlyClasses: stateObj.dojoOnlyClasses || []
+                dojoOnlyClasses: stateObj.dojoOnlyClasses || [],
+                archivedDojoOnlyClasses: stateObj.archivedDojoOnlyClasses || [],
+                catalogVersion: Number.isInteger(stateObj.catalogVersion) ? stateObj.catalogVersion : 0
             });
         }
 
@@ -3059,18 +3096,18 @@
                     if (legacyParsed && Array.isArray(legacyParsed.classes)) {
                         if (Array.isArray(legacyParsed.auditLogs) && legacyParsed.auditLogs.length > 0) {
                             auditLogs = enforceAuditLogsSizeGuard(legacyParsed.auditLogs);
-                            saveAuditLocal(true);
+                            saveAuditLocal(false);
                         }
                         if (Array.isArray(legacyParsed.restoreRequests) && legacyParsed.restoreRequests.length > 0) {
                             restoreRequests = legacyParsed.restoreRequests;
-                            saveRestoreLocal(true);
+                            saveRestoreLocal(false);
                         }
                         delete legacyParsed.auditLogs;
                         delete legacyParsed.restoreRequests;
                         coreState = ensureValidCoreState(legacyParsed);
-                        saveMainLocal(true);
+                        saveMainLocal(false);
                         localStorage.removeItem(LEGACY_STORAGE_KEY);
-                        hasLegacyPending = true;
+                        hasLegacyPending = false;
                     }
                 }
             } catch (e) {}
@@ -3160,6 +3197,7 @@
         const deletedClassIds = new Set();
         const deletedDojoOnlyClassIds = new Set();
         const newDojoOnlyClassIds = new Set();
+        const restoredArchivedDojoClassIds = new Set();
         const deletedStudentIds = new Set();
         const deletedCenterNames = new Set();
 
@@ -3231,13 +3269,27 @@
                 mergedClassesMap.set(localCls.id, cloudCls);
             });
 
-            // Hợp nhất danh sách lớp tích điểm riêng (dojoOnlyClasses)
+            // Hợp nhất danh sách lớp tích điểm riêng (dojoOnlyClasses) và kho lưu trữ mềm (archivedDojoOnlyClasses)
             const mergedDojoOnlyMap = new Map();
             (cloud.dojoOnlyClasses || []).forEach(dc => {
-                if (!deletedDojoOnlyClassIds.has(dc.id)) mergedDojoOnlyMap.set(dc.id, { ...dc });
+                if (dc && dc.id && !deletedDojoOnlyClassIds.has(dc.id)) mergedDojoOnlyMap.set(dc.id, { ...dc });
             });
             (local.dojoOnlyClasses || []).forEach(dc => {
-                if (!deletedDojoOnlyClassIds.has(dc.id) && newDojoOnlyClassIds.has(dc.id) && !mergedDojoOnlyMap.has(dc.id)) mergedDojoOnlyMap.set(dc.id, { ...dc });
+                if (dc && dc.id && !deletedDojoOnlyClassIds.has(dc.id) && (newDojoOnlyClassIds.has(dc.id) || restoredArchivedDojoClassIds.has(dc.id)) && !mergedDojoOnlyMap.has(dc.id)) {
+                    mergedDojoOnlyMap.set(dc.id, { ...dc });
+                }
+            });
+
+            const mergedArchivedDojoMap = new Map();
+            (cloud.archivedDojoOnlyClasses || []).forEach(dc => {
+                if (dc && dc.id && !restoredArchivedDojoClassIds.has(dc.id) && !mergedDojoOnlyMap.has(dc.id)) {
+                    mergedArchivedDojoMap.set(dc.id, { ...dc });
+                }
+            });
+            (local.archivedDojoOnlyClasses || []).forEach(dc => {
+                if (dc && dc.id && !restoredArchivedDojoClassIds.has(dc.id) && !mergedDojoOnlyMap.has(dc.id) && !mergedArchivedDojoMap.has(dc.id)) {
+                    mergedArchivedDojoMap.set(dc.id, { ...dc });
+                }
             });
 
             return ensureValidCoreState({
@@ -3245,7 +3297,9 @@
                 centers: Array.from(centerSet),
                 teachers: Array.from(mergedTeachersMap.values()),
                 classes: Array.from(mergedClassesMap.values()),
-                dojoOnlyClasses: Array.from(mergedDojoOnlyMap.values())
+                dojoOnlyClasses: Array.from(mergedDojoOnlyMap.values()),
+                archivedDojoOnlyClasses: Array.from(mergedArchivedDojoMap.values()),
+                catalogVersion: Math.max(Number.isInteger(cloud.catalogVersion) ? cloud.catalogVersion : 0, Number.isInteger(local.catalogVersion) ? local.catalogVersion : 0)
             });
         }
 
@@ -3258,6 +3312,8 @@
         function normalizeOptionalMainCatalogs(o) {
             if (!o || typeof o !== "object") return o;
             if (!Array.isArray(o.dojoOnlyClasses)) o.dojoOnlyClasses = [];
+            if (!Array.isArray(o.archivedDojoOnlyClasses)) o.archivedDojoOnlyClasses = [];
+            o.catalogVersion = Number.isInteger(o.catalogVersion) && o.catalogVersion >= 0 ? o.catalogVersion : 0;
             if (!Array.isArray(o.centers)) {
                 const centerSet = new Set();
                 const defCenter = String(o.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
@@ -3353,27 +3409,49 @@
             return v;
         }
         function corePayload(o) {
-            return JSON.stringify({ centerName: o.centerName, centers: o.centers || [], teachers: o.teachers, classes: o.classes, dojoOnlyClasses: o.dojoOnlyClasses || [] });
+            return JSON.stringify({ centerName: o.centerName, centers: o.centers || [], teachers: o.teachers, classes: o.classes, dojoOnlyClasses: o.dojoOnlyClasses || [], archivedDojoOnlyClasses: o.archivedDojoOnlyClasses || [], catalogVersion: Number.isInteger(o.catalogVersion) ? o.catalogVersion : 0 });
         }
-        // CHỐT CHẶN AN TOÀN: không bao giờ ghi đè dojoOnlyClasses thành [] hoặc làm rơi lớp riêng đang có trên Firestore.
-        // - MAIN gốc chưa có trường này + kết quả rỗng  -> không ghi trường (giữ nguyên trạng thái gốc).
-        // - MAIN gốc có lớp riêng mà kết quả thiếu lớp đó (không phải xóa chủ động) -> chặn ghi.
-        // - Chỉ bổ sung danh mục "centers" lên server khi MAIN gốc đã có hoặc là thao tác quản lý đầy đủ.
+        // PHÂN TÁCH QUYỀN ĐỌC/GHI: Phụ huynh (Zalo/WebView hoặc chế độ tra cứu) tuyệt đối không được ghi lên Firestore.
+        function assertStaffWriteAuthorized() {
+            const allowedRoles = ["admin", "dept_head", "teacher", "foreign_teacher", "independent_teacher"];
+            const isParentVisible = !$id("parentView")?.classList.contains("hidden");
+            if (isParentVisible || !allowedRoles.includes(currentSessionRole)) {
+                throw new Error("PARENT_OR_UNAUTHENTICATED_WRITE_BLOCKED");
+            }
+        }
+        // CHỐT CHẶN AN TOÀN: không bao giờ ghi đè classes / dojoOnlyClasses / archivedDojoOnlyClasses
+        // bằng mảng rỗng hoặc làm rơi lớp đang tồn tại trên Firestore; luôn tăng catalogVersion nguyên tử.
         function guardMainCatalogWrite(rawPayload, out, keepSynthesizedCenters = false) {
             let raw = {};
             try { raw = JSON.parse(rawPayload) || {}; } catch (e) { raw = {}; }
+            const rawClasses = Array.isArray(raw.classes) ? raw.classes : [];
+            const outClasses = Array.isArray(out.classes) ? out.classes : [];
+            if (rawClasses.length > 0) {
+                const lostCls = rawClasses.filter(c => c && c.id && !deletedClassIds.has(c.id) && !outClasses.some(x => x && x.id === c.id));
+                if (lostCls.length) throw new Error("CLASSES_WIPE_BLOCKED");
+            }
             const rawDojo = Array.isArray(raw.dojoOnlyClasses) ? raw.dojoOnlyClasses : null;
             const outDojo = Array.isArray(out.dojoOnlyClasses) ? out.dojoOnlyClasses : [];
             if (rawDojo && rawDojo.length > 0) {
                 const lost = rawDojo.filter(dc => dc && dc.id && !deletedDojoOnlyClassIds.has(dc.id) && !outDojo.some(x => x && x.id === dc.id));
                 if (lost.length) throw new Error("DOJO_ONLY_WIPE_BLOCKED");
             }
+            const rawArch = Array.isArray(raw.archivedDojoOnlyClasses) ? raw.archivedDojoOnlyClasses : null;
+            const outArch = Array.isArray(out.archivedDojoOnlyClasses) ? out.archivedDojoOnlyClasses : [];
+            if (rawArch && rawArch.length > 0) {
+                const lostArch = rawArch.filter(dc => dc && dc.id && !restoredArchivedDojoClassIds.has(dc.id) && !outArch.some(x => x && x.id === dc.id));
+                if (lostArch.length) throw new Error("ARCHIVED_DOJO_WIPE_BLOCKED");
+            }
             if (!rawDojo && outDojo.length === 0) delete out.dojoOnlyClasses;
+            if (!rawArch && outArch.length === 0) delete out.archivedDojoOnlyClasses;
             if (!Array.isArray(raw.centers) && !keepSynthesizedCenters) delete out.centers;
+            const prevVer = Number.isInteger(raw.catalogVersion) && raw.catalogVersion >= 0 ? raw.catalogVersion : 0;
+            out.catalogVersion = prevVer + 1;
             return out;
         }
         let mainSyncQueue = Promise.resolve();
         async function syncMainToCloud(forceBypassGuard = false, skipMergeForRestore = false, studentTarget = null) {
+            assertStaffWriteAuthorized();
             if (!mainDocRef || !staffDocRef || !isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
             if (!forceBypassGuard && !hasUserEditedData) return false;
             if (skipMergeForRestore) throw new Error("USE_SAFE_RESTORE");
@@ -3431,6 +3509,7 @@
 
         // Change exactly the requested account fields in both documents, never the class list.
         async function updateAccountFieldsSafely(teacherId, changes, expectedPassword, action) {
+            assertStaffWriteAuthorized();
             if (!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
             await mainSyncQueue;
             const result = await runTransaction(db, async tx => {
@@ -3466,6 +3545,7 @@
             return enforceAuditLogsSizeGuard([...byId.values()].sort((a,b)=>order(b)-order(a)));
         }
         async function syncAuditToCloud(cleanup = false) {
+            assertStaffWriteAuthorized();
             if (!auditDocRef || !isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
             const local = auditLogs.slice();
             auditLogs = await runTransaction(db, async tx => {
@@ -3484,6 +3564,7 @@
 
 
         async function syncRestoreToCloud() {
+            assertStaffWriteAuthorized();
             if(!restoreDocRef||!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
             const local=restoreRequests.slice();
             restoreRequests=await runTransaction(db,async tx=>{
@@ -7528,9 +7609,13 @@
             if (!m.exists()) throw new Error("MAIN_MISSING");
             const core = parseMainStrict(m.data().payload);
             const staff = parseArrayStrict(st,"STAFF");
-            const ids = [...new Set([...core.classes,...core.dojoOnlyClasses].map(c=>c.id))];
-            const privateIds = new Set(core.dojoOnlyClasses.map(c=>c.id));
-            const dojoByClass = {}, missingDojoClassIds = [];
+            const orphanedTeacherDojoIds = [];
+            (core.teachers || []).forEach(t => (t.assignedClassIds || []).forEach(id => {
+                if (String(id || "").startsWith("dojo-only-")) orphanedTeacherDojoIds.push(id);
+            }));
+            const ids = [...new Set([...core.classes, ...core.dojoOnlyClasses, ...(core.archivedDojoOnlyClasses || [])].map(c=>c.id).concat(orphanedTeacherDojoIds))];
+            const privateIds = new Set([...core.dojoOnlyClasses.map(c=>c.id), ...(core.archivedDojoOnlyClasses || []).map(c=>c.id), ...orphanedTeacherDojoIds]);
+            const dojoByClass = {}, dojoMetaByClass = {}, missingDojoClassIds = [];
             for (let i=0;i<ids.length;i+=10) {
                 await Promise.all(ids.slice(i,i+10).map(async id=>{
                     const d = await getDocFromServer(doc(db,COLLECTION_NAME,`dojo_class_${id}`));
@@ -7538,12 +7623,200 @@
                     const data = JSON.parse(d.data().payload);
                     if (!Array.isArray(data.students)) throw new Error("DOJO_INVALID:"+id);
                     dojoByClass[id] = data;
+                    if (d.data().classMeta) dojoMetaByClass[id] = d.data().classMeta;
                 }));
             }
-            return {schemaVersion:2,projectId:firebaseConfig.projectId,exportedAt:new Date().toISOString(),coreState:core,staffAccounts:staff,
-                auditLogs:a.exists()?parseArrayStrict(a,"AUDIT"):[],restoreRequests:r.exists()?parseArrayStrict(r,"RESTORE"):[],dojoByClass,missingDojoClassIds,
+            return {schemaVersion:3,catalogVersion:core.catalogVersion||0,projectId:firebaseConfig.projectId,exportedAt:new Date().toISOString(),coreState:core,staffAccounts:staff,
+                auditLogs:a.exists()?parseArrayStrict(a,"AUDIT"):[],restoreRequests:r.exists()?parseArrayStrict(r,"RESTORE"):[],dojoByClass,dojoMetaByClass,missingDojoClassIds,
                 missingPrivateClassIds:missingDojoClassIds.filter(id=>privateIds.has(id))};
         }
+
+        // Khôi phục an toàn liên kết lớp Dojo riêng bị ẩn khỏi MAIN (chỉ Admin, có bản sao lưu trước, không tạo dữ liệu giả)
+        window.adminRelinkOrphanedDojoClasses = async function(explicitIds = null) {
+            try {
+                assertStaffWriteAuthorized();
+                if (currentSessionRole !== "admin") { showToast("Chỉ Admin mới có quyền khôi phục liên kết lớp riêng.", "🔒"); return; }
+                if (!isInitialCloudSyncDone || hasUnsavedAutoChanges || dojoDirtyClassIds.size || pendingCoreSyncCount) {
+                    showToast("Hãy đợi đồng bộ xong và lưu hết thay đổi đang chờ trước khi khôi phục.", "⚠️");
+                    return;
+                }
+                showToast("Đang kiểm tra trực tiếp dữ liệu lớp riêng trên Firebase…", "🔍");
+                const mainSnap = await getDocFromServer(mainDocRef);
+                if (!mainSnap.exists()) throw new Error("MAIN_MISSING");
+                const live = parseMainForManagement(mainSnap.data().payload);
+                const existingIds = new Set((live.dojoOnlyClasses || []).map(c => c.id));
+
+                let candidateIds = Array.isArray(explicitIds) && explicitIds.length
+                    ? [...new Set(explicitIds.map(x => String(x || "").trim()).filter(Boolean))]
+                    : [];
+                if (candidateIds.length === 0) {
+                    const foundSet = new Set();
+                    (live.teachers || []).forEach(t => (t.assignedClassIds || []).forEach(id => {
+                        if (String(id || "").startsWith("dojo-only-") && !existingIds.has(id)) foundSet.add(id);
+                    }));
+                    candidateIds = Array.from(foundSet);
+                } else {
+                    candidateIds = candidateIds.filter(id => !existingIds.has(id));
+                }
+
+                if (candidateIds.length === 0) {
+                    showToast("Không phát hiện lớp Dojo riêng nào bị thiếu liên kết trong MAIN.", "✅");
+                    return;
+                }
+
+                const verified = [];
+                for (const id of candidateIds) {
+                    const snap = await getDocFromServer(doc(db, COLLECTION_NAME, `dojo_class_${id}`));
+                    if (!snap.exists() || typeof snap.data()?.payload !== "string") continue;
+                    const payload = JSON.parse(snap.data().payload);
+                    if (!payload || !Array.isArray(payload.students)) continue;
+                    const cm = snap.data().classMeta || {};
+                    const fallbackOwner = (live.teachers || []).find(t => (t.assignedClassIds || []).includes(id))?.id || "admin";
+                    const totalPts = payload.students.reduce((sum, s) => sum + (parseInt(s.points, 10) || 0), 0);
+                    verified.push({
+                        meta: {
+                            id,
+                            name: String(cm.name || id).trim(),
+                            curriculum: String(cm.curriculum || "Lớp tích điểm riêng").trim(),
+                            ownerTeacherId: String(cm.ownerTeacherId || fallbackOwner).trim()
+                        },
+                        studentsCount: payload.students.length,
+                        totalPts,
+                        updatedAt: snap.data().updatedAt || ""
+                    });
+                }
+
+                if (verified.length === 0) {
+                    showToast("Không tìm thấy document dojo_class_* hợp lệ trên Firebase để khôi phục liên kết.", "⚠️");
+                    return;
+                }
+
+                const previewLines = verified.map((v, i) =>
+                    `${i + 1}. ${v.meta.name} (${v.meta.id}) — Chủ lớp: ${v.meta.ownerTeacherId} | ${v.studentsCount} HS | Tổng ${v.totalPts} điểm`
+                ).join("\n");
+                if (!window.confirm(`Tìm thấy ${verified.length} lớp Dojo riêng còn nguyên vẹn trên Firebase nhưng thiếu liên kết hiển thị trong MAIN:\n\n${previewLines}\n\nHệ thống sẽ tự tải bản sao lưu JSON trước, sau đó CHỈ khôi phục liên kết hiển thị (không sửa điểm số, linh vật hay các lớp khác). Tiếp tục?`)) {
+                    return;
+                }
+
+                const beforeBackup = await collectServerBackup();
+                downloadBackup(beforeBackup, "Truoc_Khoi_Phuc_Lien_Ket_Dojo");
+
+                await mainSyncQueue;
+                const committed = await runTransaction(db, async tx => {
+                    const m = await tx.get(mainDocRef);
+                    if (!m.exists()) throw new Error("MAIN_MISSING");
+                    const rawStr = m.data().payload;
+                    // Xác thực cấu trúc MAIN hiện tại trước khi sửa, nhưng giữ nguyên byte-for-byte teachers & classes
+                    const validated = parseMainForManagement(rawStr);
+                    const rawObj = JSON.parse(rawStr);
+                    const beforeSnap = createCoreSnapshot(validated);
+                    if (!Array.isArray(rawObj.dojoOnlyClasses)) rawObj.dojoOnlyClasses = [];
+                    if (!Array.isArray(rawObj.centers)) rawObj.centers = validated.centers;
+                    const liveSet = new Set(rawObj.dojoOnlyClasses.map(c => c && c.id).filter(Boolean));
+                    const restoredList = [];
+                    for (const item of verified) {
+                        const dSnap = await tx.get(doc(db, COLLECTION_NAME, `dojo_class_${item.meta.id}`));
+                        if (!dSnap.exists() || typeof dSnap.data()?.payload !== "string" || liveSet.has(item.meta.id)) continue;
+                        const dParsed = JSON.parse(dSnap.data().payload);
+                        if (!dParsed || !Array.isArray(dParsed.students)) continue;
+                        rawObj.dojoOnlyClasses.push({ ...item.meta });
+                        liveSet.add(item.meta.id);
+                        restoredList.push(item.meta);
+                        if (Array.isArray(rawObj.archivedDojoOnlyClasses)) {
+                            rawObj.archivedDojoOnlyClasses = rawObj.archivedDojoOnlyClasses.filter(a => a && a.id !== item.meta.id);
+                        }
+                    }
+                    if (restoredList.length === 0) return { cloud: validated, beforeSnap, restoredList };
+                    restoredList.forEach(r => restoredArchivedDojoClassIds.add(r.id));
+                    const safeOut = guardMainCatalogWrite(rawStr, rawObj, true);
+                    tx.update(mainDocRef, { payload: JSON.stringify(safeOut), updatedAt: new Date().toISOString() });
+                    return { cloud: safeOut, beforeSnap, restoredList };
+                });
+
+                committed.restoredList.forEach(r => restoredArchivedDojoClassIds.delete(r.id));
+                if (committed.restoredList.length === 0) {
+                    showToast("Các lớp này đã có sẵn trong danh mục MAIN.", "✅");
+                    return;
+                }
+                applyManagementSchema(committed.cloud);
+                coreState = ensureValidCoreState(JSON.parse(JSON.stringify(committed.cloud)));
+                saveMainLocal(false);
+                refreshActiveViews();
+                if (recordAuditLog(`Khôi phục liên kết ${committed.restoredList.length} lớp Dojo riêng: ${committed.restoredList.map(r => r.name).join(", ")}`, committed.beforeSnap)) {
+                    try { await syncAuditToCloud(); } catch (e) { console.warn(e); }
+                }
+                showToast(`Đã khôi phục hiển thị ${committed.restoredList.length} lớp Dojo riêng (nguyên vẹn điểm & linh vật)!`, "✅");
+            } catch (e) {
+                console.error(e);
+                showToast("Không thể khôi phục liên kết lớp riêng. Dữ liệu hiện có vẫn an toàn.", "⚠️");
+            }
+        };
+
+        window.adminOpenArchivedDojoRestorePrompt = async function() {
+            if (currentSessionRole !== "admin") return;
+            const archived = Array.isArray(coreState?.archivedDojoOnlyClasses) ? coreState.archivedDojoOnlyClasses : [];
+            if (archived.length === 0) {
+                showToast("Kho lưu trữ mềm hiện chưa có lớp riêng nào.", "📦");
+                return;
+            }
+            const listText = archived.map((c, i) => `${i + 1}. ${c.name} (${c.id}) — Lưu trữ lúc: ${c.archivedAt || "N/A"}`).join("\n");
+            const pick = window.prompt(`Nhập số thứ tự lớp riêng muốn khôi phục từ kho lưu trữ mềm:\n${listText}`, "1");
+            if (pick === null) return;
+            const idx = Number(pick.trim()) - 1;
+            if (!Number.isInteger(idx) || idx < 0 || idx >= archived.length) {
+                showToast("Số thứ tự không hợp lệ.", "⚠️");
+                return;
+            }
+            await window.adminRestoreArchivedDojoClass(archived[idx].id);
+        };
+
+        window.adminRestoreArchivedDojoClass = async function(classId) {
+            try {
+                assertStaffWriteAuthorized();
+                if (currentSessionRole !== "admin" || !isInitialCloudSyncDone) throw new Error("ADMIN_OR_CLOUD_REQUIRED");
+                if (hasUnsavedAutoChanges || dojoDirtyClassIds.size || pendingCoreSyncCount) throw new Error("PENDING_CHANGES");
+                const dSnap = await getDocFromServer(doc(db, COLLECTION_NAME, `dojo_class_${classId}`));
+                if (!dSnap.exists()) { showToast("Không tìm thấy dữ liệu lớp trên Firebase để khôi phục.", "⚠️"); return; }
+                const beforeBackup = await collectServerBackup();
+                downloadBackup(beforeBackup, "Truoc_Khoi_Phuc_Luu_Tru_Mem");
+                await mainSyncQueue;
+                restoredArchivedDojoClassIds.add(classId);
+                const committed = await runTransaction(db, async tx => {
+                    const m = await tx.get(mainDocRef);
+                    if (!m.exists()) throw new Error("MAIN_MISSING");
+                    const rawStr = m.data().payload;
+                    const cloud = parseMainForManagement(rawStr);
+                    const beforeSnap = createCoreSnapshot(cloud);
+                    const item = (cloud.archivedDojoOnlyClasses || []).find(c => c.id === classId);
+                    if (!item) throw new Error("ARCHIVED_CLASS_MISSING");
+                    cloud.archivedDojoOnlyClasses = (cloud.archivedDojoOnlyClasses || []).filter(c => c.id !== classId);
+                    if (!(cloud.dojoOnlyClasses || []).some(c => c.id === classId)) {
+                        cloud.dojoOnlyClasses.push({
+                            id: item.id,
+                            name: item.name,
+                            curriculum: item.curriculum || "Lớp tích điểm riêng",
+                            ownerTeacherId: item.ownerTeacherId || "admin"
+                        });
+                    }
+                    const safeOut = guardMainCatalogWrite(rawStr, JSON.parse(JSON.stringify(cloud)), true);
+                    tx.update(mainDocRef, { payload: JSON.stringify(safeOut), updatedAt: new Date().toISOString() });
+                    return { cloud: safeOut, beforeSnap, item };
+                });
+                restoredArchivedDojoClassIds.delete(classId);
+                applyManagementSchema(committed.cloud);
+                coreState = ensureValidCoreState(JSON.parse(JSON.stringify(committed.cloud)));
+                saveMainLocal(false);
+                refreshActiveViews();
+                if (recordAuditLog(`Khôi phục lớp riêng "${committed.item.name}" từ kho lưu trữ mềm`, committed.beforeSnap)) {
+                    try { await syncAuditToCloud(); } catch (e) { console.warn(e); }
+                }
+                showToast(`Đã khôi phục lớp riêng "${committed.item.name}"!`, "✅");
+            } catch (e) {
+                restoredArchivedDojoClassIds.delete(classId);
+                console.error(e);
+                showToast("Chưa thể khôi phục lớp từ kho lưu trữ mềm.", "⚠️");
+            }
+        };
         function downloadBackup(bundle, prefix="Sao_Luu_He_Thong") {
             const url = URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:"application/json;charset=utf-8"}));
             const a=document.createElement("a"); a.href=url; a.download=`${prefix}_${new Date().toISOString().replace(/[:.]/g,"-")}.json`;
@@ -7574,8 +7847,10 @@
         // Add missing records only. Older backups cannot erase newer data or resurrect old passwords.
         function mergeBackupMissing(current, incoming) {
             const result = JSON.parse(JSON.stringify(current));
+            if (!Array.isArray(result.archivedDojoOnlyClasses)) result.archivedDojoOnlyClasses = [];
             const append = (target, source) => {const ids=new Set(target.map(x=>x.id)); for(const x of source||[]) if(x && typeof x.id==="string" && !ids.has(x.id)){target.push(x);ids.add(x.id);} };
             append(result.teachers,incoming.teachers); append(result.dojoOnlyClasses,incoming.dojoOnlyClasses);
+            append(result.archivedDojoOnlyClasses,incoming.archivedDojoOnlyClasses);
             const byId=new Map(result.classes.map(c=>[c.id,c]));
             for(const c of incoming.classes||[]) if(byId.has(c.id)) append(byId.get(c.id).students,c.students);
             append(result.classes,incoming.classes);
@@ -7853,6 +8128,7 @@
 
         async function pushDojoClassToFirebase(classId) {
             clearTimeout(dojoSaveTimersByClass[classId]);
+            try { assertStaffWriteAuthorized(); } catch (e) { return false; }
             if (dojoWrites.has(classId)) { await dojoWrites.get(classId); if (!dojoDirtyClassIds.has(classId)) return true; }
             const data = dojoStoreByClass[classId];
             if (!data || !db || !isInitialCloudSyncDone || !dojoCloudBase.has(classId)) {
@@ -8000,6 +8276,7 @@
                 owner = i===0 ? "admin" : coreState.teachers[i-1].id;
             }
             try {
+                assertStaffWriteAuthorized();
                 if (!isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
                 if (dojoDirtyClassIds.has(id)) { if (!(await pushDojoClassToFirebase(id))) throw new Error("DOJO_NOT_SAVED"); }
                 await mainSyncQueue;
@@ -8014,8 +8291,9 @@
                     if (!Array.isArray(payload.students)) throw new Error("DOJO_INVALID");
                     const before=createCoreSnapshot(cloud);
                     Object.assign(row,{name:name.trim(),curriculum:note.trim()||"Lớp tích điểm riêng",ownerTeacherId:owner});
+                    const safeCloud = guardMainCatalogWrite(m.data().payload, JSON.parse(JSON.stringify(cloud)), true);
                     const stamp = new Date().toISOString();
-                    tx.update(mainDocRef,{payload:JSON.stringify(cloud),updatedAt:stamp});
+                    tx.update(mainDocRef,{payload:JSON.stringify(safeCloud),updatedAt:stamp});
                     // Metadata is independent of points, attendance and creature state.
                     tx.update(ref,{classMeta:row});
                     return {row,before};
@@ -8072,10 +8350,26 @@
             if (!cur || !cur.isDojoOnly || !(currentSessionRole === "admin" || cur.ownerTeacherId === loggedInTeacherId)) return;
 
             openConfirmModal(
-                "Xóa lớp tích điểm riêng?",
-                `Bạn có chắc muốn xóa lớp tích điểm riêng "${cur.name}" không?`,
+                "Lưu trữ mềm lớp tích điểm riêng?",
+                `Bạn có chắc muốn ẩn/lưu trữ mềm lớp "${cur.name}" không? Toàn bộ học sinh, điểm tích lũy và linh vật trên Firebase vẫn được bảo toàn để Admin khôi phục lại bất kỳ lúc nào.`,
                 async () => {
+                    const snapBefore = createCoreSnapshot(coreState);
+                    const originalMeta = (coreState.dojoOnlyClasses || []).find(dc => dc.id === cur.id) || {
+                        id: cur.id,
+                        name: cur.name,
+                        curriculum: cur.curriculum || "Lớp tích điểm riêng",
+                        ownerTeacherId: cur.ownerTeacherId || "admin"
+                    };
                     deletedDojoOnlyClassIds.add(cur.id);
+                    if (!Array.isArray(coreState.archivedDojoOnlyClasses)) coreState.archivedDojoOnlyClasses = [];
+                    if (!coreState.archivedDojoOnlyClasses.some(a => a.id === cur.id)) {
+                        const actor = getCurrentActorInfo();
+                        coreState.archivedDojoOnlyClasses.push({
+                            ...originalMeta,
+                            archivedAt: new Date().toISOString(),
+                            archivedBy: actor.name
+                        });
+                    }
                     coreState.dojoOnlyClasses = (coreState.dojoOnlyClasses || []).filter(dc => dc.id !== cur.id);
                     delete dojoStoreByClass[cur.id];
                     try { localStorage.removeItem(DOJO_LOCAL_PREFIX + cur.id); } catch (e) {}
@@ -8083,7 +8377,8 @@
                     populateDojoCenterFilterSelect();
                     renderDojoHorizontalClasses();
                     renderDojoWorkspace();
-                    await persistAllSegments(true, `Đã xóa lớp tích điểm riêng "${cur.name}".`, { syncMain: true, syncAudit: false, syncRestore: false });
+                    const logged = recordAuditLog(`Lưu trữ mềm lớp tích điểm riêng "${cur.name}"`, snapBefore);
+                    await persistAllSegments(true, `Đã chuyển lớp riêng "${cur.name}" vào kho lưu trữ mềm (có thể khôi phục).`, { syncMain: true, syncAudit: logged, syncRestore: false });
                 }
             );
         };
