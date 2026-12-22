@@ -14,6 +14,10 @@ service cloud.firestore {
     // Only a trusted API may hold this assertion, never issue it to a browser.
     function gateway() { return active() && request.auth.token.get('v3Gateway',false) == true; }
     function admin() { return me().role == 'admin'; }
+    function scopedHead() {
+      return me().role == 'dept_head' && me().get('adminScope',{}).get('mode','') in ['full','classes']
+        && me().adminScope.center == me().center;
+    }
     function row(cid) {
       return get(/databases/$(database)/documents/esdClasses/$(cid)).data;
     }
@@ -23,22 +27,25 @@ service cloud.firestore {
     }
     function visible(c, grant) {
       return c.archived == false && (
-        (c.center == me().center && (admin() || grant.get('view',false) == true))
+        (c.center == me().center && (admin() || (scopedHead() && c.kind == 'academic') || grant.get('view',false) == true))
         || (grant.get('legacy',false) == true && grant.get('view',false) == true));
     }
-    function can(grant, action) {
-      return admin() ? grant.get(action,false) == true : action in me().teacherActions;
+    function can(cid,grant, action) {
+      return scopedHead() && resource.data.kind == "academic" ?
+        resource.data.center == me().center && (me().adminScope.mode == "full" ||
+          cid in me().adminScope.get(action == "remove" ? "remove" : "edit", [])) :
+      admin() ? grant.get(action,false) == true : action in me().teacherActions;
     }
     function change(cid) {
       let grant = access(cid);
       let keys = request.resource.data.diff(resource.data).affectedKeys();
       return visible(resource.data,grant)
         && request.resource.data.rev == resource.data.rev + 1
-        && ((keys.hasOnly(['rev','archived']) && request.resource.data.archived == true && can(grant,'remove'))
+        && ((keys.hasOnly(['rev','archived']) && request.resource.data.archived == true && can(cid,grant,'remove'))
          || (keys.hasOnly(['rev','name','curriculum','term','hatchThreshold','adultThreshold','profiles','dojoProfiles','attendance','grades','points','receipt'])
-           && (!keys.hasAny(['name','curriculum','term','hatchThreshold','adultThreshold']) || can(grant,'info'))
-           && (!keys.hasAny(['profiles','dojoProfiles','attendance']) || can(grant,'students'))
-           && (!keys.hasAny(['grades','points']) || can(grant,'points'))
+           && (!keys.hasAny(['name','curriculum','term','hatchThreshold','adultThreshold']) || can(cid,grant,'info'))
+           && (!keys.hasAny(['profiles','dojoProfiles','attendance']) || can(cid,grant,'students'))
+           && (!keys.hasAny(['grades','points']) || can(cid,grant,'points'))
            && (!keys.hasAny(['receipt']) || keys.hasAny(['dojoProfiles','attendance','points','hatchThreshold','adultThreshold']))));
     }
     function mayAssign(uid,cid) {
@@ -57,7 +64,8 @@ service cloud.firestore {
     }
     function newClass(cid) {
       let c = request.resource.data;
-      return cid.matches('^class-[0-9a-f-]{36}$') && c.kind in me().createKinds
+      return (!scopedHead() || c.kind != 'academic' || me().adminScope.mode == 'full')
+        && cid.matches('^class-[0-9a-f-]{36}$') && c.kind in me().createKinds
         && c.center == me().center && c.createdBy == request.auth.uid
         && c.rev == 1 && c.archived == false
         && c.profiles == [] && c.grades == {} && c.dojoProfiles == [] && c.points == {};

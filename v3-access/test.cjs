@@ -182,6 +182,25 @@ async function run(){
     await updateDoc(doc(db,'esdUsers/teacherA'),{enabled:false});
   });
   await read(t,'A1',403);pass('archive retains roster; deactivation takes effect');
+  const policy=async mode=>env.withSecurityRulesDisabled(async ctx=>{
+    await updateDoc(doc(ctx.firestore(),'esdUsers/head'),{adminScope:{center:'Demo North',mode,edit:['A1'],remove:['A2']}});
+  });
+  await policy('classes');
+  const liveA1=doc(headGateway,'esdClasses/A1'),liveA2=doc(headGateway,'esdClasses/A2');
+  const rev=async ref=>(await getDocFromServer(ref)).data().rev+1;
+  await deny(getDocFromServer(doc(headGateway,'esdClasses/B1')));
+  await deny(getDocFromServer(doc(headGateway,'esdClasses/'+x)));
+  await deny(updateDoc(liveA2,{name:'blocked',rev:await rev(liveA2)}));
+  await deny(updateDoc(liveA1,{archived:true,rev:await rev(liveA1)}));
+  await updateDoc(liveA1,{name:'scoped edit',rev:await rev(liveA1)});
+  await deny(updateDoc(doc(headGateway,'esdUsers/head'),{adminScope:{mode:'full'}}));
+  await policy('full');
+  await updateDoc(liveA2,{name:'full edit',rev:await rev(liveA2)});
+  await deny(getDocFromServer(doc(headGateway,'esdClasses/B1')));
+  await policy('classes');
+  await deny(updateDoc(liveA2,{name:'revoked',rev:await rev(liveA2)}));
+  await updateDoc(liveA2,{archived:true,rev:await rev(liveA2)});
+  pass('scoped head read, edit-only, remove-only, full, revoke, direct escalation denial');
   await request(a,{action:'logout'});await read(a,'A1',401);pass('logout');
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{if(app)await app.close()});

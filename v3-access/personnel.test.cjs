@@ -11,7 +11,7 @@ const main={centers:[A,B],centerName:A,teachers:[
  profile('tam','dept_head',[A]),profile('vn','teacher',[A],['a']),profile('solo','independent_teacher',[A]),
  profile('foreign','foreign_teacher',[A]),profile('athena','teacher',[B],['b']),
  profile('multi','teacher',[A,B],['a','b',...dojo]),profile('missing','dept_head',[]),profile('ambiguous','dept_head',[A,B])],
- classes:['a','a2','b'].map(id=>({id,name:id,centerName:id==='b'?B:A,students:[]})),
+ classes:['a','a2','b','b2','b3'].map(id=>({id,name:id,centerName:id.startsWith('b')?B:A,students:[]})),
  dojoOnlyClasses:dojo.map(id=>({id,name:id,ownerTeacherId:'multi',students:[{id:'d',points:12,creatureIdx:3}]}))};
 const orig=JSON.stringify(main.dojoOnlyClasses);
 const db={main:JSON.stringify(main),staff:JSON.stringify(main.teachers)};
@@ -35,6 +35,11 @@ w.eval('(()=>{'+code+'\n'+[
  "$id('teacherManagerView').classList.add('hidden');$id('parentView').classList.add('hidden')};",
  "window.inject=id=>modalTempAssignedClassIds.add(id);",
  "window.forge=()=>{currentSessionRole='admin';loggedInTeacherId=null};",
+ "window.reloadState=state=>{applyManagementSchema(state);coreState=ensureValidCoreState(state)};",
+ "window.allowed=(id,action)=>headRight(coreState,id,action);",
+ "window.visible=()=>getAccessibleClasses().map(c=>c.id);window.activate=id=>{activeStaffClassId=id;activeDojoClassId=id;refreshReadOnly()};",
+ "window.tryRemove=id=>{deletedClassIds.add(id);return syncMainToCloud(true,false,null,{id,action:'remove'})};",
+ "window.tryChange=id=>{coreState.classes.find(c=>c.id===id).name='edited';return syncMainToCloud(true,false,null,{id,action:'edit'})};",
  "window.restoreDemo=restoreTabStaffSession;})();"].join('\n'));
 async function login(name){
  w.resetDemo();
@@ -43,6 +48,66 @@ async function login(name){
  await w.openTeacherManagerView();
 }
 const staff=id=>JSON.parse(db.staff).find(t=>t.id===id);
+async function scopeTests(){
+ await login('admin');
+ const click=selector=>{const el=d.querySelector(selector);assert(el,selector);el.click()};
+ const select=id=>w.selectAdminEditingTeacher(id);
+ const byName=name=>JSON.parse(db.staff).find(t=>t.name===name);
+ w.selectTmCenter(B);
+ async function create(name,mode){
+  $('newTeacherNameInput').value=name;$('newTeacherDobInput').value='01012000';
+  $('newTeacherRoleSelect').value='dept_head';
+  await w.adminCreateNewTeacher();
+  const id=byName(name).id;
+  select(id);
+  assert(!hidden('headScopeBox'));
+  assert.equal(staff(id).adminScope.mode,'classes');
+  assert.deepEqual(staff(id).adminScope.edit,[]);
+  click('[name=headMode][value='+mode+']');
+  await w.adminSaveTeacherAssignments();
+  assert.equal(staff(id).adminScope.mode,mode);
+  return id;
+ }
+ const full=await create('fullDemo','full'),limited=await create('limitedDemo','classes');
+ select(full);assert(hidden('headScopeTable'));select(limited);
+ assert(!hidden('headScopeTable'));
+ assert.deepEqual([...d.querySelectorAll('[data-right=edit]')].map(c=>c.value),['b','b2','b3']);
+ click('[data-all=edit]');assert.equal(d.querySelectorAll('[data-right=edit]:checked').length,3);
+ click('[data-all=edit]');click('[data-all=remove]');click('[data-all=remove]');
+ click('[data-right=edit][value=b]');click('[data-right=remove][value=b2]');
+ await w.adminSaveTeacherAssignments();select(full);select(limited);
+ assert(d.querySelector('[data-right=edit][value=b]').checked);
+ assert(d.querySelector('[data-right=remove][value=b2]').checked);
+ assert.equal($('headScopeCount').textContent,'Xem 3 lớp · Sửa 1 · Xóa 1');
+ assert.deepEqual(staff(limited).adminScope,{center:B,mode:'classes',edit:['b'],remove:['b2']});
+ console.log('PASS actual panel, creation, save/reopen, selected center and select-all');
+ async function signIn(name){
+  w.resetDemo();w.reloadState(JSON.parse(db.main));
+  $('loginTeacherUsernameInput').value=name;$('loginTeacherPassInput').value='01012000';
+  await w.verifyTeacherRoleLogin();await w.openTeacherManagerView();
+  assert.equal($('tmFixedCenter').textContent,'Trung tâm quản lý: '+B);
+  assert.deepEqual(Array.from(w.visible()),['b','b2','b3']);
+ }
+ await signIn('fullDemo');assert(w.allowed('b3'));assert(w.allowed('b','remove'));assert(!w.allowed('a'));
+ await signIn('limitedDemo');assert(w.allowed('b'));assert(!w.allowed('b','remove'));
+ assert(w.allowed('b2','remove'));assert(!w.allowed('b2'));assert(!w.allowed('b3'));
+ w.activate('b3');assert.equal(await w.saveClassAndCenterInfo(),false);w.deleteCurrentClass();
+ assert(hidden('confirmModal'));assert.equal(w.dojoUpdateStudentDirectPoints('d',12),false);
+ await assert.rejects(w.tryChange('b3'),/CLASS_CONFLICT/);
+ await w.tryChange('b');
+ assert.equal(JSON.parse(db.main).classes.find(c=>c.id==='b').name,'edited');
+ await login('admin');select(limited);click('[data-right=edit][value=b]');click('[data-right=remove][value=b2]');
+ await w.adminSaveTeacherAssignments();await signIn('limitedDemo');
+ assert(!w.allowed('b')&&!w.allowed('b2','remove'));
+ await assert.rejects(w.tryRemove('b2'),/CLASS_CONFLICT/);
+ await login('admin');select(limited);click('[data-right=remove][value=b2]');await w.adminSaveTeacherAssignments();
+ await signIn('limitedDemo');await w.tryRemove('b2');
+ assert(!JSON.parse(db.main).classes.some(c=>c.id==='b2'));
+ assert(JSON.parse(db.main).classes.some(c=>c.id==='a'));
+ assert.equal(JSON.stringify(JSON.parse(db.main).dojoOnlyClasses),orig);
+ console.log('PASS remove-only allowed after grant and blocked while revoked');
+ console.log('PASS full and limited sessions, read-only denial, allow edit, revoke after fresh login');
+}
 async function run(){
  for(const name of ['vn','solo','foreign','missing','ambiguous']){
   await login(name);assert(hidden('teacherManagerView')&&hidden('btnModeChoiceManageTeachers'),name);
@@ -95,6 +160,7 @@ async function run(){
  assert.equal(writes,previous);
  assert(staff('multi').assignedClassIds.includes('a2'));
  console.log('PASS reassigned manager denied with editor open');
+ await scopeTests();
  console.log('PASS scoped create/edit, role escalation denied, retry, stale save blocked, Dojo unchanged');
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>w.close());

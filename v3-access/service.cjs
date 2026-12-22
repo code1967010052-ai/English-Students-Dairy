@@ -43,7 +43,11 @@ async function createService(port,passwords,policy=edges) {
       if(!c||c.archived)continue;
       const g=await get(grant(db,uid,id))||{};
       const rights=admin?['info','students','points','remove'].filter(k=>g[k]===true):me.teacherActions;
-      visible.push({...project(id,c),rights});
+      const scope=me.role==='dept_head' && me.adminScope;
+      const scoped=scope && scope.center===me.center && c.center===me.center && c.kind==='academic';
+      const permitted=key=>scope.mode==='full'||scope[key]?.includes(id);
+      visible.push({...project(id,c),rights:scoped?
+        [...(permitted('edit')?['info','students','points']:[]),...(permitted('remove')?['remove']:[])]:rights});
     }
     if(admin||me.role==='dept_head'){
       if(!admin)teachers.push({id:uid,name:me.name,role:me.role,assignedClassIds:visible.map(v=>v.id),assignedCenters:[me.center]});
@@ -63,6 +67,8 @@ async function createService(port,passwords,policy=edges) {
     if(req.action==='snapshot')return snapshot(uid);
     if(req.action==='create'){
       const actor=await get(user(db,uid));
+      if(actor.role==='dept_head'&&actor.adminScope&&req.kind==='academic')
+        requireValue(actor.adminScope.mode==='full'&&actor.adminScope.center===actor.center,'FORBIDDEN',403);
       requireValue(actor.createKinds.includes(req.kind)&&req.center===actor.center,'FORBIDDEN',403);
       const id='class-'+crypto.randomUUID(),input={id,kind:req.kind,centerName:actor.center,students:[],
         ownerTeacherId:req.kind==='dojo'?uid:''};

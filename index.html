@@ -760,6 +760,23 @@
                         <div id="adminCenterAssignCheckboxes" class="space-y-2 max-h-48 overflow-y-auto"></div>
                     </div>
 
+                    <section id="headScopeBox" class="hidden rounded-2xl border-2 border-purple-200 bg-purple-50 p-4 space-y-3">
+                        <h4 class="text-xs font-black text-purple-900">PHẠM VI QUYỀN QUẢN TRỊ</h4>
+                        <p id="headScopeHint" class="text-xs font-semibold text-slate-600"></p>
+                        <div class="flex flex-wrap gap-3 text-sm font-bold text-purple-950">
+                            <label><input type="radio" name="headMode" value="full"> Toàn quyền trung tâm</label>
+                            <label><input type="radio" name="headMode" value="classes"> Quản trị theo lớp được phân quyền</label>
+                        </div>
+                        <div id="headScopeTable" class="hidden rounded-xl border bg-white text-sm overflow-hidden">
+                            <div class="p-3 font-bold text-purple-900" id="headScopeCount" aria-live="polite"></div>
+                            <div class="grid grid-cols-[1fr_70px_70px] gap-1 p-2 bg-purple-100 text-xs font-bold">
+                                <span>Lớp · Mặc định xem</span>
+                                <label><input type="checkbox" data-all="edit"> Sửa</label>
+                                <label><input type="checkbox" data-all="remove"> Xóa</label>
+                            </div>
+                            <div id="headScopeRows" class="max-h-60 overflow-y-auto divide-y"></div>
+                        </div>
+                    </section>
                     <!-- MỤC PHÂN LỚP CHO GIÁO VIÊN VIỆT NAM (CHỈ HIỆN LỚP TRONG PHẠM VI QUYỀN) -->
                     <div id="standardTeacherClassAssignBox" class="bg-white p-4 rounded-2xl border-2 border-sky-200 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2178,6 +2195,7 @@
                 </div>
 
                 <div class="md:col-span-3 flex items-center justify-end gap-2">
+                    <span id="headViewOnly" hidden class="text-xs font-bold text-amber-800">🔒 Chỉ xem · Chưa cấp quyền sửa lớp</span>
                     <div id="adminClassControlBtns" class="flex items-center gap-2 w-full sm:w-auto">
                         <button type="button" onclick="openCreateClassModal()" class="flex-1 sm:flex-initial min-h-[46px] px-3.5 py-2 rounded-2xl cta-btn-green text-white font-extrabold text-xs sm:text-sm whitespace-nowrap">
                             + Tạo Lớp
@@ -2896,6 +2914,7 @@
                         canViewHistory: !!t.canViewHistory,
                         canDeleteStudents: !!t.canDeleteStudents,
                         assignedClassIds: Array.isArray(t.assignedClassIds) ? t.assignedClassIds : [],
+                        ...(Object.hasOwn(t,"adminScope") ? {adminScope:t.adminScope} : {}),
                         assignedCenters: Array.isArray(t.assignedCenters) ? t.assignedCenters : [],
                         gender: t.gender === "female" ? "female" : "male"
                     };
@@ -2946,7 +2965,8 @@
                     canViewHistory: !!t.canViewHistory,
                     canDeleteStudents: !!t.canDeleteStudents,
                     assignedClassIds: Array.isArray(t.assignedClassIds) ? [...t.assignedClassIds].sort() : [],
-                    assignedCenters: Array.isArray(t.assignedCenters) ? [...t.assignedCenters].sort() : [],
+                    ...(Object.hasOwn(t,"adminScope") ? {adminScope:t.adminScope} : {}),
+                        assignedCenters: Array.isArray(t.assignedCenters) ? [...t.assignedCenters].sort() : [],
                     gender: t.gender === "female" ? "female" : "male"
                 })),
                 classes: safeClasses.map(c => ({
@@ -3081,6 +3101,7 @@
                     timestamp: formatVietnamDateTime(new Date()),
                     actorName: actor.name,
                     actorRole: actor.roleLabel,
+                ...(currentSessionRole==="dept_head" && managedCenter() ? {managementCenter:managedCenter()} : {}),
                     description: actionDescription,
                     preSignature: compactAuditSignature(sigBefore),
                     postSignature: compactAuditSignature(sigAfter),
@@ -3378,6 +3399,7 @@
             if (!st || !edited || !target.before) throw new Error("STUDENT_MISSING");
             const t=live.teachers.find(t=>t.id===target.teacherId);
             const allowed=target.actor==="admin" || (t && ((t.role==="teacher" && (t.assignedClassIds||[]).includes(cls.id)) || (["dept_head","foreign_teacher"].includes(t.role) && (t.assignedCenters||[]).includes(cls.centerName||live.centerName))));
+            if (currentSessionRole==="dept_head" && !headRight(live,cls.id)) throw new Error("NO_CLASS_ACCESS");
             if(!allowed) throw new Error("NO_CLASS_ACCESS");
             const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
             // Only fields edited in the student form. Preserve all other fields and documents.
@@ -3474,13 +3496,15 @@
             return out;
         }
         let mainSyncQueue = Promise.resolve();
-        async function syncMainToCloud(forceBypassGuard = false, skipMergeForRestore = false, studentTarget = null) {
+        async function syncMainToCloud(forceBypassGuard = false, skipMergeForRestore = false, studentTarget = null, classChange = null) {
             assertStaffWriteAuthorized();
             if (!mainDocRef || !staffDocRef || !isInitialCloudSyncDone) throw new Error("CLOUD_NOT_READY");
             if (!forceBypassGuard && !hasUserEditedData) return false;
             if (skipMergeForRestore) throw new Error("USE_SAFE_RESTORE");
             const local = JSON.parse(JSON.stringify(coreState));
             const expectedLocal = JSON.stringify(coreState);
+            const scopedLogin = currentSessionRole==="dept_head" ? personnelLogin : null;
+            const baseClass = academicServerBase?.classes.find(c=>c.id===classChange?.id);
             const work = async () => {
                 const committed = await runTransaction(db, async tx => {
                     const m = await tx.get(mainDocRef);
@@ -3495,6 +3519,38 @@
                         const st = staffById.get(t.id);
                         if (!st || st.password !== t.password || (st.displayName || "") !== (t.displayName || "")) throw new Error("STAFF_MAIN_CONFLICT");
                     }
+                    if (scopedLogin && (personnelLogin!==scopedLogin || !managedCenter(cloud) ||
+                        staffVersion(staffById.get(scopedLogin.id))!==staffVersion(cloud.teachers.find(t=>t.id===scopedLogin.id))))
+                        throw new Error("STAFF_MAIN_CONFLICT");
+                    if (scopedLogin && classChange) {
+                        const {id,action}=classChange;
+                        const out=JSON.parse(m.data().payload);
+                        const existing=out.classes.find(c=>c.id===id);
+                        const updated=local.classes.find(c=>c.id===id);
+                        const updatedAt=new Date().toISOString();
+                        if(action==="create"){
+                            if(existing || !updated || updated.centerName!==managedCenter(cloud) || !headRight(cloud,null,"create"))
+                                throw new Error("CREATE_CONFLICT");
+                            out.classes.push(updated);
+                        } else {
+                            if(!existing || !headRight(cloud,id,action) || JSON.stringify(existing)!==JSON.stringify(baseClass))
+                                throw new Error("CLASS_CONFLICT");
+                            if(action==="remove"){
+                                if(!deletedClassIds.has(id) || out.classes.length<=1) throw new Error("DELETE_CONFLICT");
+                                out.classes=out.classes.filter(c=>c.id!==id);
+                                const unlink=t=>{
+                                    if(t.assignedClassIds?.includes(id))t.assignedClassIds=t.assignedClassIds.filter(x=>x!==id);
+                                };
+                                out.teachers.forEach(unlink);staffList.forEach(unlink);
+                                tx.update(staffDocRef,{payload:JSON.stringify(staffList),updatedAt});
+                            } else {
+                                if(!updated || updated.centerName!==existing.centerName) throw new Error("CENTER_CONFLICT");
+                                Object.assign(existing,updated);
+                            }
+                        }
+                        tx.update(mainDocRef,{payload:JSON.stringify(guardMainCatalogWrite(m.data().payload,out)),updatedAt});
+                        return {academic:true,data:out};
+                    }
                     if (studentTarget) {
                         const result=applyAcademicStudentPatch(cloud,local,studentTarget);
                         const safeResult=guardMainCatalogWrite(m.data().payload, JSON.parse(JSON.stringify(result)));
@@ -3507,13 +3563,22 @@
                     // Catalog edits must retain the latest server-side assignments.
                     for (const t of merged.teachers) {
                         if (deletedClassIds.size) t.assignedClassIds = (t.assignedClassIds||[]).filter(id=>!deletedClassIds.has(id));
+                        if (t.adminScope && deletedCenterNames.has(t.adminScope.center) && renamedCenters.has(t.adminScope.center))
+                            t.adminScope={...t.adminScope,center:renamedCenters.get(t.adminScope.center)};
                         if (deletedCenterNames.size) t.assignedCenters = (t.assignedCenters||[]).map(c=>deletedCenterNames.has(c) ? renamedCenters.get(c) : c).filter(c=>c && !deletedCenterNames.has(c));
+                    }
+                    if (scopedLogin) {
+                        // A private Dojo catalog update must not replay academic or personnel changes.
+                        merged.classes=cloud.classes;
+                        merged.teachers=cloud.teachers;
+                        merged.centers=cloud.centers;
+                        merged.centerName=cloud.centerName;
                     }
                     // A local empty list never removes a live class. Only explicit deletion may do so.
                     const now = new Date().toISOString();
                     const safeMerged = guardMainCatalogWrite(m.data().payload, {...cloud,...merged}, true);
                     tx.update(mainDocRef, { payload: JSON.stringify(safeMerged), updatedAt: now });
-                    if (JSON.stringify(staffList) !== JSON.stringify(merged.teachers)) tx.update(staffDocRef, { payload: JSON.stringify(merged.teachers), updatedAt: now });
+                    if (!scopedLogin && JSON.stringify(staffList) !== JSON.stringify(merged.teachers)) tx.update(staffDocRef, { payload: JSON.stringify(merged.teachers), updatedAt: now });
                     return {academic:false,data:merged};
                 });
                 if (committed.academic) {
@@ -3619,7 +3684,7 @@
 
             if (mainDocRef && auditDocRef && restoreDocRef) {
                 try {
-                    if (options.syncMain && !(await syncMainToCloud(true, false, options.studentTarget || null))) throw new Error("MAIN_NOT_SAVED");
+                    if (options.syncMain && !(await syncMainToCloud(true, false, options.studentTarget || null, options.classChange))) throw new Error("MAIN_NOT_SAVED");
                     if (options.syncAudit && !(await syncAuditToCloud())) throw new Error("AUDIT_NOT_SAVED");
                     if (options.syncRestore && !(await syncRestoreToCloud())) throw new Error("RESTORE_NOT_SAVED");
 
@@ -4098,6 +4163,7 @@
             (coreState.teachers || []).forEach(t => {
                 if (Array.isArray(t.assignedCenters)) {
                     t.assignedCenters = t.assignedCenters.map(cn => cn === oldName ? newName : cn);
+                    if (t.adminScope?.center===oldName) t.adminScope={...t.adminScope,center:newName};
                 }
             });
             const logged = recordAuditLog(`Đổi tên Trung tâm "${oldName}" → "${newName}"`, snapBefore);
@@ -4308,6 +4374,7 @@
         }
 
         function applyStudentEditorFieldsToMemory() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const currentClass = coreState?.classes.find(c => c.id === activeStaffClassId);
             const st = currentClass?.students.find(s => s.id === activeStaffStudentId);
             if (!currentClass || !st) return null;
@@ -4403,6 +4470,7 @@
 
         let lastLockHeartbeatMs = 0;
         async function claimOrRefreshClassEditLock(classId, forceNow = false) {
+            if (!mayChangeClass(classId)) return false;
             if (!lockDocRef || !classId || !currentSessionRole || !$id("parentView")?.classList.contains("hidden")) return;
             const now = Date.now();
             if (!forceNow && now - lastLockHeartbeatMs < 15000) return;
@@ -4460,6 +4528,7 @@
                     el.classList.remove("opacity-60", "cursor-not-allowed");
                 });
             }
+            refreshReadOnly();
         }
 
         setInterval(() => {
@@ -4474,6 +4543,7 @@
         };
 
         window.scheduleSmartAutoSave = function() {
+            if (!mayChangeClass(activeStaffClassId)) return;
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
                 showToast(`🔒 ${foreignLock.holderName} đang sửa lớp này. Vui lòng đợi ${foreignLock.remainText}!`, "⚠️");
@@ -4508,6 +4578,7 @@
 
         let academicEditTarget = null;
         async function executeSilentAutoSave() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             clearTimeout(autoSaveDebounceTimer);
             if (!hasUnsavedAutoChanges || !hasUserEditedData) return;
 
@@ -5151,7 +5222,7 @@
         }
         function staffVersion(t) {
             return JSON.stringify([t.id,t.name,t.dob||"01/01/1995",t.gender||"male",t.role==="head"?"dept_head":t.role||"teacher",
-                !!t.canViewHistory,!!t.canDeleteStudents,t.assignedCenters||[],t.assignedClassIds||[],t.password,t.displayName||""]);
+                !!t.canViewHistory,!!t.canDeleteStudents,t.assignedCenters||[],t.assignedClassIds||[],t.adminScope,t.password,t.displayName||""]);
         }
         // Read both live catalogs on every retry. Only replace the selected fields of one account.
         async function commitPersonnel(next, creating, action, removal = false) {
@@ -5187,6 +5258,13 @@
                 const changes = {name:next.name,dob:next.dob,gender:next.gender,role:next.role,
                     canViewHistory:next.canViewHistory,canDeleteStudents:next.canDeleteStudents,
                     assignedClassIds:next.assignedClassIds,assignedCenters:next.assignedCenters};
+                if(admin && next.role==="dept_head" && next.adminScope) {
+                    const policy=next.adminScope, ids=scopedClassIds(state,policy.center);
+                    requireStaff(next.assignedCenters.length===1 && next.assignedCenters[0]===policy.center &&
+                        state.centers.includes(policy.center) && ["full","classes"].includes(policy.mode) &&
+                        [...policy.edit,...policy.remove].every(id=>ids.has(id)));
+                    changes.adminScope=policy;
+                }
                 if (!admin) {
                     requireStaff(staffVersion(state.teachers.find(t=>t.id===login.id)) === staffVersion(coreState.teachers.find(t=>t.id===login.id)));
                     requireStaff(staffRoles.includes(next.role) && next.id !== loggedInTeacherId);
@@ -5213,7 +5291,9 @@
                     out.teachers.push(next);
                     staff.push(next);
                 } else {
-                    Object.assign(out.teachers.find(t=>t.id===next.id),changes);
+                    const target=out.teachers.find(t=>t.id===next.id);
+                    if(admin && next.role!=="dept_head"){delete target.adminScope;delete byId.get(next.id).adminScope;}
+                    Object.assign(target,changes);
                     Object.assign(byId.get(next.id),changes);
                 }
                 tx.update(mainDocRef,{payload:JSON.stringify(guardMainCatalogWrite(raw,out)),updatedAt});
@@ -5238,6 +5318,118 @@
             }
         }
 
+        // An absent scope represents the original V3 account. Never infer a new grant from class membership.
+        function headRight(state, id, action = "edit") {
+            const center = managedCenter(state);
+            if (!center) return false;
+            const account = state.teachers.find(t=>t.id===loggedInTeacherId);
+            const scope = account.adminScope;
+            if (id && !scopedClassIds(state,center).has(id)) return false;
+            if (!Object.hasOwn(account,"adminScope")) return true;
+            if (scope?.center !== center) return false;
+            return scope.mode==="full" || (scope.mode==="classes" && !!id &&
+                ["edit","remove"].includes(action) && Array.isArray(scope[action]) && scope[action].includes(id));
+        }
+        function mayChangeClass(id, action="edit") {
+            return currentSessionRole!=="dept_head" || headRight(coreState,id,action);
+        }
+        function mayChangeDojo(id) {
+            if (currentSessionRole!=="dept_head") return true;
+            return headRight(coreState,id) || getAccessibleDojoClasses().some(c=>c.isDojoOnly && c.id===id);
+        }
+        function refreshReadOnly() {
+            const viewOnly = !mayChangeClass(activeStaffClassId);
+            const notice = $id("headViewOnly");
+            if (notice) notice.hidden = !viewOnly;
+            for (const btn of document.querySelectorAll('[onclick="openCreateClassModal()"],[onclick="deleteCurrentClass()"]')) {
+                btn.disabled = btn.getAttribute("onclick").startsWith("delete") ?
+                    !mayChangeClass(activeStaffClassId,"remove") : !mayChangeClass(null,"create");
+            }
+            for (const id of ["staffStudentEditor","classConfigFieldsWrapper","staffStudentAddBtnsRow"]) {
+                const el=$id(id);
+                if(el) el.querySelectorAll("button").forEach(btn=>{
+                    if (/export|download|print/i.test(btn.getAttribute("onclick")||"")) return;
+                    if(viewOnly){btn.dataset.scopeLocked="1";btn.disabled=true;}
+                    else if(btn.dataset.scopeLocked){delete btn.dataset.scopeLocked;if(!getActiveForeignLockForClass(activeStaffClassId))btn.disabled=false;}
+                });
+            }
+            if (viewOnly) document.querySelectorAll('#staffStudentEditor input,#staffStudentEditor textarea,#staffStudentEditor select,#classConfigFieldsWrapper input,#classConfigFieldsWrapper select').forEach(el=>el.disabled=true);
+        }
+
+        let scopeDraft = null;
+        function chosenHeadCenter() {
+            const checks=document.querySelectorAll(".admin-assign-center-cb:checked");
+            return checks.length===1 ? checks[0].value : "";
+        }
+        function loadHeadScope(t) {
+            const saved=t.adminScope;
+            scopeDraft={id:t.id,center:saved?.center||chosenHeadCenter(),mode:saved?.mode||"",
+                edit:new Set(saved?.edit||[]),remove:new Set(saved?.remove||[])};
+            renderHeadScope();
+        }
+        function renderHeadScope() {
+            const box=$id("headScopeBox");
+            const show=isPersonnelAdmin() && $id("radioRoleDeptHead").checked;
+            box.classList.toggle("hidden",!show);
+            if(!show || !scopeDraft)return;
+            const center=chosenHeadCenter();
+            if(center && center!==scopeDraft.center) {
+                scopeDraft={id:scopeDraft.id,center,mode:"classes",edit:new Set(),remove:new Set()};
+            }
+            const mode=scopeDraft.mode;
+            box.querySelectorAll('[name="headMode"]').forEach(el=>{
+                el.checked=el.value===mode;
+                el.disabled=!center;
+            });
+            $id("headScopeHint").textContent=!center ? "Chọn đúng một trung tâm ở trên." :
+                !mode ? "Chưa chọn chế độ. Tài khoản cũ giữ quyền V3 cho đến khi Admin xác nhận." :
+                "Trung tâm quản lý: "+center;
+            $id("headScopeTable").classList.toggle("hidden",!center || mode!=="classes");
+            const rows=$id("headScopeRows");
+            rows.replaceChildren();
+            if(!center || mode!=="classes")return;
+            const ids=scopedClassIds(coreState,center);
+            for(const c of sortClassesAZ(coreState.classes.filter(c=>ids.has(c.id)))) {
+                const row=document.createElement("div");
+                row.className="grid grid-cols-[1fr_70px_70px] gap-1 p-2 items-center";
+                const label=document.createElement("span");
+                label.textContent=c.name;
+                row.append(label);
+                for(const key of ["edit","remove"]) {
+                    const cb=document.createElement("input");
+                    cb.type="checkbox";cb.dataset.right=key;cb.value=c.id;
+                    cb.className="w-4 h-4 ml-1 accent-purple-700";
+                    cb.checked=scopeDraft[key].has(c.id);
+                    cb.setAttribute("aria-label",(key==="edit"?"Sửa ":"Xóa ")+c.name);
+                    row.append(cb);
+                }
+                rows.append(row);
+            }
+            const count=key=>[...ids].filter(id=>scopeDraft[key].has(id)).length;
+            for(const cb of box.querySelectorAll("[data-all]")){
+                const n=count(cb.dataset.all);
+                cb.disabled=!ids.size;cb.checked=n>0 && n===ids.size;cb.indeterminate=n>0 && n<ids.size;
+            }
+            $id("headScopeCount").textContent="Xem "+ids.size+" lớp · Sửa "+count("edit")+" · Xóa "+count("remove");
+        }
+        $id("adminCenterAssignCheckboxes").addEventListener("change",e=>{
+            if(!isPersonnelAdmin() || !$id("radioRoleDeptHead").checked)return;
+            if(e.target.checked)document.querySelectorAll(".admin-assign-center-cb").forEach(cb=>cb.checked=cb===e.target);
+            renderHeadScope();
+        });
+        $id("headScopeBox").addEventListener("change",e=>{
+            if(!isPersonnelAdmin() || !scopeDraft || !chosenHeadCenter())return;
+            const cb=e.target, key=cb.dataset.right||cb.dataset.all;
+            if(cb.name==="headMode")scopeDraft.mode=cb.value;
+            else if(["edit","remove"].includes(key)){
+                const ids=scopedClassIds(coreState,chosenHeadCenter());
+                if(cb.dataset.all)scopeDraft[key]=cb.checked?ids:new Set();
+                else if(ids.has(cb.value))scopeDraft[key][cb.checked?"add":"delete"](cb.value);
+            }
+            renderHeadScope();
+        });
+
+
         function isStaffElevated() {
             return canManagePersonnel();
         }
@@ -5260,6 +5452,7 @@
                 return coreState.classes || [];
             }
             if (currentSessionRole === "dept_head") {
+                if (!managedCenter()) return [];
                 const teacher = (coreState.teachers || []).find(t => t.id === loggedInTeacherId);
                 const allowedCenters = new Set((teacher?.assignedCenters || []).map(c => c.trim()));
                 return (coreState.classes || []).filter(c => allowedCenters.has((c.centerName || coreState.centerName || "").trim()));
@@ -5541,6 +5734,7 @@
         };
 
         window.pickStaffSmartClass = async function(classId) {
+            if (!getAccessibleClasses().some(c=>c.id===classId)) return;
             $id("staffSmartClassDropdown")?.classList.add("hidden");
             if (classId === activeStaffClassId) {
                 syncStaffSmartClassInputLabel();
@@ -5590,6 +5784,13 @@
             if (isAdminOrDeptHead()) {
                 getAccessibleCentersForCurrentUser().forEach(cn => centersInAccessible.add(cn));
             }
+            sel.disabled = currentSessionRole==="dept_head";
+            if (sel.disabled) {
+                const center=managedCenter();
+                activeStaffCenterFilter=center||"ALL";
+                sel.replaceChildren(new Option(center || "Chưa được phân trung tâm",activeStaffCenterFilter));
+                return;
+            }
             const centerArr = Array.from(centersInAccessible);
             const allLabel = isForeignTeacher() ? "🏢 All Assigned Centers" : "🏢 Tất cả Trung tâm";
             sel.innerHTML = `<option value="ALL">${allLabel} (${accessibleClasses.length} lớp)</option>` +
@@ -5605,6 +5806,7 @@
         }
 
         function renderStaffClassAndListOnly() {
+            queueMicrotask(refreshReadOnly);
             const accessible = sortClassesAZ(getAccessibleClasses());
             populateStaffCenterFilterDropdown(accessible);
 
@@ -6013,6 +6215,7 @@
         }
 
         window.toggleUnitTestMode = function(shouldSave = true) {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const enabled=!!$id("st-testMode")?.checked;
             $id("unitTestEditorBox")?.classList.toggle("hidden",!enabled);
             $id("multiSkillEditorBox")?.classList.toggle("hidden",enabled);
@@ -6021,6 +6224,7 @@
         };
 
         window.onSkillVisibilityOrScoreChange = function(recalcAvg = true) {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             refreshSkillBoxVisualStates();
             if (recalcAvg) {
                 const active = getActiveEvaluatedSkillsFromEditor();
@@ -6038,6 +6242,7 @@
         };
 
         window.applySkillVisibilityToAllStudents = async function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
             if (_fLock) {
                 showToast(`🔒 ${_fLock.holderName} đang sửa lớp này. Vui lòng đợi ${_fLock.remainText}!`, "⚠️");
@@ -6083,10 +6288,11 @@
             onSkillVisibilityOrScoreChange(true);
             const logged = recordAuditLog(`Áp dụng cấu hình ẩn/hiện kỹ năng & tính lại ĐTB cho cả lớp "${currentClass.name}"`, snapBefore);
             await persistAllSegments(true, `Đã áp dụng ẩn/hiện kỹ năng & tính lại Điểm TB cho tất cả ${currentClass.students.length} HS lớp ${currentClass.name}!`, {
-                syncMain: true, syncAudit: logged, syncRestore: false
+                syncMain: true, classChange:{id:activeStaffClassId, action:"edit"}, syncAudit: logged, syncRestore: false
             });
         };
             window.polishTeacherFeedbackWithAI = async function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
                 showToast(`🔒 ${foreignLock.holderName} đang sửa lớp này. Vui lòng đợi ${foreignLock.remainText}!`, "⚠️");
@@ -6206,6 +6412,7 @@
         };
 
         window.generateForeignSpeakingAI = async function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const fullName = $id("st-name")?.value.trim() || "con";
             const scoreEl  = $id("st-sp-score");
             const enEl     = $id("st-sp-en");
@@ -6311,6 +6518,7 @@
         };
 
         window.autoGenerateFeedbackFromScores = function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
                 showToast(`🔒 ${foreignLock.holderName} đang sửa lớp này. Vui lòng đợi ${foreignLock.remainText}!`, "⚠️");
@@ -6411,6 +6619,7 @@
         };
 
         window.autoGenerateSpeakingFromScore = function(silent = false) {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
                 if (!silent) showToast(`🔒 ${foreignLock.holderName} đang sửa lớp này. Vui lòng đợi ${foreignLock.remainText}!`, "⚠️");
@@ -6472,6 +6681,7 @@
         }
 
         window.onSpeakingFieldInput = function(sourceSide) {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             if (isApplyingProgrammaticSpeakingText) return;
             const srcEl = sourceSide === "en" ? $id("st-sp-en") : $id("st-sp-vi");
             const dstEl = sourceSide === "en" ? $id("st-sp-vi") : $id("st-sp-en");
@@ -6514,6 +6724,7 @@
         };
 
         window.addCustomNoteBlock = function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const currentClass = coreState.classes.find(c => c.id === activeStaffClassId);
             const st = currentClass?.students.find(s => s.id === activeStaffStudentId);
             if (!st) return;
@@ -6526,6 +6737,7 @@
         };
 
         window.removeCustomNoteBlock = function(index) {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const currentClass = coreState.classes.find(c => c.id === activeStaffClassId);
             const st = currentClass?.students.find(s => s.id === activeStaffStudentId);
             if (!st) return;
@@ -6538,6 +6750,7 @@
         };
 
         window.saveClassAndCenterInfo = async function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             if (!canManagePersonnel() || !getAccessibleClasses().some(c=>c.id===activeStaffClassId)) return;
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
             if (_fLock) {
@@ -6572,10 +6785,11 @@
 
             const logged = recordAuditLog(`Cập nhật thông tin lớp "${currentClass.name}" (Trung tâm: ${currentClass.centerName})`, snapBefore);
             renderStaffDashboard();
-            await persistAllSegments(true, "Đã cập nhật thông tin lớp & Trung tâm!", { syncMain: true, syncAudit: logged, syncRestore: false });
+            await persistAllSegments(true, "Đã cập nhật thông tin lớp & Trung tâm!", { syncMain: true, classChange:{id:activeStaffClassId, action:"edit"}, syncAudit: logged, syncRestore: false });
         };
 
         window.applyClassCurriculumToAllStudents = async function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
             if (_fLock) {
                 showToast(`🔒 ${_fLock.holderName} đang sửa lớp này. Vui lòng đợi ${_fLock.remainText}!`, "⚠️");
@@ -6595,10 +6809,11 @@
             currentClass.students.forEach(st => { st.curriculum = currVal; });
             const logged = recordAuditLog(`Áp dụng chương trình "${currVal}" cho tất cả ${currentClass.students.length} HS lớp "${currentClass.name}"`, snapBefore);
             renderStaffDashboard();
-            await persistAllSegments(true, `Đã áp dụng chương trình "${currVal}" cho toàn bộ học sinh lớp ${currentClass.name}!`, { syncMain: true, syncAudit: logged, syncRestore: false });
+            await persistAllSegments(true, `Đã áp dụng chương trình "${currVal}" cho toàn bộ học sinh lớp ${currentClass.name}!`, { syncMain: true, classChange:{id:activeStaffClassId, action:"edit"}, syncAudit: logged, syncRestore: false });
         };
 
         window.applyStudentCurriculumToAll = async function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
             if (_fLock) {
                 showToast(`🔒 ${_fLock.holderName} đang sửa lớp này. Vui lòng đợi ${_fLock.remainText}!`, "⚠️");
@@ -6618,10 +6833,11 @@
             currentClass.students.forEach(st => { st.curriculum = currVal; });
             if ($id("cfg-curriculum")) $id("cfg-curriculum").value = currVal;
             const logged = recordAuditLog(`Điền đồng loạt chương trình "${currVal}" cho cả lớp "${currentClass.name}"`, snapBefore);
-            await persistAllSegments(true, `Đã điền chương trình "${currVal}" cho tất cả ${currentClass.students.length} học sinh trong lớp!`, { syncMain: true, syncAudit: logged, syncRestore: false });
+            await persistAllSegments(true, `Đã điền chương trình "${currVal}" cho tất cả ${currentClass.students.length} học sinh trong lớp!`, { syncMain: true, classChange:{id:activeStaffClassId, action:"edit"}, syncAudit: logged, syncRestore: false });
         };
 
             window.addNewStudentToClass = async function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
             if (_fLock) {
                 showToast(`🔒 ${_fLock.holderName} đang sửa lớp này. Vui lòng đợi ${_fLock.remainText}!`, "⚠️");
@@ -6644,7 +6860,7 @@
             activeStaffStudentId = newStudent.id;
             const logged = recordAuditLog(`Thêm học sinh mới "${newStudent.name}" vào lớp "${currentClass.name}"`, snapBefore);
             renderStaffDashboard();
-            await persistAllSegments(true, "Đã thêm học sinh mới vào lớp!", { syncMain: true, syncAudit: logged, syncRestore: false });
+            await persistAllSegments(true, "Đã thêm học sinh mới vào lớp!", { syncMain: true, classChange:{id:activeStaffClassId, action:"edit"}, syncAudit: logged, syncRestore: false });
 
             // Đồng bộ tức thì sang bảng Điểm tích lũy (chỉ áp dụng lớp Trung tâm)
             if (typeof renderDojoHorizontalClasses === "function") renderDojoHorizontalClasses();
@@ -6685,6 +6901,7 @@
         }
 
         window.deleteSelectedStudent = function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
             if (_fLock) {
                 showToast(`🔒 ${_fLock.holderName} đang sửa lớp này. Vui lòng đợi ${_fLock.remainText}!`, "⚠️");
@@ -6716,7 +6933,7 @@
                     activeStaffStudentId = currentClass.students[0]?.id || "";
                     const logged = recordAuditLog(`Xóa học sinh "${deletedName}" khỏi lớp "${currentClass.name}"`, snapBefore);
                     renderStaffDashboard();
-                    await persistAllSegments(true, `Đã xóa học sinh "${deletedName}"!`, { syncMain: true, syncAudit: logged, syncRestore: false });
+                    await persistAllSegments(true, `Đã xóa học sinh "${deletedName}"!`, { syncMain: true, classChange:{id:activeStaffClassId, action:"edit"}, syncAudit: logged, syncRestore: false });
 
                     // Đồng bộ xóa học sinh bên Điểm tích lũy (chỉ áp dụng lớp Trung tâm)
                     if (typeof dojoClassData !== "undefined" && dojoClassData && dojoClassData[currentClass.id]) {
@@ -6735,6 +6952,7 @@
         };
 
         window.saveCurrentStudentEdits = async function(silent = false) {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             clearTimeout(autoSaveDebounceTimer);
             const currentClass = coreState.classes.find(c => c.id === activeStaffClassId);
             const st = currentClass?.students.find(s => s.id === activeStaffStudentId);
@@ -6791,6 +7009,7 @@
         }
 
         window.openBatchAddStudentsModal = async function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             await flushPendingAutoSaveAndCommitHistory();
             const currentClass = coreState.classes.find(c => c.id === activeStaffClassId);
             if (!currentClass) {
@@ -6831,6 +7050,7 @@
         };
 
         window.confirmBatchAddStudents = async function() {
+            if (!mayChangeClass(activeStaffClassId)) return false;
             const _fLock = getActiveForeignLockForClass(activeStaffClassId);
             if (_fLock) {
                 showToast(`🔒 ${_fLock.holderName} đang sửa lớp này. Vui lòng đợi ${_fLock.remainText}!`, "⚠️");
@@ -6883,7 +7103,7 @@
             closeBatchAddStudentsModal();
             renderStaffDashboard();
             await persistAllSegments(true, `Đã thêm thành công ${createdStudents.length} học sinh vào lớp ${currentClass.name}!`, {
-                syncMain: true, syncAudit: logged, syncRestore: false
+                syncMain: true, classChange:{id:activeStaffClassId, action:"edit"}, syncAudit: logged, syncRestore: false
             });
         };  
         // =========================================================================
@@ -6906,6 +7126,7 @@
 
         window.openRequestRestoreForLog = function(logId) {
             const entry = (auditLogs || []).find(l => l.id === logId);
+            if (currentSessionRole==="dept_head" && (!managedCenter() || entry?.managementCenter!==managedCenter())) return;
             if (!entry) return;
             pendingRestoreTargetLogId = logId;
             if ($id("requestRestoreTargetSummary")) {
@@ -6917,6 +7138,7 @@
 
         window.submitRestoreRequestToAdmin = async function() {
             const entry = (auditLogs || []).find(l => l.id === pendingRestoreTargetLogId);
+            if (currentSessionRole==="dept_head" && (!managedCenter() || entry?.managementCenter!==managedCenter())) return;
             if (!entry) return;
             const reason = $id("requestRestoreReasonInput")?.value.trim() || "Đề nghị khôi phục dữ liệu về mốc trước khi sửa.";
             const actor = getCurrentActorInfo();
@@ -7002,8 +7224,9 @@
 
         function renderAuditHistoryModal() {
             const isAdmin = currentSessionRole === "admin";
+            const visibleLogs=currentSessionRole==="dept_head" ? auditLogs.filter(e=>managedCenter() && e.managementCenter===managedCenter()) : auditLogs;
             const sizeBadge = $id("auditStorageSizeBadge");
-            if (sizeBadge) sizeBadge.textContent = `${getByteSizeKB(auditLogs)} KB (${auditLogs.length} bản)`;
+            if (sizeBadge) sizeBadge.textContent = `${getByteSizeKB(visibleLogs)} KB (${visibleLogs.length} bản)`;
 
             $id("btnAdminCleanupAuditLogs")?.classList.toggle("hidden", !isAdmin);
 
@@ -7044,12 +7267,12 @@
             const container = $id("auditHistoryListContainer");
             if (!container) return;
 
-            if (!auditLogs || auditLogs.length === 0) {
+            if (!visibleLogs || visibleLogs.length === 0) {
                 container.innerHTML = `<div class="text-center py-10 text-sm font-bold text-slate-400">Chưa có bản ghi lịch sử chỉnh sửa nào.</div>`;
                 return;
             }
 
-            container.innerHTML = auditLogs.map(entry => `
+            container.innerHTML = visibleLogs.map(entry => `
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="space-y-1">
                         <div class="flex flex-wrap items-center gap-2">
@@ -7269,6 +7492,7 @@
         };
 
         window.onTeacherRoleRadioChange = function() {
+            renderHeadScope();
             if (!canManagePersonnel()) return;
             const selectedRadio = document.querySelector('input[name="teacherRoleRadio"]:checked');
             const val = selectedRadio ? selectedRadio.value : "teacher";
@@ -7523,6 +7747,7 @@
             centerFilterSel.classList.toggle("hidden",!isAdmin);
             $id("assignFixedCenter").classList.toggle("hidden",isAdmin);
             $id("assignFixedCenter").textContent = isAdmin ? "" : "Trung tâm " + managedCenter();
+            loadHeadScope(targetTeacher);
             if ($id("assignClassSearchInput")) $id("assignClassSearchInput").value = "";
             renderAssignClassesFilteredList();
             onTeacherRoleRadioChange();
@@ -7596,6 +7821,10 @@
                 assignedCenters: targetCenter ? [targetCenter] : [],
                 gender: $id("newTeacherGenderSelect")?.value === "female" ? "female" : "male"
             };
+            if (initRole==="dept_head") {
+                if (!tmSelectedCenterName) {showToast("Chọn trung tâm trước khi tạo trưởng phòng.","⚠️");return;}
+                newTeacher.adminScope={center:targetCenter,mode:"classes",edit:[],remove:[]};
+            }
 
             if (login !== personnelLogin || !await commitPersonnel(newTeacher,true,"Tạo tài khoản nhân sự: "+name)) return;
             tmSelectedCenterName = targetCenter;
@@ -7606,6 +7835,10 @@
 
             renderTmCenterSelectorState();
             renderAdminTeachersModal();
+            if (initRole==="dept_head") {
+                showToast("Đã tạo tài khoản chỉ xem. Chọn phạm vi quản trị rồi lưu phân quyền.","✅");
+                $id("headScopeBox").scrollIntoView?.({block:"center"});
+            }
         };
 
         window.adminSaveTeacherAssignments = async function() {
@@ -7656,6 +7889,20 @@
                 ? privateAssignments
                 : checkedClasses;
             teacher.assignedCenters = Array.from(finalCenters);
+            if (isPersonnelAdmin() && newRole==="dept_head") {
+                const center=chosenHeadCenter();
+                if (!center || scopeDraft?.id!==teacher.id || !["full","classes"].includes(scopeDraft.mode)) {
+                    if (original.role!=="dept_head" || original.adminScope || scopeDraft?.mode ||
+                        JSON.stringify(checkedCentersFromCb)!==JSON.stringify(original.assignedCenters)) {
+                        showToast("Chọn một trung tâm và chế độ quản trị trước khi lưu.","⚠️");return;
+                    }
+                    teacher.assignedCenters=[...original.assignedCenters];
+                } else {
+                    teacher.assignedCenters=[center];
+                    const mode=scopeDraft.mode;
+                    teacher.adminScope={center,mode,edit:mode==="classes"?[...scopeDraft.edit]:[],remove:mode==="classes"?[...scopeDraft.remove]:[]};
+                }
+            }
 
             await commitPersonnel(teacher,false,"Cập nhật phân quyền: "+name);
         };
@@ -7694,6 +7941,7 @@
         // TẠO LỚP MỚI (GẮN VỚI TRUNG TÂM), XÓA LỚP & SAO LƯU
         // =========================================================================
         window.openCreateClassModal = async function() {
+            if (!mayChangeClass(null,"create")) return;
             if (!isStaffElevated()) return;
             await flushPendingAutoSaveAndCommitHistory();
             if ($id("newClassName")) $id("newClassName").value = "";
@@ -7717,6 +7965,7 @@
         };
 
         window.confirmCreateClass = async function() {
+            if (!mayChangeClass(null,"create")) return;
             if (!isStaffElevated()) return;
             const selectedCenter = ($id("newClassCenterSelect")?.value || coreState.centerName || "TRUNG TÂM ANH NGỮ IPRO").trim();
             if (currentSessionRole==="dept_head" && (!managedCenter() || selectedCenter!==managedCenter())) return;
@@ -7748,12 +7997,13 @@
             const logged = recordAuditLog(`Tạo lớp học mới "${name}" thuộc "${selectedCenter}"`, snapBefore);
             closeCreateClassModal();
             renderStaffDashboard();
-            await persistAllSegments(true, `Đã tạo lớp "${name}" thuộc ${selectedCenter}!`, { syncMain: true, syncAudit: logged, syncRestore: false });
+            await persistAllSegments(true, `Đã tạo lớp "${name}" thuộc ${selectedCenter}!`, { syncMain: true, classChange:{id:activeStaffClassId, action:"create"}, syncAudit: logged, syncRestore: false });
 
             openBatchAddStudentsModal();
         };
 
         window.deleteCurrentClass = function() {
+            if (!mayChangeClass(activeStaffClassId,"remove")) return;
             if (!isStaffElevated()) return;
             if (coreState.classes.length <= 1) {
                 showToast("Hệ thống cần giữ lại ít nhất 1 lớp học!", "⚠️");
@@ -7767,7 +8017,7 @@
                 "Xóa lớp học?",
                 `Bạn có chắc chắn muốn xóa toàn bộ lớp "${currentClass.name}" cùng dữ liệu học sinh bên trong?`,
                 async () => {
-                    if (!isStaffElevated() || !getAccessibleClasses().some(c=>c.id===currentClass.id)) return;
+                    if (!isStaffElevated() || !mayChangeClass(currentClass.id,"remove") || !getAccessibleClasses().some(c=>c.id===currentClass.id)) return;
                     clearTimeout(autoSaveDebounceTimer);
                     clearTimeout(autoSaveAuditIdleTimer);
                     hasUnsavedAutoChanges = false;
@@ -7784,7 +8034,7 @@
                     activeStaffStudentId = "";
                     const logged = recordAuditLog(`Xóa lớp học "${deletedClassName}"`, snapBefore);
                     renderStaffDashboard();
-                    await persistAllSegments(true, "Đã xóa lớp học!", { syncMain: true, syncAudit: logged, syncRestore: false });
+                    await persistAllSegments(true, "Đã xóa lớp học!", { syncMain: true, classChange:{id:currentClass.id, action:"remove"}, syncAudit: logged, syncRestore: false });
                 }
             );
         };
@@ -8284,6 +8534,7 @@
         }
 
         window.shuffleDojoClassMonsters = function() {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData || !Array.isArray(dojoData.students) || dojoData.students.length === 0) {
                 showToast(currentAppLang === "en" ? "No students in this class yet!" : "Lớp chưa có học sinh để xáo quái!", "⚠️");
@@ -8405,6 +8656,7 @@
         }
 
         function scheduleDojoClassSave(classId) {
+            if (!mayChangeDojo(classId)) return false;
             if (!classId) return;
             saveDojoClassLocal(classId);
             dojoDirtyClassIds.add(classId);
@@ -8535,6 +8787,7 @@
         }
 
         async function saveDojoBatch(classId) {
+            if (!mayChangeDojo(classId)) return false;
             try { assertStaffWriteAuthorized(); } catch (e) { return false; }
             const data = dojoStoreByClass[classId];
             if (!data || !db || !isInitialCloudSyncDone || !dojoCloudBase.has(classId)) {
@@ -8547,6 +8800,12 @@
             try {
                 const committed = await runTransaction(db, async tx=>{
                     const ref = doc(db,COLLECTION_NAME,`dojo_class_${classId}`), snap = await tx.get(ref);
+                    if (currentSessionRole==="dept_head") {
+                        const live=parseMainForManagement((await tx.get(mainDocRef)).data().payload);
+                        const actor=live.teachers.find(t=>t.id===loggedInTeacherId);
+                        const privateAccess=live.dojoOnlyClasses.some(c=>c.id===classId && (c.ownerTeacherId===actor?.id || actor?.assignedClassIds?.includes(classId)));
+                        if (!headRight(live,classId) && !privateAccess) throw new Error("NO_CLASS_ACCESS");
+                    }
                     const actual = snap.exists() ? snap.data().payload : null;
                     const nonce = snap.exists() ? snap.data().writeNonce : undefined;
                     assertStaffWriteAuthorized();
@@ -8628,6 +8887,7 @@
 
 
         async function loadAndSubscribeDojoClassFromCloud(classId) {
+            if (currentSessionRole==="dept_head" && !getAccessibleDojoClasses().some(c=>c.id===classId)) return;
             if (!db || !classId) return;
             if (activeDojoClassId===classId && $id("dojoActiveClassWorkspace")) $id("dojoActiveClassWorkspace").inert=true;
             if (!dojoDirtyClassIds.has(classId)) dojoCloudBase.delete(classId);
@@ -8928,6 +9188,7 @@
         };
 
         window.selectDojoClassCard = async function(classId) {
+            if (!getAccessibleDojoClasses().some(c=>c.id===classId)) return;
             if (!classId) return;
             if (classId===activeDojoClassId) { await loadAndSubscribeDojoClassFromCloud(classId); return; }
             flushDojoSyncIfPending();
@@ -9025,6 +9286,16 @@
         }
 
         function renderDojoWorkspace() {
+            queueMicrotask(()=>{
+                const locked=!mayChangeDojo(activeDojoClassId);
+                for (const el of document.querySelectorAll('#dojoClassPointsView button,#dojoClassPointsView input,#dojoClassPointsView textarea')) {
+                    const handler=el.getAttribute("onclick")||el.getAttribute("onchange")||el.getAttribute("oninput")||"";
+                    if(/dojoUpdate|dojoApply|dojoImport|dojoRemove|resetDojo|ResetDojo|shuffleDojo|updateDojo|finishDojo|onDojoEgg|toggleDojo|createDojoGroups/.test(handler)){
+                        if(locked && !el.disabled){el.dataset.scopeLocked="1";el.disabled=true;}
+                        else if(!locked && el.dataset.scopeLocked){el.disabled=false;delete el.dataset.scopeLocked;}
+                    }
+                }
+            });
             const accessible = getAccessibleDojoClasses();
             if (!activeDojoClassId || !accessible.some(c=>c.id===activeDojoClassId)) return;
 
@@ -9357,6 +9628,7 @@
         }
 
         window.dojoUpdateStudentEnglishName = function(studentId, newEnRaw) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
             const st = dojoData.students.find(s => s.id === studentId);
@@ -9381,6 +9653,7 @@
         };
 
         window.onDojoEggLeftClick = function(event, studentId) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             event.preventDefault();
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
@@ -9439,6 +9712,7 @@
         };
 
         window.onDojoEggRightClick = function(event, studentId) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             event.preventDefault();
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData || dojoAttendanceMode) return;
@@ -9481,6 +9755,7 @@
         };
 
         window.openDojoMonsterPickerModal = function(studentId) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
             const st = dojoData.students.find(s => s.id === studentId);
@@ -9523,6 +9798,7 @@
         };
 
         window.confirmSelectMonsterForStudent = function(creatureIdx) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData || !dojoPickingMonsterForStudentId) return;
             const st = dojoData.students.find(s => s.id === dojoPickingMonsterForStudentId);
@@ -9546,6 +9822,7 @@
         };
 
         window.createDojoGroupsBoard = function() {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const numGroups = parseInt($id("dojoGroupCountInput")?.value, 10);
             const maxMembers = parseInt($id("dojoGroupMembersInput")?.value, 10);
             if (!Number.isFinite(numGroups) || numGroups < 1 || numGroups > 30) {
@@ -9570,12 +9847,14 @@
         };
 
         window.resetDojoGroupAssignmentsOnly = function() {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             dojoGroupsData.forEach(g => { g.memberIds = []; });
             renderDojoWorkspace();
             showToast("Đã đưa tất cả học sinh ra khỏi nhóm!", "↺");
         };
 
         window.removeStudentFromDojoGroup = function(groupId, studentId) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const grp = dojoGroupsData.find(g => g.id === groupId);
             if (!grp) return;
             grp.memberIds = grp.memberIds.filter(id => id !== studentId);
@@ -9583,6 +9862,7 @@
         };
 
         window.updateDojoGroupPointInput = function(groupId, kind, val) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const grp = dojoGroupsData.find(g => g.id === groupId);
             if (!grp) return;
             if (kind === "plus") grp.plusVal = val;
@@ -9590,6 +9870,7 @@
         };
 
         window.finishDojoGroupScoring = function(groupId) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             const grp = dojoGroupsData.find(g => g.id === groupId);
             if (!dojoData || !grp) return;
@@ -9677,6 +9958,7 @@
         };
 
         window.dojoApplyPointsToSelected = function(delta) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
             if (dojoSelectedStudentIds.size === 0) {
@@ -9714,6 +9996,7 @@
         };
 
         window.confirmResetDojoClassPoints = function() {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
             const cls = getAccessibleDojoClasses().find(c => c.id === activeDojoClassId);
@@ -9730,6 +10013,7 @@
         };
 
         window.dojoImportStudentNamesList = function() {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             const textarea = $id("dojoBatchNamesInput");
             if (!dojoData || !textarea) return;
@@ -9770,6 +10054,7 @@
         };
 
         window.updateDojoHatchThreshold = function() {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             const smallInp = $id("dojoHatchThresholdInput");
             const adultInp = $id("dojoAdultThresholdInput");
@@ -9790,6 +10075,7 @@
         };
 
         window.dojoUpdateStudentName = function(studentId, newName) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
             const st = dojoData.students.find(s => s.id === studentId);
@@ -9803,6 +10089,7 @@
         };
 
         window.dojoUpdateStudentDirectPoints = function(studentId, newPtsRaw) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
             const st = dojoData.students.find(s => s.id === studentId);
@@ -9814,6 +10101,7 @@
         };
 
         window.dojoRemoveStudentFromList = function(studentId) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
             if (!dojoData.students.some(s => s.id === studentId)) return;
@@ -9829,6 +10117,7 @@
         };
 
         window.dojoUpdateStudentDob = function(studentId, newDobIso) {
+            if (!mayChangeDojo(activeDojoClassId)) return false;
             const dojoData = getOrInitDojoClassData(activeDojoClassId);
             if (!dojoData) return;
             const st = dojoData.students.find(s => s.id === studentId);
