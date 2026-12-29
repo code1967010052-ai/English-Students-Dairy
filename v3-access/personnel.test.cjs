@@ -33,6 +33,7 @@ w.eval('(()=>{'+code+'\n'+[
  "coreState=ensureValidCoreState(window.fixture);mainDocRef='main';staffDocRef='staff';isInitialCloudSyncDone=true;",
  "window.resetDemo=()=>{personnelLogin=null;currentSessionRole=null;loggedInTeacherId=null;",
  "$id('teacherManagerView').classList.add('hidden');$id('parentView').classList.add('hidden')};",
+ "window.eggs=data=>{activeDojoClassId=data.id;dojoStoreByClass[data.id]=data;renderDojoWorkspace()};",
  "window.inject=id=>modalTempAssignedClassIds.add(id);",
  "window.forge=()=>{currentSessionRole='admin';loggedInTeacherId=null};",
  "window.reloadState=state=>{applyManagementSchema(state);coreState=ensureValidCoreState(state)};",
@@ -124,6 +125,26 @@ async function run(){
  $('editTeacherName').value='vn';await w.adminSaveTeacherAssignments();assert.equal(writes,1);
  writes=0;
  console.log('PASS Admin');
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+ w.HTMLDialogElement.prototype.close=function(){this.open=false};
+ const eggData={id:dojo[0],students:['An','Bình'].map((name,i)=>({id:'demo'+i,fullName:'Nguyễn '+name,shortName:name,baseShortName:name,points:3,creatureIdx:i}))};
+ w.eggs(eggData);
+ const editEgg=()=>d.querySelector('.egg-edit[aria-label$="An"],.egg-edit[aria-label$="Lan"]').click();
+ editEgg();
+ const form=d.querySelector('dialog[open] form');
+ assert.equal(form.elements.full.value,'Nguyễn An');
+ assert.equal(eggData.students[0].points,3);
+ form.elements.full.value='Trần Lan';form.elements.points.value='17';form.requestSubmit();
+ assert.equal(eggData.students[0].fullName,'Trần Lan');assert.equal(eggData.students[0].shortName,'Lan');
+ assert.equal(eggData.students[0].points,17);assert.equal(eggData.students[1].points,3);
+ editEgg();const changed=d.querySelector('dialog[open] form');
+ changed.elements.points.value='';changed.requestSubmit();assert.equal(eggData.students[0].points,17);
+ eggData.students[0].points=18;changed.elements.points.value='25';changed.requestSubmit();assert.equal(eggData.students[0].points,18);
+ changed.elements.cancel.click();editEgg();
+ w.confirm=()=>false;d.querySelector('dialog[open] [name=remove]').click();assert.equal(eggData.students.length,2);
+ w.confirm=()=>true;d.querySelector('dialog[open] [name=remove]').click();assert.equal(eggData.students.length,1);
+ assert.equal(eggData.students[0].id,'demo1');
+ console.log('PASS egg quick edit, stale and blank points, cancel, confirmed removal');
  await login('tam');assert(!hidden('teacherManagerView'));assert(hidden('tmCenterSearchBox'));
  assert.equal($('tmFixedCenter').textContent,'Trung tâm quản lý: '+A);
  assert(!$('adminTeachersList').textContent.includes('athena'));

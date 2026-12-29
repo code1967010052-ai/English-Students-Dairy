@@ -218,6 +218,8 @@ updateConcurrentEditLockBanner=()=>{
   refreshLock();
   if(!getActiveForeignLockForClass(activeStaffClassId))updateAccessButtons();
 };
+const originalQuickAllowed=quickAllowed;
+quickAllowed=kind=>originalQuickAllowed(kind) && (kind==='view' ? can(activeDojoClassId,'students')||can(activeDojoClassId,'points') : can(activeDojoClassId,kind));
 const staffRender=renderStaffClassAndListOnly,dojoRender=renderDojoWorkspace;
 renderStaffClassAndListOnly=(...a)=>{staffRender(...a);updateConcurrentEditLockBanner()};
 renderDojoWorkspace=(...a)=>{dojoRender(...a);updateAccessButtons()};
