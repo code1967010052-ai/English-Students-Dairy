@@ -29,6 +29,7 @@ w.firestoreRunTransaction=async(_,work)=>{
 const code=d.querySelector('script[type=module]').textContent.replace(/^\s*import .*$/gm,'')
  .replace(/const ADMIN_MASTER_HASH = .*;/,'const ADMIN_MASTER_HASH = "'+hash+'";').split('window.addEventListener("pagehide", saveTabStaffSession);')[0];
 w.fixture=structuredClone(main);
+w.getTestMain=()=>db.main;
 w.eval('(()=>{'+code+'\n'+[
  "coreState=ensureValidCoreState(window.fixture);mainDocRef='main';staffDocRef='staff';isInitialCloudSyncDone=true;",
  "window.resetDemo=()=>{personnelLogin=null;currentSessionRole=null;loggedInTeacherId=null;",
@@ -41,6 +42,10 @@ w.eval('(()=>{'+code+'\n'+[
  "window.visible=()=>getAccessibleClasses().map(c=>c.id);window.activate=id=>{activeStaffClassId=id;activeDojoClassId=id;refreshReadOnly()};",
  "window.tryRemove=id=>{deletedClassIds.add(id);return syncMainToCloud(true,false,null,{id,action:'remove'})};",
  "window.tryChange=id=>{coreState.classes.find(c=>c.id===id).name='edited';return syncMainToCloud(true,false,null,{id,action:'edit'})};",
+ "window.scoreStudent=(cls,id)=>{activeStaffClassId=cls;activeStaffStudentId=id;loadStudentIntoEditor()};",
+ "window.scoreSave=()=>{const target=academicTarget();applyStudentEditorFieldsToMemory();return syncMainToCloud(true,false,target)};",
+ "window.exportScore=()=>{const cls=coreState.classes.find(c=>c.id===activeStaffClassId);populateStaffExportCards(cls,cls.students.find(st=>st.id===activeStaffStudentId))};",
+ "window.parentScore=(cls,id)=>{parentReadState=parseParentMain(window.getTestMain());selectedParentClassId=cls;selectedParentStudentId=id;renderParentReportCard()};",
  "window.restoreDemo=restoreTabStaffSession;})();"].join('\n'));
 async function login(name){
  w.resetDemo();
@@ -109,6 +114,74 @@ async function scopeTests(){
  console.log('PASS remove-only allowed after grant and blocked while revoked');
  console.log('PASS full and limited sessions, read-only denial, allow edit, revoke after fresh login');
 }
+async function testScoreLayout() {
+ await login('admin');
+ const live=JSON.parse(db.main), cls=live.classes.find(item=>item.id==='a');
+ live.teachers.push(profile('rubric-teacher','teacher',[A],['a']));
+ db.staff=JSON.stringify(live.teachers);
+ cls.students=[
+   {id:'rubric-one',name:'Demo One',speaking:{},dob:'01012015',scores:{vocab:7,grammar:8,listening:9,reading:6,writing:4},avgScore:'6.8'},
+   {id:'rubric-two',name:'Demo Two',speaking:{},dob:'02012015',scores:{vocab:6,grammar:9,listening:5,reading:10,writing:8},avgScore:'7.6'}
+ ];
+ db.main=JSON.stringify(live);w.reloadState(live);await login('rubric-teacher');w.scoreStudent('a','rubric-one');
+ const actual=()=>JSON.parse(db.main).classes.find(item=>item.id==='a');
+ const dialog=$('scoreLayoutDialog');
+ const rows=()=>$('scoreLayoutRows').children;
+ const save=async value=>await dialog.querySelector('form').onsubmit({preventDefault(){},submitter:{value}});
+ w.confirm=()=>true;
+ assert.equal(d.querySelectorAll('[data-score-box]').length,5);
+ w.openScoreLayoutEditor();
+ rows()[2].querySelector('input').value='Nghe & hội thoại';
+ rows()[2].querySelector('input').oninput();
+ rows()[4].querySelector('button').click();
+ $('scoreLayoutAdd').click();
+ const newItem=rows()[5].querySelector('input');
+ newItem.value='Dự án';newItem.oninput();
+ await save('student');
+ const custom=actual().students[0].scoreLayout.at(-1).key;
+ assert(!actual().students[1].scoreLayout && !actual().scoreLayout);
+ assert(!$('st-writing'));
+ assert.equal($('st-listening').value,'9');
+ $('st-'+custom).value='10';
+ // Save through the same MAIN student patch used by autosave.
+ await w.scoreSave();
+ assert.equal(actual().students[0].extraSkillScores[custom],10);
+ w.openScoreLayoutEditor();
+ await save('all');
+ assert.equal(actual().scoreLayout.find(item=>item.key==='listening').label,'Nghe & hội thoại');
+ assert.deepEqual(actual().students.map(item=>item.scores.writing),[4,8]);
+ assert(!actual().students[0].scoreLayout);
+ assert.equal(actual().students[0].extraSkillScores[custom],10);
+ assert.equal(actual().students[1].extraSkillScores,undefined);
+ w.parentScore('a','rubric-one');
+ const grid=$('card1-skills-grid');
+ assert(grid.textContent.includes('Nghe & hội thoại')&&grid.textContent.includes('Dự án'));
+ assert(!grid.textContent.includes('Viết'));
+ assert.equal($('card1-avg-score').textContent,'8 / 10');
+ w.parentScore('a','rubric-two');
+ assert(grid.textContent.includes('Nghe & hội thoại')&&!grid.textContent.includes('Dự án'));
+ assert.equal($('card1-avg-score').textContent,'7.5 / 10');
+ w.exportScore();
+ assert($('st-exp-card1-skills-grid').textContent.includes('Dự án'));
+ $('st-hideListening').checked=true;
+ await w.applySkillVisibilityToAllStudents();
+ assert(actual().students.every(item=>item.hideListening));
+ assert.deepEqual(actual().students.map(item=>item.scores.listening),[9,5]);
+ w.openScoreLayoutEditor();rows()[4].querySelector('button').click();await save('all');
+ assert.equal($('st-writing').value,'4');
+ // Attempt a save from a dialog opened before another device changes the layout.
+ w.openScoreLayoutEditor();
+ const updated=JSON.parse(db.main);
+ updated.classes.find(item=>item.id==='a').scoreLayout[0].label='Tên mới từ máy khác';
+ db.main=JSON.stringify(updated);
+ await save('all');
+ assert(dialog.open && $('scoreLayoutError').textContent.includes('vừa thay đổi'));
+ assert.equal(actual().scoreLayout[0].label,'Tên mới từ máy khác');
+ assert.deepEqual(JSON.parse(db.main).dojoOnlyClasses,main.dojoOnlyClasses);
+ dialog.close();
+ console.log('PASS custom skill labels, student and class scope, restore, preserved scores, parent averages and stale config');
+}
+
 async function run(){
  for(const name of ['vn','solo','foreign','missing','ambiguous']){
   await login(name);assert(hidden('teacherManagerView')&&hidden('btnModeChoiceManageTeachers'),name);
@@ -182,6 +255,7 @@ async function run(){
  assert(staff('multi').assignedClassIds.includes('a2'));
  console.log('PASS reassigned manager denied with editor open');
  await scopeTests();
+ await testScoreLayout();
  console.log('PASS scoped create/edit, role escalation denied, retry, stale save blocked, Dojo unchanged');
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>w.close());

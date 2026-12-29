@@ -185,7 +185,7 @@ function permissionButtons(){
 }
 window.openStaffModeChoiceScreen=(...args)=>{modeButton(...args);permissionButtons()};
 window.openFinalGradingDashboard=(...args)=>{gradeButton(...args);permissionButtons()};
-const blocked=['openAdminSystemModal',
+const blocked=['openScoreLayoutEditor','applySkillVisibilityToAllStudents','openAdminSystemModal',
  'registerIndependentTeacherAccount','openChangeOwnPassModal','openCenterManagerModal','adminSaveTeacherAssignments','adminDeleteSelectedTeacher','adminCreateNewTeacher','adminRelinkOrphanedDojoClasses','importDataFromJson','exportDataAsJson','forceSyncToCloud','adminRestoreArchivedDojoClass'];
 for(const name of blocked)window[name]=localOnly;
 function guardActions(names,permission,dojo){
@@ -201,6 +201,7 @@ guardActions(['dojoUpdateHatchThreshold'],'info',true);
 const left=window.onDojoEggLeftClick;
 window.onDojoEggLeftClick=(...args)=>dojoMultiSelectMode?left(...args):withRight(activeDojoClassId,dojoAttendanceMode||dojoMonsterMode?'students':'points',()=>left(...args));
 function updateAccessButtons(){
+  for(const el of document.querySelectorAll('[onclick="openScoreLayoutEditor()"],[onclick="applySkillVisibilityToAllStudents()"]'))el.hidden=true;
   for(const [selector,id,key] of [
     ['[onclick="saveClassAndCenterInfo()"]',activeStaffClassId,'info'],
     ['[onclick="deleteCurrentClass()"]',activeStaffClassId,'remove'],

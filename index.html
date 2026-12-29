@@ -2367,6 +2367,7 @@
                                     <p class="text-[11px] font-semibold text-slate-600 mt-0.5">Tích <strong>"Ẩn"</strong> ở kỹ năng không thi: phiếu sẽ ẩn kỹ năng đó và Điểm TB tự chia đúng số môn hiện.</p>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700">
+                                    <button type="button" onclick="openScoreLayoutEditor()" class="min-h-[34px] rounded-full border border-sky-200 bg-white px-3 font-extrabold text-sky-900">⚙️ Tùy chỉnh mục điểm</button>
                                     <button type="button" onclick="applySkillVisibilityToAllStudents()" class="min-h-[34px] px-3 py-1 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-200 font-extrabold text-[11px] transition-colors">
                                         👁️ Áp dụng ẩn/hiện này cho cả lớp
                                     </button>
@@ -2388,60 +2389,10 @@
                                 <p class="text-xs text-slate-600">Phiếu phụ huynh và phiếu xuất ảnh chỉ hiển thị một điểm Test; điểm kỹ năng cũ được giữ nguyên.</p>
                             </div>
                             <div id="multiSkillEditorBox" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                                <div id="skill-box-vocab" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
-                                    <div class="flex items-center justify-between gap-1 mb-1.5">
-                                        <label class="text-[11px] font-extrabold text-[#0B2259]">Từ vựng</label>
-                                        <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 cursor-pointer">
-                                            <input type="checkbox" id="st-hideVocab" onchange="onSkillVisibilityOrScoreChange(true)" class="w-3.5 h-3.5 rounded text-rose-600">
-                                            <span>Ẩn</span>
-                                        </label>
-                                    </div>
-                                    <input type="number" step="0.5" min="0" max="10" id="st-vocab" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] focus:bg-white focus:border-sky-400 focus:outline-none font-black text-center text-[#0B2259] tabular-nums">
-                                </div>
-                                <div id="skill-box-grammar" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
-                                    <div class="flex items-center justify-between gap-1 mb-1.5">
-                                        <label class="text-[11px] font-extrabold text-[#0B2259]">Ngữ pháp</label>
-                                        <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 cursor-pointer">
-                                            <input type="checkbox" id="st-hideGrammar" onchange="onSkillVisibilityOrScoreChange(true)" class="w-3.5 h-3.5 rounded text-rose-600">
-                                            <span>Ẩn</span>
-                                        </label>
-                                    </div>
-                                    <input type="number" step="0.5" min="0" max="10" id="st-grammar" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] focus:bg-white focus:border-sky-400 focus:outline-none font-black text-center text-[#0B2259] tabular-nums">
-                                </div>
-                                <div id="skill-box-listening" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
-                                    <div class="flex items-center justify-between gap-1 mb-1.5">
-                                        <label class="text-[11px] font-extrabold text-[#0B2259]">Nghe hiểu</label>
-                                        <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 cursor-pointer">
-                                            <input type="checkbox" id="st-hideListening" onchange="onSkillVisibilityOrScoreChange(true)" class="w-3.5 h-3.5 rounded text-rose-600">
-                                            <span>Ẩn</span>
-                                        </label>
-                                    </div>
-                                    <input type="number" step="0.5" min="0" max="10" id="st-listening" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] focus:bg-white focus:border-sky-400 focus:outline-none font-black text-center text-[#0B2259] tabular-nums">
-                                </div>
-                                <div id="skill-box-reading" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
-                                    <div class="flex items-center justify-between gap-1 mb-1.5">
-                                        <label class="text-[11px] font-extrabold text-[#0B2259]">Đọc hiểu</label>
-                                        <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 cursor-pointer">
-                                            <input type="checkbox" id="st-hideReading" onchange="onSkillVisibilityOrScoreChange(true)" class="w-3.5 h-3.5 rounded text-rose-600">
-                                            <span>Ẩn</span>
-                                        </label>
-                                    </div>
-                                    <input type="number" step="0.5" min="0" max="10" id="st-reading" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] focus:bg-white focus:border-sky-400 focus:outline-none font-black text-center text-[#0B2259] tabular-nums">
-                                </div>
-                                <div id="skill-box-writing" class="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all">
-                                    <div class="flex items-center justify-between gap-1 mb-1.5">
-                                        <label class="text-[11px] font-extrabold text-[#0B2259]">Viết</label>
-                                        <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 cursor-pointer">
-                                            <input type="checkbox" id="st-hideWriting" onchange="onSkillVisibilityOrScoreChange(true)" class="w-3.5 h-3.5 rounded text-rose-600">
-                                            <span>Ẩn</span>
-                                        </label>
-                                    </div>
-                                    <input type="number" step="0.5" min="0" max="10" id="st-writing" oninput="onSkillVisibilityOrScoreChange(true)" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] focus:bg-white focus:border-sky-400 focus:outline-none font-black text-center text-[#0B2259] tabular-nums">
-                                </div>
                                 <div class="p-2.5 rounded-2xl bg-[#FFFBEB] border-2 border-[#FCD34D] shadow-xs">
                                     <div class="flex items-center justify-between gap-1 mb-1.5">
                                         <label class="text-[11px] font-black text-amber-900">Điểm TB</label>
-                                        <span id="activeSkillCountTag" class="text-[10px] font-black text-amber-800">5 môn</span>
+                                        <span id="activeSkillCountTag" class="text-[10px] font-black text-amber-800">0 môn</span>
                                     </div>
                                     <input type="text" id="st-avg" oninput="scheduleSmartAutoSave()" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-amber-300 bg-white font-black text-center text-amber-950 tabular-nums">
                                 </div>
@@ -2545,6 +2496,23 @@
     <!-- ========================================================================= -->
     <!-- LOGIC ỨNG DỤNG HOÀN CHỈNH                                                  -->
     <!-- ========================================================================= -->
+    <dialog id="scoreLayoutDialog" aria-labelledby="scoreLayoutTitle" class="m-auto w-[92vw] max-w-lg rounded-3xl bg-white p-5 text-[#0B2259] shadow-2xl backdrop:bg-slate-900/45">
+        <form>
+            <fieldset class="space-y-3">
+                <h3 id="scoreLayoutTitle" class="text-lg font-black">Tùy chỉnh mục điểm</h3>
+                <p class="text-sm text-slate-600">Đổi tên, thêm hoặc bỏ mục trên phiếu. Điểm của mục đã bỏ vẫn được giữ để khôi phục.</p>
+                <div id="scoreLayoutRows" class="max-h-[40vh] space-y-2 overflow-auto"></div>
+                <button type="button" id="scoreLayoutAdd" class="rounded-xl bg-sky-100 px-3 py-2 text-sm font-bold">+ Thêm mục điểm</button>
+                <p id="scoreLayoutError" role="alert" class="text-sm text-rose-700"></p>
+                <div class="flex flex-wrap justify-end gap-2 text-sm font-bold">
+                    <button type="button" id="scoreLayoutCancel" class="rounded-xl bg-slate-100 px-3 py-2">Hủy</button>
+                    <button type="submit" value="student" class="rounded-xl bg-sky-100 px-3 py-2">Lưu cho học sinh này</button>
+                    <button type="submit" value="all" class="rounded-xl bg-blue-700 px-3 py-2 text-white">Áp dụng cho cả lớp</button>
+                </div>
+            </fieldset>
+        </form>
+    </dialog>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, initializeFirestore, doc, getDoc, getDocFromServer, setDoc as firestoreSetDoc, onSnapshot, runTransaction as firestoreRunTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -2974,6 +2942,7 @@
                     name: c.name,
                     curriculum: c.curriculum,
                     term: c.term,
+                    scoreLayout:c.scoreLayout,
                     centerName: c.centerName || "",
                     students: (Array.isArray(c.students) ? c.students : []).map(s => ({
                         id: s.id,
@@ -2982,6 +2951,9 @@
                         dob: s.dob,
                         curriculum: s.curriculum || "",
                         videoUrl: s.videoUrl || "",
+                        scoreLayout:s.scoreLayout,
+                        extraSkillScores:s.extraSkillScores,
+                        extraSkillHidden:s.extraSkillHidden,
                         hideVocab: !!s.hideVocab,
                         hideGrammar: !!s.hideGrammar,
                         hideListening: !!s.hideListening,
@@ -3403,7 +3375,7 @@
             if(!allowed) throw new Error("NO_CLASS_ACCESS");
             const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
             // Only fields edited in the student form. Preserve all other fields and documents.
-            const keys=target.actor==="foreign_teacher" ? ["englishName","speaking"] : ["name","englishName","dob","curriculum","videoUrl","hideVocab","hideGrammar","hideListening","hideReading","hideWriting","hideAvg","testMode","testScore","avgScore","overallBadge","scores","fbAttitude","fbSkills","fbOrientation","customNotes","speaking"];
+            const keys=target.actor==="foreign_teacher" ? ["englishName","speaking"] : ["name","englishName","dob","curriculum","videoUrl","hideVocab","hideGrammar","hideListening","hideReading","hideWriting","hideAvg","testMode","testScore","avgScore","overallBadge","scores","extraSkillScores","extraSkillHidden","fbAttitude","fbSkills","fbOrientation","customNotes","speaking"];
             for(const k of keys) {
                 if(!hasOwnProp(edited,k) || same(edited[k],target.before[k])) continue;
                 if(!same(st[k],target.before[k]) && !same(st[k],edited[k])) throw new Error("STUDENT_EDIT_CONFLICT");
@@ -3504,6 +3476,7 @@
             const local = JSON.parse(JSON.stringify(coreState));
             const expectedLocal = JSON.stringify(coreState);
             const scopedLogin = currentSessionRole==="dept_head" ? personnelLogin : null;
+            const requestActor={role:currentSessionRole,id:loggedInTeacherId};
             const baseClass = academicServerBase?.classes.find(c=>c.id===classChange?.id);
             const work = async () => {
                 const committed = await runTransaction(db, async tx => {
@@ -3522,7 +3495,7 @@
                     if (scopedLogin && (personnelLogin!==scopedLogin || !managedCenter(cloud) ||
                         staffVersion(staffById.get(scopedLogin.id))!==staffVersion(cloud.teachers.find(t=>t.id===scopedLogin.id))))
                         throw new Error("STAFF_MAIN_CONFLICT");
-                    if (scopedLogin && classChange) {
+                    if (scopedLogin && classChange && classChange.action!=="scoreSettings") {
                         const {id,action}=classChange;
                         const out=JSON.parse(m.data().payload);
                         const existing=out.classes.find(c=>c.id===id);
@@ -3551,6 +3524,19 @@
                         tx.update(mainDocRef,{payload:JSON.stringify(guardMainCatalogWrite(m.data().payload,out)),updatedAt});
                         return {academic:true,data:out};
                     }
+                    if (classChange?.action==="scoreSettings") {
+                        const cls=cloud.classes.find(item=>item.id===classChange.id);
+                        const teacher=cloud.teachers.find(item=>item.id===loggedInTeacherId);
+                        const allowed=cls && !isForeignTeacher() && (currentSessionRole==="admin" ||
+                            (currentSessionRole==="teacher" && teacher?.role==="teacher" && teacher.assignedClassIds?.includes(cls.id)) ||
+                            (currentSessionRole==="dept_head" && headRight(cloud,cls.id)));
+                        assertStaffWriteAuthorized();
+                        if(!allowed || requestActor.role!==currentSessionRole || requestActor.id!==loggedInTeacherId) throw new Error("NO_CLASS_ACCESS");
+                        const out=JSON.parse(m.data().payload);
+                        applyScoreSettings(out.classes.find(item=>item.id===cls.id),classChange);
+                        tx.update(mainDocRef,{payload:JSON.stringify(guardMainCatalogWrite(m.data().payload,out)),updatedAt:new Date().toISOString()});
+                        return {academic:true,data:out};
+                    }
                     if (studentTarget) {
                         const result=applyAcademicStudentPatch(cloud,local,studentTarget);
                         const safeResult=guardMainCatalogWrite(m.data().payload, JSON.parse(JSON.stringify(result)));
@@ -3560,6 +3546,15 @@
                     if (!hasCompleteMainMetadata(cloud)) throw new Error("MAIN_METADATA_REQUIRED");
                     if (hasRealAcademicData(cloud) && isEmptyOrSkeletonOnlyState(local)) throw new Error("EMPTY_MAIN_BLOCKED");
                     const merged = mergeCoreStatesSafely(cloud, local);
+                    const liveStudents=cloud.classes.find(c=>c.id===activeStaffClassId)?.students;
+                    const activeLiveStudent=liveStudents?.find(st=>st.id===activeStaffStudentId);
+                    const activeMergedStudent=merged.classes.find(c=>c.id===activeStaffClassId)?.students.find(st=>st.id===activeStaffStudentId);
+                    if(activeLiveStudent && activeMergedStudent) {
+                        for(const key of ["scoreLayout","extraSkillScores","extraSkillHidden"]) {
+                            if(hasOwnProp(activeLiveStudent,key)) activeMergedStudent[key]=activeLiveStudent[key];
+                            else delete activeMergedStudent[key];
+                        }
+                    }
                     // Catalog edits must retain the latest server-side assignments.
                     for (const t of merged.teachers) {
                         if (deletedClassIds.size) t.assignedClassIds = (t.assignedClassIds||[]).filter(id=>!deletedClassIds.has(id));
@@ -4394,30 +4389,29 @@
                 st.curriculum = $id("st-curriculum")?.value.trim() || "";
                 st.videoUrl = $id("st-video")?.value.trim() || "";
 
-                st.hideVocab = !!$id("st-hideVocab")?.checked;
-                st.hideGrammar = !!$id("st-hideGrammar")?.checked;
-                st.hideListening = !!$id("st-hideListening")?.checked;
-                st.hideReading = !!$id("st-hideReading")?.checked;
-                st.hideWriting = !!$id("st-hideWriting")?.checked;
                 st.hideAvg = !!$id("st-hideAvg")?.checked;
                 st.testMode = !!$id("st-testMode")?.checked;
                 const rawTestScore = $id("st-testScore")?.value.trim() || "";
                 const testNumber = rawTestScore === "" ? "" : Number(rawTestScore);
                 st.testScore = testNumber === "" || !Number.isFinite(testNumber) || testNumber < 0 || testNumber > 10 ? "" : testNumber;
 
-                const parseSkillVal = (elId) => {
-                    const raw = $id(elId)?.value;
-                    if (raw === undefined || raw === null || String(raw).trim() === "") return "";
-                    const n = parseFloat(raw);
-                    return isNaN(n) ? "" : n;
-                };
-                st.scores = {
-                    vocab: parseSkillVal("st-vocab"),
-                    grammar: parseSkillVal("st-grammar"),
-                    listening: parseSkillVal("st-listening"),
-                    reading: parseSkillVal("st-reading"),
-                    writing: parseSkillVal("st-writing")
-                };
+                for (const skill of scoreSkills(currentClass,st)) {
+                    const input=$id("st-"+skill.key), hide=input?.closest("[data-score-box]")?.querySelector("input[type=checkbox]");
+                    if (!input || !hide) continue;
+                    const parsed=scoreNumber(input.value);
+                    if (input.validity.badInput || (input.value!=="" && parsed===null)) continue;
+                    const score=parsed ?? "";
+                    if (skill.hideFlag) {
+                        st.scores ||= {};
+                        st.scores[skill.key]=score;
+                        st[skill.hideFlag]=hide.checked;
+                    } else {
+                        st.extraSkillScores ||= {};
+                        st.extraSkillHidden ||= {};
+                        st.extraSkillScores[skill.key]=score;
+                        st.extraSkillHidden[skill.key]=hide.checked;
+                    }
+                }
                 st.avgScore = $id("st-avg")?.value.trim() || "";
                 st.overallBadge = $id("st-overall")?.value.trim() || "";
 
@@ -4643,6 +4637,214 @@
         // =========================================================================
         // RENDER PHIẾU BÁO CÁO PHỤ HUYNH & XUẤT ẢNH
         // =========================================================================
+        // Layout keys stay stable when a label changes or a skill is removed.
+        const defaultScoreSkills = [
+            { key: "vocab", hideFlag: "hideVocab", vi: "Từ vựng", en: "Vocabulary", icon: "🍎", bg: "bg-sky-100 border-sky-200 text-sky-900" },
+            { key: "grammar", hideFlag: "hideGrammar", vi: "Ngữ pháp", en: "Grammar", icon: "📖", bg: "bg-amber-100 border-amber-200 text-amber-900" },
+            { key: "listening", hideFlag: "hideListening", vi: "Nghe hiểu", en: "Listening", icon: "🎧", bg: "bg-rose-100 border-rose-200 text-rose-900" },
+            { key: "reading", hideFlag: "hideReading", vi: "Đọc hiểu", en: "Reading", icon: "🔍", bg: "bg-emerald-100 border-emerald-200 text-emerald-900" },
+            { key: "writing", hideFlag: "hideWriting", vi: "Viết", en: "Writing", icon: "✏️", bg: "bg-lime-100 border-lime-200 text-lime-900" }
+        ];
+        function validScoreLayout(layout) {
+            return Array.isArray(layout) && layout.length <= 30 &&
+                new Set(layout.map(item=>item?.key)).size === layout.length &&
+                layout.every(item=>item && typeof item.key==="string" &&
+                    (defaultScoreSkills.some(skill=>skill.key===item.key) || /^custom-[0-9a-f-]{36}$/.test(item.key)) &&
+                    typeof item.label==="string" && !!item.label.trim() && item.label.length<=50 &&
+                    typeof item.removed==="boolean");
+        }
+        function scoreLayout(cls, student) {
+            if (validScoreLayout(student?.scoreLayout)) return student.scoreLayout;
+            if (validScoreLayout(cls?.scoreLayout)) return cls.scoreLayout;
+            return defaultScoreSkills.map(skill=>({key:skill.key,label:skill.vi,removed:false}));
+        }
+        function scoreSkills(cls, student) {
+            return scoreLayout(cls,student).filter(item=>!item.removed).map(item=>{
+                const base=defaultScoreSkills.find(skill=>skill.key===item.key);
+                if (base) return {...base,vi:item.label,en:item.label===base.vi ? base.en : ""};
+                return {key:item.key,vi:item.label,en:"",icon:"⭐",bg:"bg-sky-100 border-sky-200 text-sky-900"};
+            });
+        }
+        function scoreValue(student, skill) {
+            return skill.hideFlag ? student.scores?.[skill.key] : student.extraSkillScores?.[skill.key];
+        }
+        function skillHidden(student, skill) {
+            return skill.hideFlag ? !!student[skill.hideFlag] : !!student.extraSkillHidden?.[skill.key];
+        }
+        function scoreNumber(value) {
+            if (value===undefined || value===null || String(value).trim()==="") return null;
+            const n=Number(value);
+            return Number.isFinite(n) && n>=0 && n<=10 ? n : null;
+        }
+        function scoredSkills(cls, student) {
+            return scoreSkills(cls,student).flatMap(skill=>{
+                const score=scoreNumber(scoreValue(student,skill));
+                return !skillHidden(student,skill) && score!==null ? [{...skill,score}] : [];
+            });
+        }
+        function averageOf(items) {
+            return items.length ? String(Math.round(items.reduce((sum,item)=>sum+item.score,0)*10/items.length)/10) : "";
+        }
+        function reportSkillAverage(cls, student) {
+            return validScoreLayout(student.scoreLayout) || validScoreLayout(cls.scoreLayout)
+                ? averageOf(scoredSkills(cls,student)) : student.avgScore;
+        }
+        function renderScoreInputs(cls, student) {
+            const grid=$id("multiSkillEditorBox"), avg=$id("st-avg");
+            grid.querySelectorAll("[data-score-box]").forEach(box=>box.remove());
+            const averageBox=grid.lastElementChild;
+            for (const skill of scoreSkills(cls,student)) {
+                const box=document.createElement("div");
+                box.dataset.scoreBox=skill.key;
+                box.className="p-2.5 rounded-2xl bg-white border border-sky-200/85 shadow-xs transition-all";
+                box.innerHTML=`<div class="flex items-center justify-between gap-1 mb-1.5">
+                    <label class="text-[11px] font-extrabold text-[#0B2259] break-words min-w-0" for="st-${skill.key}">${parentSafeText(skill.vi)}</label>
+                    <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 shrink-0">
+                        <input type="checkbox" aria-label="Ẩn ${parentSafeText(skill.vi)}" class="w-3.5 h-3.5 rounded text-rose-600"> Ẩn
+                    </label>
+                </div><input id="st-${skill.key}" type="number" step="any" min="0" max="10" class="w-full min-h-[40px] px-2 py-1 rounded-xl border border-slate-200 bg-[#F8FBFF] font-black text-center text-[#0B2259] tabular-nums">`;
+                const hide=box.querySelector("[type=checkbox]"), input=box.querySelector("[type=number]");
+                if (skill.hideFlag) hide.id="st-"+skill.hideFlag;
+                hide.checked=skillHidden(student,skill);
+                input.value=scoreValue(student,skill) ?? "";
+                hide.onchange=input.oninput=()=>onSkillVisibilityOrScoreChange(true);
+                grid.insertBefore(box,averageBox);
+            }
+            avg.readOnly=validScoreLayout(student.scoreLayout) || validScoreLayout(cls.scoreLayout);
+            avg.value=reportSkillAverage(cls,student) ?? "";
+            updateConcurrentEditLockBanner();
+        }
+
+        function scoreSettingsVersion(cls, studentId, all, visibility = false) {
+            const students = all ? cls.students : cls.students.filter(student=>student.id===studentId);
+            return JSON.stringify([cls.scoreLayout,students.filter(student=>visibility || student.scoreLayout || !all)
+                .map(student=>visibility
+                    ? [student.id,student.hideAvg,student.extraSkillHidden,...defaultScoreSkills.map(skill=>skillHidden(student,skill))]
+                    : [student.id,student.scoreLayout])]);
+        }
+        function applyScoreSettings(cls, change) {
+            if (scoreSettingsVersion(cls,change.studentId,change.all,!!change.visibility)!==change.expected)
+                throw new Error("SCORE_SETTINGS_CONFLICT");
+            const student=cls.students.find(item=>item.id===change.studentId);
+            if (!student) throw new Error("STUDENT_MISSING");
+            if (change.visibility) {
+                const visibleKeys=scoreSkills(cls,student);
+                for(const item of cls.students) {
+                    item.hideAvg=change.visibility.hideAvg;
+                    for(const skill of visibleKeys) {
+                        const hidden=change.visibility.hidden.includes(skill.key);
+                        if(skill.hideFlag) item[skill.hideFlag]=hidden;
+                        else {
+                            item.extraSkillHidden ||= {};
+                            item.extraSkillHidden[skill.key]=hidden;
+                        }
+                    }
+                    item.avgScore=averageOf(scoredSkills(cls,item));
+                }
+                return;
+            }
+            if (!validScoreLayout(change.layout)) throw new Error("SCORE_SETTINGS_INVALID");
+            if (change.all) {
+                // Keep removed entries from individual layouts available to restore with the original key.
+                const keys=new Set(change.layout.map(item=>item.key));
+                const archived=[];
+                for(const item of cls.students) {
+                    for(const skill of scoreLayout(cls,item)) {
+                        if(!keys.has(skill.key)) {
+                            archived.push({...skill,removed:true});
+                            keys.add(skill.key);
+                        }
+                    }
+                    delete item.scoreLayout;
+                }
+                if (change.layout.length+archived.length>30) throw new Error("SCORE_SETTINGS_LIMIT");
+                cls.scoreLayout=[...change.layout,...archived];
+            } else student.scoreLayout=change.layout;
+        }
+        function scoreEditorContext() {
+            if (isForeignTeacher() || !mayChangeClass(activeStaffClassId) || getActiveForeignLockForClass(activeStaffClassId)) return null;
+            const cls=getAccessibleClasses().find(item=>item.id===activeStaffClassId);
+            const student=cls?.students.find(item=>item.id===activeStaffStudentId);
+            return student && {cls,student};
+        }
+        async function saveScoreSettings(change) {
+            const context=scoreEditorContext();
+            if (!context || context.cls.id!==change.id || context.student.id!==change.studentId)
+                throw new Error("SCORE_SETTINGS_CONFLICT");
+            await flushPendingAutoSaveAndCommitHistory();
+            if (activeStaffClassId!==change.id || activeStaffStudentId!==change.studentId || !scoreEditorContext())
+                throw new Error("SCORE_SETTINGS_CONFLICT");
+            const before=createCoreSnapshot(coreState);
+            if (!await syncMainToCloud(true,false,null,{action:"scoreSettings",...change})) throw new Error("SCORE_SETTINGS_NOT_SAVED");
+            if(activeStaffClassId===change.id && activeStaffStudentId===change.studentId) loadStudentIntoEditor();
+            if(recordAuditLog(change.all?"Cập nhật cấu hình điểm cả lớp":"Cập nhật mục điểm học sinh",before)){
+                saveAuditLocal(true);
+                if(auditDocRef) await syncAuditToCloud().catch(()=>{});
+            }
+            showToast(change.all?"Đã áp dụng cho cả lớp.":"Đã lưu mục điểm cho học sinh.","✅");
+        }
+        window.openScoreLayoutEditor = function() {
+            const context=scoreEditorContext();
+            if (!context) return;
+            const {cls,student}=context;
+            const expected={student:scoreSettingsVersion(cls,student.id,false),all:scoreSettingsVersion(cls,student.id,true)};
+            const draft=scoreLayout(cls,student).map(item=>({...item}));
+            const dialog=$id("scoreLayoutDialog"), form=dialog.querySelector("form");
+            const rows=$id("scoreLayoutRows"), error=$id("scoreLayoutError");
+            let saving=false;
+            error.textContent="";
+            function renderRows(){
+                rows.replaceChildren();
+                draft.forEach((item,index)=>{
+                    const row=document.createElement("div");
+                    row.className="flex gap-2 items-center";
+                    const name=document.createElement("input"), toggle=document.createElement("button");
+                    name.className="min-w-0 flex-1 rounded-xl border border-sky-200 px-3 py-2 disabled:opacity-60";
+                    name.maxLength=50;name.required=true;name.value=item.label;name.disabled=item.removed;
+                    name.setAttribute("aria-label","Tên mục điểm "+(index+1));
+                    name.oninput=()=>{item.label=name.value;};
+                    toggle.type="button";
+                    toggle.className="shrink-0 rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold";
+                    toggle.textContent=item.removed?"Khôi phục":"Bỏ mục";
+                    toggle.onclick=()=>{
+                        if(!item.label.trim()) draft.splice(index,1);
+                        else item.removed=!item.removed;
+                        renderRows();
+                    };
+                    row.append(name,toggle);rows.append(row);
+                });
+                $id("scoreLayoutAdd").disabled=draft.length>=30;
+            }
+            $id("scoreLayoutAdd").onclick=()=>{
+                draft.push({key:"custom-"+crypto.randomUUID(),label:"",removed:false});
+                renderRows();
+                rows.lastElementChild.querySelector("input").focus();
+            };
+            $id("scoreLayoutCancel").onclick=()=>dialog.close();
+            dialog.oncancel=event=>{if(saving)event.preventDefault();};
+            form.onsubmit=async event=>{
+                event.preventDefault();
+                if (saving) return;
+                const all=event.submitter?.value==="all";
+                const layout=draft.map(item=>({...item,label:item.label.trim()}));
+                if(!validScoreLayout(layout)){error.textContent="Nhập tên cho từng mục điểm.";return;}
+                if(all && !window.confirm("Áp dụng danh sách mục điểm cho cả lớp? Điểm riêng của từng học sinh vẫn được giữ."))return;
+                saving=true;
+                form.querySelector("fieldset").disabled=true;
+                try{
+                    await saveScoreSettings({id:cls.id,studentId:student.id,all,layout,expected:all?expected.all:expected.student});
+                    dialog.close();
+                }catch(err){
+                    error.textContent=String(err.message).includes("CONFLICT")
+                        ? "Cấu hình vừa thay đổi. Hãy mở lại bảng tùy chỉnh và thử lại."
+                        : String(err.message).includes("LIMIT") ? "Lớp đã có quá 30 mục điểm, kể cả mục đã bỏ."
+                        : "Chưa lưu được cấu hình điểm. Vui lòng kiểm tra kết nối và quyền lớp.";
+                }finally{saving=false;form.querySelector("fieldset").disabled=false;}
+            };
+            renderRows();
+            dialog.showModal();
+        };
+
         function renderParentReportCard() {
             const currentClass = parentReadState?.classes.find(c => c.id === selectedParentClassId);
             const st = currentClass?.students.find(s => s.id === selectedParentStudentId);
@@ -4662,26 +4864,15 @@
             $id("card1-overall-badge").textContent = `Đánh giá chung: ${st.overallBadge}`;
 
             const avgWrap = $id("card1-avg-wrapper");
-            if (st.hideAvg || !st.avgScore) {
+            const average=reportSkillAverage(currentClass,st);
+            if (st.hideAvg || average==="" || average==null) {
                 avgWrap?.classList.add("hidden");
             } else {
                 avgWrap?.classList.remove("hidden");
-                $id("card1-avg-score").textContent = `${st.avgScore} / 10`;
+                $id("card1-avg-score").textContent = `${average} / 10`;
             }
 
-            const allSkillDefs = [
-                { key: "vocab", hideFlag: "hideVocab", vi: "Từ vựng", en: "Vocabulary", icon: "🍎", bg: "bg-sky-100 border-sky-200 text-sky-900" },
-                { key: "grammar", hideFlag: "hideGrammar", vi: "Ngữ pháp", en: "Grammar", icon: "📖", bg: "bg-amber-100 border-amber-200 text-amber-900" },
-                { key: "listening", hideFlag: "hideListening", vi: "Nghe hiểu", en: "Listening", icon: "🎧", bg: "bg-rose-100 border-rose-200 text-rose-900" },
-                { key: "reading", hideFlag: "hideReading", vi: "Đọc hiểu", en: "Reading", icon: "🔍", bg: "bg-emerald-100 border-emerald-200 text-emerald-900" },
-                { key: "writing", hideFlag: "hideWriting", vi: "Viết", en: "Writing", icon: "✏️", bg: "bg-lime-100 border-lime-200 text-lime-900" }
-            ];
-
-            const skills = allSkillDefs.filter(sk => {
-                if (st[sk.hideFlag]) return false;
-                const val = st.scores?.[sk.key];
-                return val !== "" && val !== null && val !== undefined;
-            });
+            const skills = scoredSkills(currentClass,st);
 
             $id("card1-skills-heading").textContent = skills.length > 0
                 ? `Kết quả bài thi (${skills.length} kỹ năng)`
@@ -4690,8 +4881,8 @@
             $id("card1-skills-grid").innerHTML = skills.map(sk => `
                 <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 ${sk.bg} flex flex-col items-center justify-center p-2 text-center shadow-sm">
                     <span class="text-base leading-none mb-0.5">${sk.icon}</span>
-                    <span class="text-[11px] sm:text-xs font-extrabold leading-tight">${sk.vi}<br><span class="font-semibold text-[9px] sm:text-[10px]">(${sk.en})</span></span>
-                    <span class="text-sm sm:text-base font-black text-slate-900 mt-1">${st.scores[sk.key]} / 10</span>
+                    <span class="text-[11px] sm:text-xs font-extrabold leading-tight">${parentSafeText(sk.vi)}${sk.en ? `<br><span class="font-semibold text-[9px] sm:text-[10px]">(${parentSafeText(sk.en)})</span>` : ""}</span>
+                    <span class="text-sm sm:text-base font-black text-slate-900 mt-1">${sk.score} / 10</span>
                 </div>
             `).join("");
             if (st.testMode) {
@@ -4858,26 +5049,15 @@
             $id("st-exp-card1-overall").textContent = `Đánh giá chung: ${st.overallBadge || ""}`;
 
             const avgWrap = $id("st-exp-card1-avg-wrap");
-            if (st.hideAvg || !st.avgScore) {
+            const average=reportSkillAverage(currentClass,st);
+            if (st.hideAvg || average==="" || average==null) {
                 avgWrap?.classList.add("hidden");
             } else {
                 avgWrap?.classList.remove("hidden");
-                $id("st-exp-card1-avg").textContent = `${st.avgScore} / 10`;
+                $id("st-exp-card1-avg").textContent = `${average} / 10`;
             }
 
-            const allSkillDefs = [
-                { key: "vocab", hideFlag: "hideVocab", vi: "Từ vựng", en: "Vocabulary", icon: "🍎", bg: "bg-sky-100 border-sky-200 text-sky-900" },
-                { key: "grammar", hideFlag: "hideGrammar", vi: "Ngữ pháp", en: "Grammar", icon: "📖", bg: "bg-amber-100 border-amber-200 text-amber-900" },
-                { key: "listening", hideFlag: "hideListening", vi: "Nghe hiểu", en: "Listening", icon: "🎧", bg: "bg-rose-100 border-rose-200 text-rose-900" },
-                { key: "reading", hideFlag: "hideReading", vi: "Đọc hiểu", en: "Reading", icon: "🔍", bg: "bg-emerald-100 border-emerald-200 text-emerald-900" },
-                { key: "writing", hideFlag: "hideWriting", vi: "Viết", en: "Writing", icon: "✏️", bg: "bg-lime-100 border-lime-200 text-lime-900" }
-            ];
-
-            const skills = allSkillDefs.filter(sk => {
-                if (st[sk.hideFlag]) return false;
-                const val = st.scores?.[sk.key];
-                return val !== "" && val !== null && val !== undefined;
-            });
+            const skills = scoredSkills(currentClass,st);
 
             $id("st-exp-card1-skills-heading").textContent = skills.length > 0
                 ? `Kết quả bài thi (${skills.length} kỹ năng)`
@@ -4886,8 +5066,8 @@
             $id("st-exp-card1-skills-grid").innerHTML = skills.map(sk => `
                 <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 ${sk.bg} flex flex-col items-center justify-center p-2 text-center shadow-sm">
                     <span class="text-base leading-none mb-0.5">${sk.icon}</span>
-                    <span class="text-[11px] sm:text-xs font-extrabold leading-tight">${sk.vi}<br><span class="font-semibold text-[9px] sm:text-[10px]">(${sk.en})</span></span>
-                    <span class="text-sm sm:text-base font-black text-slate-900 mt-1">${st.scores[sk.key]} / 10</span>
+                    <span class="text-[11px] sm:text-xs font-extrabold leading-tight">${parentSafeText(sk.vi)}${sk.en ? `<br><span class="font-semibold text-[9px] sm:text-[10px]">(${parentSafeText(sk.en)})</span>` : ""}</span>
+                    <span class="text-sm sm:text-base font-black text-slate-900 mt-1">${sk.score} / 10</span>
                 </div>
             `).join("");
             if (st.testMode) {
@@ -6066,22 +6246,12 @@
             $id("st-curriculum").value = st.curriculum || currentClass.curriculum || "";
             $id("st-video").value = st.videoUrl || "";
 
-            if ($id("st-hideVocab")) $id("st-hideVocab").checked = !!st.hideVocab;
-            if ($id("st-hideGrammar")) $id("st-hideGrammar").checked = !!st.hideGrammar;
-            if ($id("st-hideListening")) $id("st-hideListening").checked = !!st.hideListening;
-            if ($id("st-hideReading")) $id("st-hideReading").checked = !!st.hideReading;
-            if ($id("st-hideWriting")) $id("st-hideWriting").checked = !!st.hideWriting;
             if ($id("st-hideAvg")) $id("st-hideAvg").checked = !!st.hideAvg;
             if ($id("st-testMode")) $id("st-testMode").checked = !!st.testMode;
             if ($id("st-testScore")) $id("st-testScore").value = st.testScore ?? "";
             toggleUnitTestMode(false);
 
-            $id("st-vocab").value = (st.scores.vocab !== "" && st.scores.vocab !== undefined && st.scores.vocab !== null) ? st.scores.vocab : "";
-            $id("st-grammar").value = (st.scores.grammar !== "" && st.scores.grammar !== undefined && st.scores.grammar !== null) ? st.scores.grammar : "";
-            $id("st-listening").value = (st.scores.listening !== "" && st.scores.listening !== undefined && st.scores.listening !== null) ? st.scores.listening : "";
-            $id("st-reading").value = (st.scores.reading !== "" && st.scores.reading !== undefined && st.scores.reading !== null) ? st.scores.reading : "";
-            $id("st-writing").value = (st.scores.writing !== "" && st.scores.writing !== undefined && st.scores.writing !== null) ? st.scores.writing : "";
-            $id("st-avg").value = st.avgScore || "";
+            renderScoreInputs(currentClass,st);
             refreshSkillBoxVisualStates();
             $id("st-overall").value = st.overallBadge || "";
 
@@ -6154,61 +6324,47 @@
 
         function getActiveEvaluatedSkillsFromEditor() {
             const defs = [
-                { key: "vocab", name: "Từ vựng", inputId: "st-vocab", hideId: "st-hideVocab", boxId: "skill-box-vocab",
+                { key: "vocab", name: "Từ vựng",
                   high: "con ghi nhớ mặt chữ rất nhanh, vốn từ vựng phong phú và phản xạ tốt qua tranh ảnh.",
                   mid: "con nắm được các từ vựng trọng tâm của khóa học, cần ôn tập thêm để nhớ lâu hơn.",
                   low: "con còn quên một số từ vựng cơ bản, cần luyện đọc và ôn lại từ mới thường xuyên hơn." },
-                { key: "grammar", name: "Ngữ pháp", inputId: "st-grammar", hideId: "st-hideGrammar", boxId: "skill-box-grammar",
+                { key: "grammar", name: "Ngữ pháp",
                   high: "con nắm chắc cấu trúc câu và vận dụng mẫu câu rất chính xác.",
                   mid: "con hiểu các mẫu câu cơ bản nhưng đôi lúc còn nhầm lẫn nhỏ khi ghép câu.",
                   low: "con còn lúng túng với các mẫu câu và cấu trúc ngữ pháp, cần rèn luyện thêm qua bài tập thực hành." },
-                { key: "listening", name: "Nghe hiểu", inputId: "st-listening", hideId: "st-hideListening", boxId: "skill-box-listening",
+                { key: "listening", name: "Nghe hiểu",
                   high: "khả năng nghe bắt từ khóa của con cực kỳ nhạy bén và chuẩn xác.",
                   mid: "con nghe hiểu tốt các câu hỏi và hội thoại quen thuộc trong bài.",
                   low: "con cần luyện nghe thêm các đoạn hội thoại ngắn mỗi ngày để tăng phản xạ." },
-                { key: "reading", name: "Đọc hiểu", inputId: "st-reading", hideId: "st-hideReading", boxId: "skill-box-reading",
+                { key: "reading", name: "Đọc hiểu",
                   high: "con đọc trôi chảy, nhận diện mặt chữ tốt và nắm bắt nội dung bài đọc rất nhanh.",
                   mid: "con đọc hiểu được các câu đơn giản, cần chú ý đọc kỹ yêu cầu đề bài hơn.",
                   low: "tốc độ nhận diện mặt chữ và đọc hiểu của con còn chậm, cần luyện đọc to và ghép từ nhiều hơn." },
-                { key: "writing", name: "Viết", inputId: "st-writing", hideId: "st-hideWriting", boxId: "skill-box-writing",
+                { key: "writing", name: "Viết",
                   high: "kỹ năng viết chữ tiếng Anh của con rất cẩn thận, đúng chính tả và trình bày sạch đẹp.",
                   mid: "con hoàn thành đầy đủ phần viết ở mức khá, cần nắn nót và kiểm tra lại chính tả để đạt điểm cao hơn.",
                   low: "kỹ năng viết và ghi nhớ mặt chữ của con còn bỡ ngỡ, cần dành thêm thời gian luyện viết từng bước một cách nhẹ nhàng." }
             ];
 
-            const active = [];
-            defs.forEach(d => {
-                const isHidden = !!$id(d.hideId)?.checked;
-                const rawStr = $id(d.inputId)?.value;
-                const hasNumber = rawStr !== undefined && rawStr !== null && String(rawStr).trim() !== "" && !isNaN(parseFloat(rawStr));
-                if (!isHidden && hasNumber) active.push({ ...d, score: parseFloat(rawStr) });
-            });
+            const active=[];
+            for (const box of $id("multiSkillEditorBox").querySelectorAll("[data-score-box]")) {
+                const input=box.querySelector("input[type=number]"), hide=box.querySelector("input[type=checkbox]");
+                const score=scoreNumber(input.value);
+                if (hide.checked || score===null) continue;
+                const name=box.querySelector("label").textContent;
+                const feedback=defs.find(skill=>skill.key===box.dataset.scoreBox && skill.name===name) ||
+                    {high:"con đạt kết quả rất tốt ở mục này.",mid:"con đã hoàn thành khá tốt mục này.",low:"con cần luyện tập thêm phần này."};
+                active.push({...feedback,name,score});
+            }
             return active;
         }
 
         function refreshSkillBoxVisualStates() {
-            const pairs = [
-                ["st-hideVocab", "skill-box-vocab", "st-vocab"],
-                ["st-hideGrammar", "skill-box-grammar", "st-grammar"],
-                ["st-hideListening", "skill-box-listening", "st-listening"],
-                ["st-hideReading", "skill-box-reading", "st-reading"],
-                ["st-hideWriting", "skill-box-writing", "st-writing"]
-            ];
-            pairs.forEach(([hideId, boxId, inputId]) => {
-                const isHidden = !!$id(hideId)?.checked;
-                const box = $id(boxId);
-                const inp = $id(inputId);
-                if (box) {
-                    box.classList.toggle("opacity-50", isHidden);
-                    box.classList.toggle("bg-slate-100", isHidden);
-                    box.classList.toggle("bg-white/80", !isHidden);
-                }
-                if (inp) {
-                    inp.classList.toggle("line-through", isHidden);
-                    inp.classList.toggle("text-slate-400", isHidden);
-                }
-            });
-
+            for (const box of $id("multiSkillEditorBox").querySelectorAll("[data-score-box]")) {
+                const hidden=box.querySelector("[type=checkbox]").checked;
+                box.classList.toggle("opacity-50",hidden);
+                box.querySelector("[type=number]").classList.toggle("line-through",hidden);
+            }
             const active = getActiveEvaluatedSkillsFromEditor();
             const countTag = $id("activeSkillCountTag");
             if (countTag) countTag.textContent = `${active.length} môn`;
@@ -6242,56 +6398,21 @@
         };
 
         window.applySkillVisibilityToAllStudents = async function() {
-            if (!mayChangeClass(activeStaffClassId)) return false;
-            const _fLock = getActiveForeignLockForClass(activeStaffClassId);
-            if (_fLock) {
-                showToast(`🔒 ${_fLock.holderName} đang sửa lớp này. Vui lòng đợi ${_fLock.remainText}!`, "⚠️");
-                return;
-            }
-            claimOrRefreshClassEditLock(activeStaffClassId, true);
-            await flushPendingAutoSaveAndCommitHistory();
-            const currentClass = coreState.classes.find(c => c.id === activeStaffClassId);
-            if (!currentClass) return;
-
-            const hVocab = !!$id("st-hideVocab")?.checked;
-            const hGrammar = !!$id("st-hideGrammar")?.checked;
-            const hListening = !!$id("st-hideListening")?.checked;
-            const hReading = !!$id("st-hideReading")?.checked;
-            const hWriting = !!$id("st-hideWriting")?.checked;
-            const hAvg = !!$id("st-hideAvg")?.checked;
-
-            const snapBefore = createCoreSnapshot(coreState);
-            currentClass.students.forEach(st => {
-                st.hideVocab = hVocab;
-                st.hideGrammar = hGrammar;
-                st.hideListening = hListening;
-                st.hideReading = hReading;
-                st.hideWriting = hWriting;
-                st.hideAvg = hAvg;
-
-                const keys = [
-                    ["vocab", hVocab], ["grammar", hGrammar], ["listening", hListening], ["reading", hReading], ["writing", hWriting]
-                ];
-                const validNums = [];
-                keys.forEach(([k, isH]) => {
-                    const v = st.scores?.[k];
-                    if (!isH && v !== "" && v !== null && v !== undefined && !isNaN(parseFloat(v))) validNums.push(parseFloat(v));
-                });
-                if (validNums.length > 0) {
-                    const avg = Math.round((validNums.reduce((a, b) => a + b, 0) / validNums.length) * 10) / 10;
-                    st.avgScore = formatScoreNum(avg);
-                } else {
-                    st.avgScore = "";
-                }
-            });
-
-            onSkillVisibilityOrScoreChange(true);
-            const logged = recordAuditLog(`Áp dụng cấu hình ẩn/hiện kỹ năng & tính lại ĐTB cho cả lớp "${currentClass.name}"`, snapBefore);
-            await persistAllSegments(true, `Đã áp dụng ẩn/hiện kỹ năng & tính lại Điểm TB cho tất cả ${currentClass.students.length} HS lớp ${currentClass.name}!`, {
-                syncMain: true, classChange:{id:activeStaffClassId, action:"edit"}, syncAudit: logged, syncRestore: false
-            });
+            const context=scoreEditorContext();
+            if (!context) return;
+            const {cls,student}=context;
+            const hideAvg=$id("st-hideAvg").checked;
+            const hidden=[...$id("multiSkillEditorBox").querySelectorAll("[data-score-box]")]
+                .filter(box=>box.querySelector("[type=checkbox]").checked).map(box=>box.dataset.scoreBox);
+            try{
+                await flushPendingAutoSaveAndCommitHistory();
+                const current=scoreEditorContext();
+                if(current?.cls.id!==cls.id || current.student.id!==student.id) return;
+                await saveScoreSettings({id:cls.id,studentId:student.id,all:true,
+                    visibility:{hideAvg,hidden},expected:scoreSettingsVersion(current.cls,student.id,true,true)});
+            }catch(err){showToast("Chưa áp dụng được. Hãy tải lại nếu lớp vừa có thay đổi.","⚠️");}
         };
-            window.polishTeacherFeedbackWithAI = async function() {
+        window.polishTeacherFeedbackWithAI = async function() {
             if (!mayChangeClass(activeStaffClassId)) return false;
             const foreignLock = getActiveForeignLockForClass(activeStaffClassId);
             if (foreignLock) {
@@ -6528,7 +6649,7 @@
             const fullName = $id("st-name")?.value.trim() || "Con";
             const firstName = extractStudentFirstName(fullName);
             const hideAvg = !!$id("st-hideAvg")?.checked;
-            const hideWriting = !!$id("st-hideWriting")?.checked;
+            const hideWriting = !!$id("st-hideWriting")?.checked && $id("st-writing")?.labels?.[0]?.textContent==="Viết";
 
             const skillItems = $id("st-testMode")?.checked
                 ? (() => { const v=Number($id("st-testScore")?.value); return $id("st-testScore")?.value.trim()!=="" && Number.isFinite(v) && v>=0 && v<=10 ? [{name:"Điểm Test", score:v, high:"kết quả bài Test rất tốt.", mid:"đã hoàn thành bài Test khá tốt.", low:"cần luyện tập thêm nội dung Unit Test."}] : []; })()
@@ -6541,7 +6662,7 @@
             const calcAvg = skillItems.reduce((a, b) => a + b.score, 0) / skillItems.length;
             const roundedAvg = Math.round(calcAvg * 10) / 10;
 
-            if (!hideAvg && $id("st-avg")) $id("st-avg").value = formatScoreNum(roundedAvg);
+            if (!hideAvg && $id("st-avg") && !$id("st-avg").readOnly) $id("st-avg").value = formatScoreNum(roundedAvg);
 
             let overallLabel = "";
             let attitudeText = "";
